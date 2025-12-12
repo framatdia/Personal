@@ -1,0 +1,1 @@
+Me he quedado separando los ADC de cada uno de los módulos en diferentes funciones. Falta añadir al main los ADCconversion

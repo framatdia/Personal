@@ -1,0 +1,228 @@
+version = 4.2
+
+//
+// Saved by sw version: 2025.2
+//
+
+model "New schematic 12-Dec-2025@10-04-52" {
+    configuration {
+        hil_device = "HIL101"
+        hil_configuration_id = 1
+        simulation_method = exact
+        simulation_time_step = auto
+        simulation_discret_scaling = 1.0
+        dsp_timer_periods = 100e-6, 50e-3
+        ss_calc_method = "systematic elimination"
+        enb_pole_shift = True
+        enb_gds_oversampling = True
+        show_modes = False
+        device_ao_limit_enable = False
+        reset_analog_outputs_on_sim_stop = True
+        reset_analog_outputs_on_sim_stop_mode = Offset values
+        reset_digital_outputs_on_sim_stop = True
+        vhil_adio_loopback = False
+        cpl_stb = False
+        enb_dep_sw_detect = False
+        code_section = "internal memory"
+        data_section = "internal memory"
+        sys_sp_rate_1 = 0.0001
+        sys_sp_rate_2 = 0.05
+        sys_real_type_precision = "default"
+        user_real_type_precision = "default"
+        sys_cpu_optimization = "high"
+        user_cpu_optimization = "high"
+        user_cpu_part_option = "default"
+        matrix_based_reduction = True
+        cpl_dynamics_analysis = False
+        export_ss_to_pickle = False
+        ground_scope_core = False
+        dss_num_tol = 1e-15
+        cce_platform = "generic"
+        cce_use_relative_names = False
+        cce_type_mapping_real = "double"
+        cce_type_mapping_uint = "unsigned int"
+        cce_type_mapping_int = "int"
+        cce_platform = "generic"
+        cce_use_relative_names = False
+        cce_type_mapping_real = "double"
+        cce_type_mapping_uint = "unsigned int"
+        cce_type_mapping_int = "int"
+        cce_term_var_location = "local"
+        cce_directory = ""
+        cce_custom_type_int = ""
+        cce_custom_type_uint = ""
+        cce_custom_type_real = ""
+        tunable_params = "component defined"
+        sp_compiler_type = "C compiler"
+        sig_stim = "off"
+        export_resource_list = ""
+        export_dependency_list = ""
+        excluded_resource_list = ""
+        excluded_component_from_locking_list = ""
+        export_out_file = ""
+        export_lock_top_level = True
+        export_encrypt_library = True
+        export_encrypt_resources = True
+        solver_type = "DAE"
+        integration_method = "BDF"
+        max_sim_step = 1e-4
+        simulation_time = 1.0
+        abs_tol = 1e-3
+        rel_tol = 1e-3
+        init_sim_step = 1e-6
+        r_on_sw = 1e-3
+        v_on_diode = 0.2
+        data_sampling_rate = 0
+        feedthrough_validation_error_level = error
+    }
+
+    component Subsystem Root {
+        component "core/Voltage Source" Va {
+            init_rms_value = "230.0"
+            init_source_nature = "Sine"
+        }
+        [
+            position = 8472, 8132
+            rotation = down
+        ]
+
+        component "core/Series RLC Branch" "Series RLC Branch1" {
+            branch_type = "RL"
+            num_phases = "Three-Phase"
+        }
+        [
+            position = 8612, 8228
+            size = 128, 256
+        ]
+
+        component "core/Voltage Source" Vb {
+            init_phase = "240.0"
+            init_rms_value = "230.0"
+            init_source_nature = "Sine"
+        }
+        [
+            position = 8472, 8228
+            rotation = down
+        ]
+
+        component "core/Voltage Source" Vc {
+            init_phase = "120.0"
+            init_rms_value = "230.0"
+            init_source_nature = "Sine"
+        }
+        [
+            position = 8472, 8324
+            rotation = down
+        ]
+
+        component "core/Current Measurement" Ia {
+        }
+        [
+            position = 8744, 8132
+            size = 64, 32
+        ]
+
+        component "core/Current Measurement" Ib {
+        }
+        [
+            position = 8744, 8228
+            size = 64, 32
+        ]
+
+        component "core/Current Measurement" Ic {
+        }
+        [
+            position = 8744, 8324
+            size = 64, 32
+        ]
+
+        component "core/Ground" gnd1 {
+        }
+        [
+            position = 8296, 8372
+        ]
+
+        junction Junction1 pe
+        [
+            position = 8416, 8228
+        ]
+
+        junction Junction2 pe
+        [
+            position = 8800, 8228
+        ]
+
+        connect "Series RLC Branch1.P1_pos" Va.p_node as Connection1
+        connect "Series RLC Branch1.P2_pos" Vb.p_node as Connection2
+        connect "Series RLC Branch1.P3_pos" Vc.p_node as Connection3
+        connect Vb.n_node Junction1 as Connection4
+        connect Va.n_node Junction1 as Connection5
+        connect Vc.n_node Junction1 as Connection6
+        connect "Series RLC Branch1.P1_neg" Ia.p_node as Connection7
+        connect "Series RLC Branch1.P2_neg" Ib.p_node as Connection8
+        connect "Series RLC Branch1.P3_neg" Ic.p_node as Connection9
+        connect Ib.n_node Junction2 as Connection10
+        connect Ia.n_node Junction2 as Connection11
+        connect Ic.n_node Junction2 as Connection12
+        connect gnd1.node Junction1 as Connection13
+    }
+
+    default {
+        "core/Voltage Source" {
+            sig_input = "False"
+            type = "signal generator"
+            param_set = "1phase"
+            parent_label = ""
+            dtsm_switch_name = ""
+            addr = "0"
+            spc_nb = "0"
+            execution_rate = "100e-6"
+            cpd_visible = "True"
+            enable_snb = "False"
+            snb_type = "R2"
+            R2 = "0.0"
+            L1 = "0.1"
+            override_signal_name = "False"
+            signal_name = ""
+            init_source_nature = "Constant"
+            init_const_value = "0.0"
+            init_rms_value = "0.0"
+            init_frequency = "50.0"
+            init_phase = "0.0"
+        }
+
+        "core/Current Measurement" {
+            signal_access = "inherit"
+            bw_limit = "False"
+            frequency = "10e3"
+            comparator_enable = "False"
+            operator = "greater"
+            threshold = "0"
+            cmp_abs_value = "False"
+            feed_forward = "false"
+            sig_output = "False"
+            sig_output_filt_and_full_bw = "False"
+            execution_rate = "100e-6"
+            addr = "0"
+            nd_msr_estimation = "false"
+            dev_cpl_msr = "false"
+            host_device = "0"
+            output_to_device = "0"
+            dev_cpl_index = "0"
+            dev_cpl_var_nb = "0"
+            visible = "True"
+            override_signal_name = "False"
+            signal_name = ""
+        }
+
+        "core/Series RLC Branch" {
+            num_phases = "Single-Phase"
+            branch_type = "RLC"
+            resistance = "10"
+            inductance = "10e-3"
+            initial_current = "0"
+            capacitance = "10e-6"
+            initial_voltage = "0"
+        }
+    }
+}

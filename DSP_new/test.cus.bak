@@ -1,0 +1,578 @@
+<ui_settings>
+    <version>2.8</version>
+    <model_locked>False</model_locked>
+    <canvas_bg_color>#ffffff</canvas_bg_color>
+    <initialization_code><![CDATA[# NOTE: Variables and functions defined here will be
+# available for use in all Macro and Expression scripts.
+# NOTE: This code is always executed prior to simulation start.
+
+# The variable 'SETTINGS_DIR' holds the directory where the loaded Panel .cus file is located.
+# Also you can call the 'get_settings_dir_path()' function in any
+# Macro and Expression script to get the same directory.
+SETTINGS_DIR = get_settings_dir_path()
+
+# The 'add_to_python_path(folder)' function can be used to add a custom folder
+# with Python files and packages to the PYTHONPATH. After a folder is added, all Python
+# files and Python packages from it can be imported into the SCADA Namespace.
+
+# HIL API is imported as 'hil'
+# SCADA API is imported as 'panel'
+# SCADA API constants are imported as 'api_const'
+# Numpy module is imported as 'np'
+# Scipy module is imported as 'sp'
+# Schematic Editor model namespace is imported as 'scm'
+# Function for printing to the HIL SCADA Message log is imported as 'printf'.
+
+]]></initialization_code>
+    <components>
+        <component_data>
+                <id>fac2a884d78a11f0a29af47db609c5c5</id>
+                <name><![CDATA[Capture/Scope]]></name>
+                <type>Capture/Scope</type>
+                <description><![CDATA[]]></description>
+                <working_mode>windowed</working_mode>
+                <widget_settings>
+                    <x>544</x>
+                    <y>184</y>
+                    <width>120</width>
+                    <height>120</height>
+                    <hierarchy_position>1</hierarchy_position>
+                    <label><![CDATA[]]></label>
+                    <use_label>False</use_label>
+                    <appearance><![CDATA[Flat]]></appearance>
+                    <state>Scope</state>
+                    <layout></layout>
+                    <virtual_signals_definitions>
+                    </virtual_signals_definitions>
+                    <presets>
+                        <active_capture_preset><![CDATA[Default]]></active_capture_preset>
+                        <active_scope_preset><![CDATA[Default]]></active_scope_preset>
+                        <capture name="Default">
+                            <time_interval>0.5</time_interval>
+                            <sample_rate>4000000</sample_rate>
+                            <background_color>white</background_color>
+                            <layout>Grid</layout>
+                            <legend>True</legend>
+                            <analog_signals>
+                            </analog_signals>
+                            <digital_signals>
+                                <digital>
+                                    <channel>0</channel>
+                                    <name><![CDATA[HIL0 digital input 1]]></name>
+                                    <is_locked>False</is_locked>
+                                    <vertical_offset>0</vertical_offset>
+                                    <row>0</row>
+                                    <viewports>
+                                        
+                                        <num_viewport>1</num_viewport>
+                                        
+                                   </viewports>
+                                </digital>
+                                <digital>
+                                    <channel>1</channel>
+                                    <name><![CDATA[HIL0 digital input 7]]></name>
+                                    <is_locked>False</is_locked>
+                                    <vertical_offset>0</vertical_offset>
+                                    <row>1</row>
+                                    <viewports>
+                                        
+                                        <num_viewport>1</num_viewport>
+                                        
+                                   </viewports>
+                                </digital>
+                                <digital>
+                                    <channel>2</channel>
+                                    <name><![CDATA[HIL0 digital input 2]]></name>
+                                    <is_locked>False</is_locked>
+                                    <vertical_offset>0</vertical_offset>
+                                    <row>2</row>
+                                    <viewports>
+                                        
+                                        <num_viewport>2</num_viewport>
+                                        
+                                        <num_viewport>1</num_viewport>
+                                        
+                                   </viewports>
+                                </digital>
+                                <digital>
+                                    <channel>3</channel>
+                                    <name><![CDATA[HIL0 digital input 8]]></name>
+                                    <is_locked>False</is_locked>
+                                    <vertical_offset>0</vertical_offset>
+                                    <row>3</row>
+                                    <viewports>
+                                        
+                                        <num_viewport>2</num_viewport>
+                                        
+                                        <num_viewport>1</num_viewport>
+                                        
+                                   </viewports>
+                                </digital>
+                                <digital>
+                                    <channel>4</channel>
+                                    <name><![CDATA[HIL0 digital input 3]]></name>
+                                    <is_locked>False</is_locked>
+                                    <vertical_offset>0</vertical_offset>
+                                    <row>4</row>
+                                    <viewports>
+                                        
+                                        <num_viewport>3</num_viewport>
+                                        
+                                        <num_viewport>1</num_viewport>
+                                        
+                                   </viewports>
+                                </digital>
+                                <digital>
+                                    <channel>5</channel>
+                                    <name><![CDATA[HIL0 digital input 9]]></name>
+                                    <is_locked>False</is_locked>
+                                    <vertical_offset>0</vertical_offset>
+                                    <row>5</row>
+                                    <viewports>
+                                        
+                                        <num_viewport>3</num_viewport>
+                                        
+                                        <num_viewport>1</num_viewport>
+                                        
+                                   </viewports>
+                                </digital>
+                                <digital>
+                                    <channel>6</channel>
+                                    <name><![CDATA[HIL0 digital input 4]]></name>
+                                    <is_locked>False</is_locked>
+                                    <vertical_offset>0</vertical_offset>
+                                    <row>6</row>
+                                    <viewports>
+                                        
+                                        <num_viewport>4</num_viewport>
+                                        
+                                        <num_viewport>1</num_viewport>
+                                        
+                                   </viewports>
+                                </digital>
+                                <digital>
+                                    <channel>7</channel>
+                                    <name><![CDATA[HIL0 digital input 10]]></name>
+                                    <is_locked>False</is_locked>
+                                    <vertical_offset>0</vertical_offset>
+                                    <row>7</row>
+                                    <viewports>
+                                        
+                                        <num_viewport>4</num_viewport>
+                                        
+                                        <num_viewport>1</num_viewport>
+                                        
+                                   </viewports>
+                                </digital>
+                            </digital_signals>
+                            <virtual_signals>
+                            </virtual_signals>
+                            <trigger>
+                                <device>0</device>
+                                <is_force>True</is_force>
+                                <type>Digital</type>
+                                <source><![CDATA[HIL0 digital input 1]]></source>
+                                <edge>Rising edge</edge>
+                                <treshold>0.0</treshold>
+                                <offset>50.0</offset>
+                                <useFirstTrigger>False</useFirstTrigger>
+                            </trigger>
+                            <plotting_options in_use="False">
+                                <subplots>
+                                    </subplots>
+                            </plotting_options>
+                        </capture>
+                        <scope name="Default">
+                            <background_color>white</background_color>
+                            <layout>Grid</layout>
+                            <legend>True</legend>
+                            <show_viewports>4</show_viewports>
+                            <decimation>1</decimation>
+                            <time_base>5e-05</time_base>
+                            <analog_signals>
+                            </analog_signals>
+                            <digital_signals>
+                                <digital>
+                                    <channel>0</channel>
+                                    <name><![CDATA[HIL0 digital input 1]]></name>
+                                    <is_locked>False</is_locked>
+                                    <vertical_offset>0</vertical_offset>
+                                    <row>0</row>
+                                    <viewports>
+                                        
+                                        <num_viewport>1</num_viewport>
+                                        
+                                   </viewports>
+                                </digital>
+                                <digital>
+                                    <channel>1</channel>
+                                    <name><![CDATA[HIL0 digital input 7]]></name>
+                                    <is_locked>False</is_locked>
+                                    <vertical_offset>0</vertical_offset>
+                                    <row>1</row>
+                                    <viewports>
+                                        
+                                        <num_viewport>1</num_viewport>
+                                        
+                                   </viewports>
+                                </digital>
+                                <digital>
+                                    <channel>2</channel>
+                                    <name><![CDATA[HIL0 digital input 2]]></name>
+                                    <is_locked>False</is_locked>
+                                    <vertical_offset>0</vertical_offset>
+                                    <row>2</row>
+                                    <viewports>
+                                        
+                                        <num_viewport>2</num_viewport>
+                                        
+                                        <num_viewport>1</num_viewport>
+                                        
+                                   </viewports>
+                                </digital>
+                                <digital>
+                                    <channel>3</channel>
+                                    <name><![CDATA[HIL0 digital input 8]]></name>
+                                    <is_locked>False</is_locked>
+                                    <vertical_offset>0</vertical_offset>
+                                    <row>3</row>
+                                    <viewports>
+                                        
+                                        <num_viewport>2</num_viewport>
+                                        
+                                        <num_viewport>1</num_viewport>
+                                        
+                                   </viewports>
+                                </digital>
+                                <digital>
+                                    <channel>4</channel>
+                                    <name><![CDATA[HIL0 digital input 3]]></name>
+                                    <is_locked>False</is_locked>
+                                    <vertical_offset>0</vertical_offset>
+                                    <row>4</row>
+                                    <viewports>
+                                        
+                                        <num_viewport>3</num_viewport>
+                                        
+                                        <num_viewport>1</num_viewport>
+                                        
+                                   </viewports>
+                                </digital>
+                                <digital>
+                                    <channel>5</channel>
+                                    <name><![CDATA[HIL0 digital input 9]]></name>
+                                    <is_locked>False</is_locked>
+                                    <vertical_offset>0</vertical_offset>
+                                    <row>5</row>
+                                    <viewports>
+                                        
+                                        <num_viewport>3</num_viewport>
+                                        
+                                        <num_viewport>1</num_viewport>
+                                        
+                                   </viewports>
+                                </digital>
+                                <digital>
+                                    <channel>6</channel>
+                                    <name><![CDATA[HIL0 digital input 4]]></name>
+                                    <is_locked>False</is_locked>
+                                    <vertical_offset>0</vertical_offset>
+                                    <row>6</row>
+                                    <viewports>
+                                        
+                                        <num_viewport>4</num_viewport>
+                                        
+                                        <num_viewport>1</num_viewport>
+                                        
+                                   </viewports>
+                                </digital>
+                                <digital>
+                                    <channel>7</channel>
+                                    <name><![CDATA[HIL0 digital input 10]]></name>
+                                    <is_locked>False</is_locked>
+                                    <vertical_offset>0</vertical_offset>
+                                    <row>7</row>
+                                    <viewports>
+                                        
+                                        <num_viewport>4</num_viewport>
+                                        
+                                        <num_viewport>1</num_viewport>
+                                        
+                                   </viewports>
+                                </digital>
+                            </digital_signals>
+                            <trigger>
+                                <device>0</device>
+                                <is_force>False</is_force>
+                                <type>Digital</type>
+                                <source>HIL0 digital input 1</source>
+                                <edge>Rising edge</edge>
+                                <treshold>0.0</treshold>
+                                <offset>50.0</offset>
+                                <useFirstTrigger>False</useFirstTrigger>
+                            </trigger>
+                        </scope>
+                        </presets>
+                    <capture>
+                        <time_interval>0.5</time_interval>
+                        <sample_rate>4000000</sample_rate>
+                        <background_color>white</background_color>
+                        <layout>Grid</layout>
+                        <legend>True</legend>
+                        <trigger>
+                            <type>Digital</type>
+                            <source>HIL0 digital input 1</source>
+                            <edge>Rising edge</edge>
+                            <treshold>0.0</treshold>
+                            <offset>50.0</offset>
+                            <useFirstTrigger>False</useFirstTrigger>
+                        </trigger>
+                        <analog_signals>
+                        </analog_signals>
+                         <digital_signals>
+                            <digital>
+                                    <channel>0</channel>
+                                    <name><![CDATA[HIL0 digital input 1]]></name>
+                                    <is_locked>False</is_locked>
+                                    <vertical_offset>0</vertical_offset>
+                                    <row>0</row>
+                                    <viewports>
+                                        
+                                        <num_viewport>1</num_viewport>
+                                        
+                                   </viewports>
+                                </digital>
+                            <digital>
+                                    <channel>1</channel>
+                                    <name><![CDATA[HIL0 digital input 7]]></name>
+                                    <is_locked>False</is_locked>
+                                    <vertical_offset>0</vertical_offset>
+                                    <row>1</row>
+                                    <viewports>
+                                        
+                                        <num_viewport>1</num_viewport>
+                                        
+                                   </viewports>
+                                </digital>
+                            <digital>
+                                    <channel>2</channel>
+                                    <name><![CDATA[HIL0 digital input 2]]></name>
+                                    <is_locked>False</is_locked>
+                                    <vertical_offset>0</vertical_offset>
+                                    <row>2</row>
+                                    <viewports>
+                                        
+                                        <num_viewport>2</num_viewport>
+                                        
+                                        <num_viewport>1</num_viewport>
+                                        
+                                   </viewports>
+                                </digital>
+                            <digital>
+                                    <channel>3</channel>
+                                    <name><![CDATA[HIL0 digital input 8]]></name>
+                                    <is_locked>False</is_locked>
+                                    <vertical_offset>0</vertical_offset>
+                                    <row>3</row>
+                                    <viewports>
+                                        
+                                        <num_viewport>2</num_viewport>
+                                        
+                                        <num_viewport>1</num_viewport>
+                                        
+                                   </viewports>
+                                </digital>
+                            <digital>
+                                    <channel>4</channel>
+                                    <name><![CDATA[HIL0 digital input 3]]></name>
+                                    <is_locked>False</is_locked>
+                                    <vertical_offset>0</vertical_offset>
+                                    <row>4</row>
+                                    <viewports>
+                                        
+                                        <num_viewport>3</num_viewport>
+                                        
+                                        <num_viewport>1</num_viewport>
+                                        
+                                   </viewports>
+                                </digital>
+                            <digital>
+                                    <channel>5</channel>
+                                    <name><![CDATA[HIL0 digital input 9]]></name>
+                                    <is_locked>False</is_locked>
+                                    <vertical_offset>0</vertical_offset>
+                                    <row>5</row>
+                                    <viewports>
+                                        
+                                        <num_viewport>3</num_viewport>
+                                        
+                                        <num_viewport>1</num_viewport>
+                                        
+                                   </viewports>
+                                </digital>
+                            <digital>
+                                    <channel>6</channel>
+                                    <name><![CDATA[HIL0 digital input 4]]></name>
+                                    <is_locked>False</is_locked>
+                                    <vertical_offset>0</vertical_offset>
+                                    <row>6</row>
+                                    <viewports>
+                                        
+                                        <num_viewport>4</num_viewport>
+                                        
+                                        <num_viewport>1</num_viewport>
+                                        
+                                   </viewports>
+                                </digital>
+                            <digital>
+                                    <channel>7</channel>
+                                    <name><![CDATA[HIL0 digital input 10]]></name>
+                                    <is_locked>False</is_locked>
+                                    <vertical_offset>0</vertical_offset>
+                                    <row>7</row>
+                                    <viewports>
+                                        
+                                        <num_viewport>4</num_viewport>
+                                        
+                                        <num_viewport>1</num_viewport>
+                                        
+                                   </viewports>
+                                </digital>
+                         </digital_signals>
+                    </capture>
+                    <scope>
+                        <time_base>5e-05 </time_base>
+                        <background_color>white</background_color>
+                        <layout>Grid</layout>
+                        <legend>True</legend>
+                        <trigger>
+                            <mode>Auto</mode>
+                            <type>Digital</type>
+                            <source>HIL0 digital input 1</source>
+                            <edge>Rising edge</edge>
+                            <treshold>0.0</treshold>
+                            <offset>50.0</offset>
+                        </trigger>
+                         <analog_signals>
+                        </analog_signals>
+                        <digital_signals>
+                            <digital>
+                                    <channel>0</channel>
+                                    <name><![CDATA[HIL0 digital input 1]]></name>
+                                    <is_locked>False</is_locked>
+                                    <vertical_offset>0</vertical_offset>
+                                    <row>0</row>
+                                    <viewports>
+                                        
+                                        <num_viewport>1</num_viewport>
+                                        
+                                   </viewports>
+                                </digital>
+                            <digital>
+                                    <channel>1</channel>
+                                    <name><![CDATA[HIL0 digital input 7]]></name>
+                                    <is_locked>False</is_locked>
+                                    <vertical_offset>0</vertical_offset>
+                                    <row>1</row>
+                                    <viewports>
+                                        
+                                        <num_viewport>1</num_viewport>
+                                        
+                                   </viewports>
+                                </digital>
+                            <digital>
+                                    <channel>2</channel>
+                                    <name><![CDATA[HIL0 digital input 2]]></name>
+                                    <is_locked>False</is_locked>
+                                    <vertical_offset>0</vertical_offset>
+                                    <row>2</row>
+                                    <viewports>
+                                        
+                                        <num_viewport>2</num_viewport>
+                                        
+                                        <num_viewport>1</num_viewport>
+                                        
+                                   </viewports>
+                                </digital>
+                            <digital>
+                                    <channel>3</channel>
+                                    <name><![CDATA[HIL0 digital input 8]]></name>
+                                    <is_locked>False</is_locked>
+                                    <vertical_offset>0</vertical_offset>
+                                    <row>3</row>
+                                    <viewports>
+                                        
+                                        <num_viewport>2</num_viewport>
+                                        
+                                        <num_viewport>1</num_viewport>
+                                        
+                                   </viewports>
+                                </digital>
+                            <digital>
+                                    <channel>4</channel>
+                                    <name><![CDATA[HIL0 digital input 3]]></name>
+                                    <is_locked>False</is_locked>
+                                    <vertical_offset>0</vertical_offset>
+                                    <row>4</row>
+                                    <viewports>
+                                        
+                                        <num_viewport>3</num_viewport>
+                                        
+                                        <num_viewport>1</num_viewport>
+                                        
+                                   </viewports>
+                                </digital>
+                            <digital>
+                                    <channel>5</channel>
+                                    <name><![CDATA[HIL0 digital input 9]]></name>
+                                    <is_locked>False</is_locked>
+                                    <vertical_offset>0</vertical_offset>
+                                    <row>5</row>
+                                    <viewports>
+                                        
+                                        <num_viewport>3</num_viewport>
+                                        
+                                        <num_viewport>1</num_viewport>
+                                        
+                                   </viewports>
+                                </digital>
+                            <digital>
+                                    <channel>6</channel>
+                                    <name><![CDATA[HIL0 digital input 4]]></name>
+                                    <is_locked>False</is_locked>
+                                    <vertical_offset>0</vertical_offset>
+                                    <row>6</row>
+                                    <viewports>
+                                        
+                                        <num_viewport>4</num_viewport>
+                                        
+                                        <num_viewport>1</num_viewport>
+                                        
+                                   </viewports>
+                                </digital>
+                            <digital>
+                                    <channel>7</channel>
+                                    <name><![CDATA[HIL0 digital input 10]]></name>
+                                    <is_locked>False</is_locked>
+                                    <vertical_offset>0</vertical_offset>
+                                    <row>7</row>
+                                    <viewports>
+                                        
+                                        <num_viewport>4</num_viewport>
+                                        
+                                        <num_viewport>1</num_viewport>
+                                        
+                                   </viewports>
+                                </digital>
+                        </digital_signals>
+                    </scope>
+                    <plotting_options in_use="False">
+                    
+                        <subplots>
+                            </subplots>
+                    </plotting_options>
+                </widget_settings>
+
+            </component_data>
+        </components>
+</ui_settings>
