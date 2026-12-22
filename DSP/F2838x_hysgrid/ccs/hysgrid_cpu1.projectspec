@@ -1,0 +1,53 @@
+<projectSpec>
+  <!-- Proyecto CCS de CPU1. Importar con Project > Import CCS Projects y
+       seleccionar esta carpeta. Los fuentes se enlazan (no se copian): se
+       editan en el repositorio. Para la placa (F28384D) cambiar el
+       dispositivo del proyecto y el .ccxml; para Typhoon es el F28388D. -->
+  <project
+        name="hysgrid_cpu1"
+        device="TMS320F28388D"
+        cgtVersion="22.6.1.LTS"
+        products="C2000WARE"
+        outputFormat="ELF"
+        launchWizard="False"
+        linkerCommandFile=""
+        >
+    <pathVariable name="C2KW" path="C:/ti/c2000/C2000Ware_6_00_01_00" scope="project" />
+    <pathVariable name="HYS" path=".." scope="project" />
+    <configuration name="CPU1_FLASH"
+        compilerBuildOptions="-O2 --opt_for_speed=4 -v28 -ml -mt --float_support=fpu64 --tmu_support=tmu0 --fp_mode=relaxed --float_operations_allowed=32 --define=_FLASH --define=CPU1 -I${HYS}/ti_support -I${C2KW}/driverlib/f2838x/driverlib -I${C2KW}/device_support/f2838x/common/include -I${HYS}/common -I${HYS}/ctrl_lib -I${HYS}/c28x_common -I${HYS}/cpu1 --diag_warning=225 --diag_suppress=10063 --display_error_number"
+        linkerBuildOptions="--entry_point code_start --stack_size=0x3F8 --heap_size=0 --rom_model --warn_sections" />
+    <file action="link" path="../common/app_config.c" targetDirectory="common" />
+    <file action="link" path="../common/calib.c" targetDirectory="common" />
+    <file action="link" path="../common/app_config.h" targetDirectory="common" />
+    <file action="link" path="../common/calib.h" targetDirectory="common" />
+    <file action="link" path="../common/board_pins.h" targetDirectory="common" />
+    <file action="link" path="../common/ipc_shared.h" targetDirectory="common" />
+    <file action="link" path="../ctrl_lib/ctrl.c" targetDirectory="ctrl_lib" />
+    <file action="link" path="../ctrl_lib/ctrl_sync.c" targetDirectory="ctrl_lib" />
+    <file action="link" path="../ctrl_lib/ctrl_current.c" targetDirectory="ctrl_lib" />
+    <file action="link" path="../ctrl_lib/ctrl_vsg.c" targetDirectory="ctrl_lib" />
+    <file action="link" path="../ctrl_lib/ctrl_aux.c" targetDirectory="ctrl_lib" />
+    <file action="link" path="../ctrl_lib/ctrl.h" targetDirectory="ctrl_lib" />
+    <file action="link" path="../ctrl_lib/ctrl_types.h" targetDirectory="ctrl_lib" />
+    <file action="link" path="../ctrl_lib/ctrl_math.h" targetDirectory="ctrl_lib" />
+    <file action="link" path="../c28x_common/drv_pwm.c" targetDirectory="c28x_common" />
+    <file action="link" path="../c28x_common/drv_pwm.h" targetDirectory="c28x_common" />
+    <file action="link" path="../c28x_common/conv_fsm.c" targetDirectory="c28x_common" />
+    <file action="link" path="../c28x_common/conv_fsm.h" targetDirectory="c28x_common" />
+    <file action="link" path="../cmd/cpu1_flash.cmd" targetDirectory="cmd" />
+    <file action="link" path="../cpu1/cpu1.h" targetDirectory="cpu1" />
+    <file action="link" path="../cpu1/main_cpu1.c" targetDirectory="cpu1" />
+    <file action="link" path="../cpu1/cpu1_board.c" targetDirectory="cpu1" />
+    <file action="link" path="../cpu1/cpu1_adc.c" targetDirectory="cpu1" />
+    <file action="link" path="../cpu1/cpu1_protect.c" targetDirectory="cpu1" />
+    <file action="link" path="../cpu1/cpu1_isr.c" targetDirectory="cpu1" />
+    <file action="link" path="../cpu1/cpu1_supervisor.c" targetDirectory="cpu1" />
+    <file action="link" path="C:/ti/c2000/C2000Ware_6_00_01_00/device_support/f2838x/common/source/f2838x_codestartbranch.asm" targetDirectory="device" />
+    <file action="link" path="C:/ti/c2000/C2000Ware_6_00_01_00/driverlib/f2838x/driverlib/ccs/Debug/driverlib.lib" targetDirectory="" />
+    <file action="copy" path="C:/ti/c2000/C2000Ware_6_00_01_00/device_support/f2838x/common/targetConfigs/TMS320F28388D.ccxml" targetDirectory="targetConfigs" />
+    <file action="link" path="../ti_support/device.c" targetDirectory="ti_support" />
+    <file action="link" path="../ti_support/device.h" targetDirectory="ti_support" />
+    <file action="link" path="../cpu1/dbg_log.c" targetDirectory="cpu1" />
+  </project>
+</projectSpec>

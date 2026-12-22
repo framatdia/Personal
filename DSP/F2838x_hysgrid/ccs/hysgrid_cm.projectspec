@@ -1,0 +1,34 @@
+<projectSpec>
+  <!-- Proyecto CCS del CM (Cortex-M4): CAN y Ethernet (UDP sobre lwIP). -->
+  <project
+        name="hysgrid_cm"
+        device="Cortex M.TMS320F28388D"
+        cgtVersion="20.2.7.LTS"
+        products="C2000WARE"
+        endianness="little"
+        launchWizard="False"
+        linkerCommandFile=""
+        >
+    <pathVariable name="C2KW" path="C:/ti/c2000/C2000Ware_6_00_01_00" scope="project" />
+    <pathVariable name="LWIP" path="C:/ti/c2000/C2000Ware_6_00_01_00/libraries/communications/Ethernet/third_party/lwip" scope="project" />
+    <pathVariable name="HYS" path=".." scope="project" />
+    <configuration name="CM_FLASH"
+        compilerBuildOptions="-O2 -mv7M4 -me --float_support=none --define=_FLASH --define=ccs --gen_func_subsections=on -I${C2KW}/driverlib/f2838x/driverlib_cm -I${C2KW}/driverlib/f2838x -I${C2KW}/device_support/f2838x/common/include -I${HYS}/common -I${HYS}/cm -I${LWIP} -I${LWIP}/lwip-2.1.2 -I${LWIP}/lwip-2.1.2/src/include -I${LWIP}/ports/C2000/include --diag_warning=225 --display_error_number"
+        linkerBuildOptions="--stack_size=0x1000 --heap_size=0 --library=libc.a --rom_model --warn_sections" />
+    <file action="link" path="../cm/main_cm.c" targetDirectory="cm" />
+    <file action="link" path="../cm/can_proto.c" targetDirectory="cm" />
+    <file action="link" path="../cm/can_proto.h" targetDirectory="cm" />
+    <file action="link" path="../cm/startup_cm.c" targetDirectory="cm" />
+    <file action="link" path="../common/ipc_shared.h" targetDirectory="common" />
+    <file action="link" path="../common/app_config.h" targetDirectory="common" />
+    <file action="link" path="../cmd/cm_flash.cmd" targetDirectory="cmd" />
+    <file action="link" path="C:/ti/c2000/C2000Ware_6_00_01_00/device_support/f2838x/common/source/cm.c" targetDirectory="device" />
+    <file action="link" path="C:/ti/c2000/C2000Ware_6_00_01_00/driverlib/f2838x/driverlib_cm/ccs/Debug/driverlib_cm.lib" targetDirectory="" />
+    <file action="link" path="../cm/eth_comm.c" targetDirectory="cm" />
+    <file action="link" path="../cm/eth_comm.h" targetDirectory="cm" />
+    <file action="link" path="../cm/lwipopts.h" targetDirectory="cm" />
+    <file action="link" path="C:/ti/c2000/C2000Ware_6_00_01_00/libraries/communications/Ethernet/third_party/lwip/utils/lwiplib.c" targetDirectory="lwip" />
+    <file action="link" path="C:/ti/c2000/C2000Ware_6_00_01_00/libraries/communications/Ethernet/third_party/lwip/driver/ethernet.c" targetDirectory="lwip" />
+    <file action="link" path="C:/ti/c2000/C2000Ware_6_00_01_00/libraries/communications/Ethernet/third_party/lwip/ports/C2000/netif/f2838xif.c" targetDirectory="lwip" />
+  </project>
+</projectSpec>

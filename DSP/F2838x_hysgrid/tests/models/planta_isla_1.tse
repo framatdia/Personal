@@ -1,0 +1,2147 @@
+version = 4.2
+
+//
+// Saved by sw version: 2026.4
+//
+
+model "New schematic 22-Dec-2026@11-58-17" {
+    configuration {
+        hil_device = "HIL101"
+        hil_configuration_id = 3
+        simulation_method = exact
+        simulation_time_step = 1e-6
+        fine_auto_sim_step = False
+        simulation_discret_scaling = 1.0
+        dsp_timer_periods = 100e-6, 50e-3
+        ss_calc_method = "systematic elimination"
+        enb_pole_shift = True
+        enb_gds_oversampling = True
+        show_modes = False
+        device_ao_limit_enable = False
+        reset_analog_outputs_on_sim_stop = True
+        reset_analog_outputs_on_sim_stop_mode = Offset values
+        reset_digital_outputs_on_sim_stop = True
+        vhil_adio_loopback = False
+        dma_enable = False
+        cpl_stb = False
+        enb_dep_sw_detect = False
+        code_section = "internal memory"
+        data_section = "internal memory"
+        sys_sp_rate_1 = 0.0001
+        sys_sp_rate_2 = 0.05
+        sys_real_type_precision = "default"
+        user_real_type_precision = "default"
+        sys_cpu_optimization = "high"
+        user_cpu_optimization = "high"
+        user_cpu_part_option = "default"
+        matrix_based_reduction = True
+        cpl_dynamics_analysis = False
+        export_ss_to_pickle = False
+        ground_scope_core = False
+        dss_num_tol = 1e-15
+        cce_platform = "generic"
+        cce_use_relative_names = False
+        cce_type_mapping_real = "double"
+        cce_type_mapping_uint = "unsigned int"
+        cce_type_mapping_int = "int"
+        cce_platform = "generic"
+        cce_use_relative_names = False
+        cce_type_mapping_real = "double"
+        cce_type_mapping_uint = "unsigned int"
+        cce_type_mapping_int = "int"
+        cce_term_var_location = "local"
+        cce_directory = ""
+        cce_custom_type_int = ""
+        cce_custom_type_uint = ""
+        cce_custom_type_real = ""
+        tunable_params = "component defined"
+        sp_compiler_type = "C compiler"
+        sig_stim = "off"
+        export_resource_list = ""
+        export_dependency_list = ""
+        excluded_resource_list = ""
+        excluded_component_from_locking_list = ""
+        export_out_file = ""
+        export_lock_top_level = True
+        export_encrypt_library = True
+        export_encrypt_resources = True
+        solver_type = "DAE"
+        integration_method = "BDF"
+        max_sim_step = 1e-4
+        simulation_time = 1.0
+        abs_tol = 1e-3
+        rel_tol = 1e-3
+        init_sim_step = 1e-6
+        r_on_sw = 1e-3
+        v_on_diode = 0.1
+        data_sampling_rate = 0
+        feedthrough_validation_error_level = error
+    }
+
+    component Subsystem Root {
+        component "core/SCADA Input" flags {
+            execution_rate = "1e-3"
+            format = "uint"
+            max = "65535"
+            min = "0"
+            signal_type = "uint"
+            unit = ""
+        }
+        [
+            position = 7000, 5400
+        ]
+
+        component "core/SCADA Input" modo1 {
+            execution_rate = "1e-3"
+            format = "uint"
+            max = "65535"
+            min = "0"
+            signal_type = "uint"
+            unit = ""
+        }
+        [
+            position = 7000, 5464
+        ]
+
+        component "core/SCADA Input" modo2 {
+            execution_rate = "1e-3"
+            format = "uint"
+            max = "65535"
+            min = "0"
+            signal_type = "uint"
+            unit = ""
+        }
+        [
+            position = 7000, 5528
+        ]
+
+        component "core/SCADA Input" p1 {
+            execution_rate = "1e-3"
+            unit = ""
+        }
+        [
+            position = 7000, 5592
+        ]
+
+        component "core/SCADA Input" q1 {
+            execution_rate = "1e-3"
+            unit = ""
+        }
+        [
+            position = 7000, 5656
+        ]
+
+        component "core/SCADA Input" p2 {
+            execution_rate = "1e-3"
+            unit = ""
+        }
+        [
+            position = 7000, 5720
+        ]
+
+        component "core/SCADA Input" q2 {
+            execution_rate = "1e-3"
+            unit = ""
+        }
+        [
+            position = 7000, 5784
+        ]
+
+        component "core/SCADA Input" id1 {
+            execution_rate = "1e-3"
+            unit = ""
+        }
+        [
+            position = 7000, 5848
+        ]
+
+        component "core/SCADA Input" iq1 {
+            execution_rate = "1e-3"
+            unit = ""
+        }
+        [
+            position = 7000, 5912
+        ]
+
+        component "core/SCADA Input" id2 {
+            execution_rate = "1e-3"
+            unit = ""
+        }
+        [
+            position = 7000, 5976
+        ]
+
+        component "core/SCADA Input" iq2 {
+            execution_rate = "1e-3"
+            unit = ""
+        }
+        [
+            position = 7000, 6040
+        ]
+
+        component "core/SCADA Input" vdc_ref {
+            execution_rate = "1e-3"
+            unit = ""
+        }
+        [
+            position = 7000, 6104
+        ]
+
+        component "core/SCADA Input" eta {
+            execution_rate = "1e-3"
+            unit = ""
+        }
+        [
+            position = 7000, 6168
+        ]
+
+        component "core/SCADA Input" vd_ref {
+            execution_rate = "1e-3"
+            unit = ""
+        }
+        [
+            position = 7000, 6232
+        ]
+
+        component "core/SCADA Input" vq_ref {
+            execution_rate = "1e-3"
+            unit = ""
+        }
+        [
+            position = 7000, 6296
+        ]
+
+        component "core/SCADA Input" can_en {
+            execution_rate = "1e-3"
+            unit = ""
+        }
+        [
+            position = 7000, 6360
+        ]
+
+        component "core/SCADA Input" eth_en {
+            execution_rate = "1e-3"
+            unit = ""
+        }
+        [
+            position = 7000, 6424
+        ]
+
+        component "core/C function" "evento CAN" {
+            global_variables = "int n;uint e;"
+            init_fnc = "n = 0; e = 0;"
+            input_terminals = "real en;"
+            input_terminals_dimensions = "inherit"
+            input_terminals_feedthrough = "True"
+            input_terminals_show_labels = "True"
+            output_fnc = "ev = e;"
+            output_terminals = "uint ev;"
+            output_terminals_dimensions = "(1,)"
+            output_terminals_feedthrough = "True"
+            output_terminals_show_labels = "True"
+            refresh = "x"
+            update_fnc = "if (en > 0.5) { n++; if (n >= 10) { n = 0; e = e + 1; } }"
+        }
+        [
+            position = 7248, 6360
+        ]
+
+        component "core/CAN Bus Setup" "CAN Setup" {
+            can1_baud_rate = "1000000"
+            can1_er = "1e-3"
+            can2_baud_rate = "1000000"
+            can2_er = "1e-3"
+            execution_rate = "1e-3"
+        }
+        [
+            position = 7900, 5200
+            size = 65, 65
+        ]
+
+        component "core/Probe" can1_estado {
+        }
+        [
+            position = 8100, 5180
+        ]
+
+        component "core/Probe" can2_estado {
+        }
+        [
+            position = 8100, 5220
+        ]
+
+        component "core/CAN Bus Send" "Tx CMD" {
+            data_length = "8"
+            identifier_value = "256"
+            signals = "[{\'name\': \'flags\', \'start_bit\': \'0\', \'length\': \'16\', \'byte_order\': \'Little Endian\', \'data_type\': \'uint\', \'mux_type\': \'None\', \'mux_val\': \'\', \'scale\': \'1\', \'offset\': \'\', \'min\': \'\', \'max\': \'\', \'unit\': \'\'}, {\'name\': \'modo1\', \'start_bit\': \'16\', \'length\': \'8\', \'byte_order\': \'Little Endian\', \'data_type\': \'uint\', \'mux_type\': \'None\', \'mux_val\': \'\', \'scale\': \'1\', \'offset\': \'\', \'min\': \'\', \'max\': \'\', \'unit\': \'\'}, {\'name\': \'modo2\', \'start_bit\': \'24\', \'length\': \'8\', \'byte_order\': \'Little Endian\', \'data_type\': \'uint\', \'mux_type\': \'None\', \'mux_val\': \'\', \'scale\': \'1\', \'offset\': \'\', \'min\': \'\', \'max\': \'\', \'unit\': \'\'}]"
+        }
+        [
+            position = 7552, 5400
+            size = 220, 180
+        ]
+
+        component "core/CAN Bus Send" "Tx REF1" {
+            data_length = "8"
+            identifier_value = "257"
+            signals = "[{\'name\': \'p1\', \'start_bit\': \'0\', \'length\': \'16\', \'byte_order\': \'Little Endian\', \'data_type\': \'int\', \'mux_type\': \'None\', \'mux_val\': \'\', \'scale\': \'0.001\', \'offset\': \'\', \'min\': \'\', \'max\': \'\', \'unit\': \'\'}, {\'name\': \'q1\', \'start_bit\': \'16\', \'length\': \'16\', \'byte_order\': \'Little Endian\', \'data_type\': \'int\', \'mux_type\': \'None\', \'mux_val\': \'\', \'scale\': \'0.001\', \'offset\': \'\', \'min\': \'\', \'max\': \'\', \'unit\': \'\'}, {\'name\': \'id1\', \'start_bit\': \'32\', \'length\': \'16\', \'byte_order\': \'Little Endian\', \'data_type\': \'int\', \'mux_type\': \'None\', \'mux_val\': \'\', \'scale\': \'0.01\', \'offset\': \'\', \'min\': \'\', \'max\': \'\', \'unit\': \'\'}, {\'name\': \'iq1\', \'start_bit\': \'48\', \'length\': \'16\', \'byte_order\': \'Little Endian\', \'data_type\': \'int\', \'mux_type\': \'None\', \'mux_val\': \'\', \'scale\': \'0.01\', \'offset\': \'\', \'min\': \'\', \'max\': \'\', \'unit\': \'\'}]"
+        }
+        [
+            position = 7552, 5600
+            size = 220, 180
+        ]
+
+        component "core/CAN Bus Send" "Tx REF2" {
+            data_length = "8"
+            identifier_value = "258"
+            signals = "[{\'name\': \'p2\', \'start_bit\': \'0\', \'length\': \'16\', \'byte_order\': \'Little Endian\', \'data_type\': \'int\', \'mux_type\': \'None\', \'mux_val\': \'\', \'scale\': \'0.001\', \'offset\': \'\', \'min\': \'\', \'max\': \'\', \'unit\': \'\'}, {\'name\': \'q2\', \'start_bit\': \'16\', \'length\': \'16\', \'byte_order\': \'Little Endian\', \'data_type\': \'int\', \'mux_type\': \'None\', \'mux_val\': \'\', \'scale\': \'0.001\', \'offset\': \'\', \'min\': \'\', \'max\': \'\', \'unit\': \'\'}, {\'name\': \'id2\', \'start_bit\': \'32\', \'length\': \'16\', \'byte_order\': \'Little Endian\', \'data_type\': \'int\', \'mux_type\': \'None\', \'mux_val\': \'\', \'scale\': \'0.01\', \'offset\': \'\', \'min\': \'\', \'max\': \'\', \'unit\': \'\'}, {\'name\': \'iq2\', \'start_bit\': \'48\', \'length\': \'16\', \'byte_order\': \'Little Endian\', \'data_type\': \'int\', \'mux_type\': \'None\', \'mux_val\': \'\', \'scale\': \'0.01\', \'offset\': \'\', \'min\': \'\', \'max\': \'\', \'unit\': \'\'}]"
+        }
+        [
+            position = 7552, 5800
+            size = 220, 180
+        ]
+
+        component "core/CAN Bus Send" "Tx AUX" {
+            data_length = "8"
+            identifier_value = "259"
+            signals = "[{\'name\': \'vdc_ref\', \'start_bit\': \'0\', \'length\': \'16\', \'byte_order\': \'Little Endian\', \'data_type\': \'int\', \'mux_type\': \'None\', \'mux_val\': \'\', \'scale\': \'0.1\', \'offset\': \'\', \'min\': \'\', \'max\': \'\', \'unit\': \'\'}, {\'name\': \'eta\', \'start_bit\': \'16\', \'length\': \'16\', \'byte_order\': \'Little Endian\', \'data_type\': \'int\', \'mux_type\': \'None\', \'mux_val\': \'\', \'scale\': \'0.001\', \'offset\': \'\', \'min\': \'\', \'max\': \'\', \'unit\': \'\'}, {\'name\': \'vd_ref\', \'start_bit\': \'32\', \'length\': \'16\', \'byte_order\': \'Little Endian\', \'data_type\': \'int\', \'mux_type\': \'None\', \'mux_val\': \'\', \'scale\': \'0.1\', \'offset\': \'\', \'min\': \'\', \'max\': \'\', \'unit\': \'\'}, {\'name\': \'vq_ref\', \'start_bit\': \'48\', \'length\': \'16\', \'byte_order\': \'Little Endian\', \'data_type\': \'int\', \'mux_type\': \'None\', \'mux_val\': \'\', \'scale\': \'0.1\', \'offset\': \'\', \'min\': \'\', \'max\': \'\', \'unit\': \'\'}]"
+        }
+        [
+            position = 7552, 6000
+            size = 220, 180
+        ]
+
+        component "core/CAN Bus Receive" "Rx ST" {
+            data_length = "8"
+            execution_rate = "1e-3"
+            identifier_value = "264"
+            signals = "[{\'name\': \'estados\', \'start_bit\': \'0\', \'length\': \'8\', \'byte_order\': \'Little Endian\', \'data_type\': \'uint\', \'mux_type\': \'None\', \'mux_val\': \'\', \'scale\': \'1\', \'offset\': \'\', \'min\': \'\', \'max\': \'\', \'unit\': \'\'}, {\'name\': \'fallo1\', \'start_bit\': \'8\', \'length\': \'8\', \'byte_order\': \'Little Endian\', \'data_type\': \'uint\', \'mux_type\': \'None\', \'mux_val\': \'\', \'scale\': \'1\', \'offset\': \'\', \'min\': \'\', \'max\': \'\', \'unit\': \'\'}, {\'name\': \'fallo2\', \'start_bit\': \'16\', \'length\': \'8\', \'byte_order\': \'Little Endian\', \'data_type\': \'uint\', \'mux_type\': \'None\', \'mux_val\': \'\', \'scale\': \'1\', \'offset\': \'\', \'min\': \'\', \'max\': \'\', \'unit\': \'\'}, {\'name\': \'din\', \'start_bit\': \'24\', \'length\': \'8\', \'byte_order\': \'Little Endian\', \'data_type\': \'uint\', \'mux_type\': \'None\', \'mux_val\': \'\', \'scale\': \'1\', \'offset\': \'\', \'min\': \'\', \'max\': \'\', \'unit\': \'\'}, {\'name\': \'nolisto1\', \'start_bit\': \'32\', \'length\': \'8\', \'byte_order\': \'Little Endian\', \'data_type\': \'uint\', \'mux_type\': \'None\', \'mux_val\': \'\', \'scale\': \'1\', \'offset\': \'\', \'min\': \'\', \'max\': \'\', \'unit\': \'\'}, {\'name\': \'nolisto2\', \'start_bit\': \'40\', \'length\': \'8\', \'byte_order\': \'Little Endian\', \'data_type\': \'uint\', \'mux_type\': \'None\', \'mux_val\': \'\', \'scale\': \'1\', \'offset\': \'\', \'min\': \'\', \'max\': \'\', \'unit\': \'\'}, {\'name\': \'latido\', \'start_bit\': \'48\', \'length\': \'16\', \'byte_order\': \'Little Endian\', \'data_type\': \'uint\', \'mux_type\': \'None\', \'mux_val\': \'\', \'scale\': \'1\', \'offset\': \'\', \'min\': \'\', \'max\': \'\', \'unit\': \'\'}]"
+        }
+        [
+            position = 7900, 5400
+            size = 220, 180
+        ]
+
+        component "core/Probe" can_estados {
+        }
+        [
+            position = 8100, 5300
+        ]
+
+        component "core/Probe" can_fallo1 {
+        }
+        [
+            position = 8100, 5332
+        ]
+
+        component "core/Probe" can_fallo2 {
+        }
+        [
+            position = 8100, 5364
+        ]
+
+        component "core/Probe" can_din {
+        }
+        [
+            position = 8100, 5396
+        ]
+
+        component "core/Probe" can_nolisto1 {
+        }
+        [
+            position = 8100, 5428
+        ]
+
+        component "core/Probe" can_nolisto2 {
+        }
+        [
+            position = 8100, 5460
+        ]
+
+        component "core/Probe" can_latido {
+        }
+        [
+            position = 8100, 5492
+        ]
+
+        component "core/Probe" rx_ST_cnt {
+        }
+        [
+            position = 8100, 5524
+        ]
+
+        component "core/CAN Bus Receive" "Rx M1" {
+            data_length = "8"
+            execution_rate = "1e-3"
+            identifier_value = "265"
+            signals = "[{\'name\': \'P1\', \'start_bit\': \'0\', \'length\': \'16\', \'byte_order\': \'Little Endian\', \'data_type\': \'int\', \'mux_type\': \'None\', \'mux_val\': \'\', \'scale\': \'0.001\', \'offset\': \'\', \'min\': \'\', \'max\': \'\', \'unit\': \'\'}, {\'name\': \'Q1\', \'start_bit\': \'16\', \'length\': \'16\', \'byte_order\': \'Little Endian\', \'data_type\': \'int\', \'mux_type\': \'None\', \'mux_val\': \'\', \'scale\': \'0.001\', \'offset\': \'\', \'min\': \'\', \'max\': \'\', \'unit\': \'\'}, {\'name\': \'f1\', \'start_bit\': \'32\', \'length\': \'16\', \'byte_order\': \'Little Endian\', \'data_type\': \'int\', \'mux_type\': \'None\', \'mux_val\': \'\', \'scale\': \'0.01\', \'offset\': \'\', \'min\': \'\', \'max\': \'\', \'unit\': \'\'}, {\'name\': \'V1\', \'start_bit\': \'48\', \'length\': \'16\', \'byte_order\': \'Little Endian\', \'data_type\': \'int\', \'mux_type\': \'None\', \'mux_val\': \'\', \'scale\': \'0.1\', \'offset\': \'\', \'min\': \'\', \'max\': \'\', \'unit\': \'\'}]"
+        }
+        [
+            position = 7900, 5660
+            size = 220, 180
+        ]
+
+        component "core/Probe" can_P1 {
+        }
+        [
+            position = 8100, 5560
+        ]
+
+        component "core/Probe" can_Q1 {
+        }
+        [
+            position = 8100, 5592
+        ]
+
+        component "core/Probe" can_f1 {
+        }
+        [
+            position = 8100, 5624
+        ]
+
+        component "core/Probe" can_V1 {
+        }
+        [
+            position = 8100, 5656
+        ]
+
+        component "core/Probe" rx_M1_cnt {
+        }
+        [
+            position = 8100, 5688
+        ]
+
+        component "core/CAN Bus Receive" "Rx M2" {
+            data_length = "8"
+            execution_rate = "1e-3"
+            identifier_value = "266"
+            signals = "[{\'name\': \'P2\', \'start_bit\': \'0\', \'length\': \'16\', \'byte_order\': \'Little Endian\', \'data_type\': \'int\', \'mux_type\': \'None\', \'mux_val\': \'\', \'scale\': \'0.001\', \'offset\': \'\', \'min\': \'\', \'max\': \'\', \'unit\': \'\'}, {\'name\': \'Q2\', \'start_bit\': \'16\', \'length\': \'16\', \'byte_order\': \'Little Endian\', \'data_type\': \'int\', \'mux_type\': \'None\', \'mux_val\': \'\', \'scale\': \'0.001\', \'offset\': \'\', \'min\': \'\', \'max\': \'\', \'unit\': \'\'}, {\'name\': \'f2\', \'start_bit\': \'32\', \'length\': \'16\', \'byte_order\': \'Little Endian\', \'data_type\': \'int\', \'mux_type\': \'None\', \'mux_val\': \'\', \'scale\': \'0.01\', \'offset\': \'\', \'min\': \'\', \'max\': \'\', \'unit\': \'\'}, {\'name\': \'V2\', \'start_bit\': \'48\', \'length\': \'16\', \'byte_order\': \'Little Endian\', \'data_type\': \'int\', \'mux_type\': \'None\', \'mux_val\': \'\', \'scale\': \'0.1\', \'offset\': \'\', \'min\': \'\', \'max\': \'\', \'unit\': \'\'}]"
+        }
+        [
+            position = 7900, 5920
+            size = 220, 180
+        ]
+
+        component "core/Probe" can_P2 {
+        }
+        [
+            position = 8100, 5820
+        ]
+
+        component "core/Probe" can_Q2 {
+        }
+        [
+            position = 8100, 5852
+        ]
+
+        component "core/Probe" can_f2 {
+        }
+        [
+            position = 8100, 5884
+        ]
+
+        component "core/Probe" can_V2 {
+        }
+        [
+            position = 8100, 5916
+        ]
+
+        component "core/Probe" rx_M2_cnt {
+        }
+        [
+            position = 8100, 5948
+        ]
+
+        component "core/CAN Bus Receive" "Rx DC" {
+            data_length = "8"
+            execution_rate = "1e-3"
+            identifier_value = "267"
+            signals = "[{\'name\': \'Vdc\', \'start_bit\': \'0\', \'length\': \'16\', \'byte_order\': \'Little Endian\', \'data_type\': \'int\', \'mux_type\': \'None\', \'mux_val\': \'\', \'scale\': \'0.1\', \'offset\': \'\', \'min\': \'\', \'max\': \'\', \'unit\': \'\'}, {\'name\': \'Vdc2\', \'start_bit\': \'16\', \'length\': \'16\', \'byte_order\': \'Little Endian\', \'data_type\': \'int\', \'mux_type\': \'None\', \'mux_val\': \'\', \'scale\': \'0.1\', \'offset\': \'\', \'min\': \'\', \'max\': \'\', \'unit\': \'\'}, {\'name\': \'Idc1\', \'start_bit\': \'32\', \'length\': \'16\', \'byte_order\': \'Little Endian\', \'data_type\': \'int\', \'mux_type\': \'None\', \'mux_val\': \'\', \'scale\': \'0.01\', \'offset\': \'\', \'min\': \'\', \'max\': \'\', \'unit\': \'\'}, {\'name\': \'Idc2\', \'start_bit\': \'48\', \'length\': \'16\', \'byte_order\': \'Little Endian\', \'data_type\': \'int\', \'mux_type\': \'None\', \'mux_val\': \'\', \'scale\': \'0.01\', \'offset\': \'\', \'min\': \'\', \'max\': \'\', \'unit\': \'\'}]"
+        }
+        [
+            position = 7900, 6180
+            size = 220, 180
+        ]
+
+        component "core/Probe" can_Vdc {
+        }
+        [
+            position = 8100, 6080
+        ]
+
+        component "core/Probe" can_Vdc2 {
+        }
+        [
+            position = 8100, 6112
+        ]
+
+        component "core/Probe" can_Idc1 {
+        }
+        [
+            position = 8100, 6144
+        ]
+
+        component "core/Probe" can_Idc2 {
+        }
+        [
+            position = 8100, 6176
+        ]
+
+        component "core/Probe" rx_DC_cnt {
+        }
+        [
+            position = 8100, 6208
+        ]
+
+        component "core/ETH VE Setup" "ETH Setup" {
+            eth_port = "2"
+            eth_port0 = "2"
+            eth_port1 = "2"
+            eth_port10 = "2"
+            eth_port11 = "2"
+            eth_port12 = "2"
+            eth_port13 = "2"
+            eth_port14 = "2"
+            eth_port15 = "2"
+            eth_port2 = "2"
+            eth_port3 = "2"
+            eth_port4 = "2"
+            eth_port5 = "2"
+            eth_port6 = "2"
+            eth_port7 = "2"
+            eth_port8 = "2"
+            eth_port9 = "2"
+            ethernet_port_per_device = "{\'HIL101\': {\'0\': \'2\', \'1\': \'2\', \'2\': \'2\', \'3\': \'2\', \'4\': \'2\', \'5\': \'2\', \'6\': \'2\', \'7\': \'2\', \'8\': \'2\', \'9\': \'2\', \'10\': \'2\', \'11\': \'2\', \'12\': \'2\', \'13\': \'2\', \'14\': \'2\', \'15\': \'2\'}, \'HIL402\': {}, \'HIL404\': {}, \'HIL506\': {}, \'HIL602+\': {}, \'HIL603\': {}, \'HIL604\': {}, \'HIL606\': {}, \'VHIL+\': {}}"
+            execution_rate = "1e-3"
+        }
+        [
+            position = 8500, 5200
+        ]
+
+        component "core/Probe" eth_estado {
+        }
+        [
+            position = 8648, 5200
+        ]
+
+        component "core/C function" empaqueta {
+            global_variables = "uint s;int n;"
+            init_fnc = "s = 0; n = 0;"
+            input_terminals = "uint flags;uint modo1;uint modo2;real p1;real q1;real p2;real q2;real id1;real iq1;real id2;real iq2;real vdc_ref;real eta;real vd_ref;real vq_ref;real en;"
+            input_terminals_dimensions = "inherit;inherit;inherit;inherit;inherit;inherit;inherit;inherit;inherit;inherit;inherit;inherit;inherit;inherit;inherit;inherit"
+            input_terminals_feedthrough = "True;True;True;True;True;True;True;True;True;True;True;True;True;True;True;True"
+            input_terminals_show_labels = "True;True;True;True;True;True;True;True;True;True;True;True;True;True;True;True"
+            output_fnc = "u[0] = (en > 0.5) ? 0x48594744 : 0; u[1] = s; u[2] = flags; u[3] = modo1; u[4] = modo2;f[0]=p1; f[1]=p2; f[2]=q1; f[3]=q2; f[4]=id1; f[5]=id2; f[6]=iq1; f[7]=iq2; f[8]=vdc_ref; f[9]=eta; f[10]=vd_ref; f[11]=vq_ref;"
+            output_terminals = "uint u;real f;"
+            output_terminals_dimensions = "(5,);(12,)"
+            output_terminals_feedthrough = "True;True"
+            output_terminals_show_labels = "True;True"
+            refresh = "x"
+            update_fnc = "n++; if (n >= 10) { n = 0; s++; }"
+        }
+        [
+            position = 8300, 5800
+        ]
+
+        component "core/ETH VE Send" "UDP orden" {
+            configuration = "[{\'signal_name\': \'u\', \'signal_type\': \'variable\', \'signal_value\': \'From input port\', \'data_type\': \'uint\', \'length\': \'4\', \'endianess\': \'little_endian\', \'dimension\': \'5\'}, {\'signal_name\': \'f\', \'signal_type\': \'variable\', \'signal_value\': \'From input port\', \'data_type\': \'real\', \'length\': \'4\', \'endianess\': \'little_endian\', \'dimension\': \'12\'}]"
+            dest_ip = "192.168.0.20"
+            destination_port = "5001"
+            local_send_port = "5010"
+            number_of_inputs = "2"
+            sample_time = "0.01"
+            specify_local_port = "True"
+        }
+        [
+            position = 8500, 5800
+            size = 250, 200
+        ]
+
+        component "core/ETH VE Receive" "UDP estado" {
+            configuration = "[{\'signal_name\': \'u\', \'signal_type\': \'variable\', \'data_type\': \'uint\', \'length\': \'4\', \'endianess\': \'little_endian\', \'dimension\': \'14\'}, {\'signal_name\': \'f\', \'signal_type\': \'variable\', \'data_type\': \'real\', \'length\': \'4\', \'endianess\': \'little_endian\', \'dimension\': \'20\'}]"
+            execution_rate = "1e-3"
+            local_receive_port = "5002"
+        }
+        [
+            position = 8500, 6300
+            size = 250, 200
+        ]
+
+        component "core/Bus Split" "sep u" {
+            outputs = "14"
+        }
+        [
+            position = 8700, 6100
+        ]
+
+        component "core/Probe" eth_magic {
+        }
+        [
+            position = 8848, 5848
+        ]
+
+        component "core/Probe" eth_count {
+        }
+        [
+            position = 8848, 5880
+        ]
+
+        component "core/Probe" eth_latido {
+        }
+        [
+            position = 8848, 5912
+        ]
+
+        component "core/Probe" eth_seq {
+        }
+        [
+            position = 8848, 5944
+        ]
+
+        component "core/Probe" eth_src {
+        }
+        [
+            position = 8848, 5976
+        ]
+
+        component "core/Probe" eth_st1 {
+        }
+        [
+            position = 8848, 6008
+        ]
+
+        component "core/Probe" eth_st2 {
+        }
+        [
+            position = 8848, 6040
+        ]
+
+        component "core/Probe" eth_f1 {
+        }
+        [
+            position = 8848, 6072
+        ]
+
+        component "core/Probe" eth_f2 {
+        }
+        [
+            position = 8848, 6104
+        ]
+
+        component "core/Probe" eth_nr1 {
+        }
+        [
+            position = 8848, 6136
+        ]
+
+        component "core/Probe" eth_nr2 {
+        }
+        [
+            position = 8848, 6168
+        ]
+
+        component "core/Probe" eth_m1 {
+        }
+        [
+            position = 8848, 6200
+        ]
+
+        component "core/Probe" eth_m2 {
+        }
+        [
+            position = 8848, 6232
+        ]
+
+        component "core/Probe" eth_din {
+        }
+        [
+            position = 8848, 6264
+        ]
+
+        component "core/Bus Split" "sep f" {
+            outputs = "20"
+        }
+        [
+            position = 8700, 6800
+        ]
+
+        component "core/Probe" eth_P1 {
+        }
+        [
+            position = 8848, 6552
+        ]
+
+        component "core/Probe" eth_P2 {
+        }
+        [
+            position = 8848, 6584
+        ]
+
+        component "core/Probe" eth_Q1 {
+        }
+        [
+            position = 8848, 6616
+        ]
+
+        component "core/Probe" eth_Q2 {
+        }
+        [
+            position = 8848, 6648
+        ]
+
+        component "core/Probe" eth_frec1 {
+        }
+        [
+            position = 8848, 6680
+        ]
+
+        component "core/Probe" eth_frec2 {
+        }
+        [
+            position = 8848, 6712
+        ]
+
+        component "core/Probe" eth_V1a {
+        }
+        [
+            position = 8848, 6744
+        ]
+
+        component "core/Probe" eth_V1b {
+        }
+        [
+            position = 8848, 6776
+        ]
+
+        component "core/Probe" eth_V1c {
+        }
+        [
+            position = 8848, 6808
+        ]
+
+        component "core/Probe" eth_V2a {
+        }
+        [
+            position = 8848, 6840
+        ]
+
+        component "core/Probe" eth_V2b {
+        }
+        [
+            position = 8848, 6872
+        ]
+
+        component "core/Probe" eth_V2c {
+        }
+        [
+            position = 8848, 6904
+        ]
+
+        component "core/Probe" eth_I1a {
+        }
+        [
+            position = 8848, 6936
+        ]
+
+        component "core/Probe" eth_I1b {
+        }
+        [
+            position = 8848, 6968
+        ]
+
+        component "core/Probe" eth_I1c {
+        }
+        [
+            position = 8848, 7000
+        ]
+
+        component "core/Probe" eth_I2a {
+        }
+        [
+            position = 8848, 7032
+        ]
+
+        component "core/Probe" eth_I2b {
+        }
+        [
+            position = 8848, 7064
+        ]
+
+        component "core/Probe" eth_I2c {
+        }
+        [
+            position = 8848, 7096
+        ]
+
+        component "core/Probe" eth_Vdc {
+        }
+        [
+            position = 8848, 7128
+        ]
+
+        component "core/Probe" eth_Idc {
+        }
+        [
+            position = 8848, 7160
+        ]
+
+        component "core/Half Bridge" S1a {
+            S_bot = "7"
+            fvd_def_method = "LUT"
+        }
+        [
+            position = 7200, 7000
+        ]
+
+        component "core/Half Bridge" S1b {
+            S_bot = "8"
+            S_top = "2"
+            fvd_def_method = "LUT"
+        }
+        [
+            position = 7200, 7220
+        ]
+
+        component "core/Half Bridge" S1c {
+            S_bot = "9"
+            S_top = "3"
+            fvd_def_method = "LUT"
+        }
+        [
+            position = 7200, 7440
+        ]
+
+        component "core/Half Bridge" S1n {
+            S_bot = "10"
+            S_top = "4"
+            fvd_def_method = "LUT"
+        }
+        [
+            position = 7200, 7660
+        ]
+
+        component "core/Inductor" Lt1a {
+            inductance = "L_t"
+        }
+        [
+            position = 7340, 7000
+        ]
+
+        component "core/Resistor" Rt1a {
+            resistance = "R_t"
+        }
+        [
+            position = 7420, 7000
+        ]
+
+        component "core/Capacitor" Cf1a {
+            capacitance = "C_f"
+        }
+        [
+            position = 7500, 7060
+            rotation = right
+        ]
+
+        component "core/Resistor" Rd1a {
+            resistance = "R_d"
+        }
+        [
+            position = 7500, 7128
+            rotation = right
+        ]
+
+        component "core/Current Measurement" I1a {
+        }
+        [
+            position = 7580, 7000
+        ]
+
+        component "core/Inductor" Ls1a {
+            inductance = "L_s"
+        }
+        [
+            position = 7660, 7000
+        ]
+
+        component "core/Resistor" Rs1a {
+            resistance = "R_s"
+        }
+        [
+            position = 7740, 7000
+        ]
+
+        component "core/Voltage Measurement" V1a {
+        }
+        [
+            position = 7820, 7080
+            rotation = right
+        ]
+
+        component "core/Resistor" Rcarga1a {
+            resistance = "R_carga"
+        }
+        [
+            position = 8048, 7080
+            rotation = right
+        ]
+
+        component "core/Inductor" Lt1b {
+            inductance = "L_t"
+        }
+        [
+            position = 7340, 7220
+        ]
+
+        component "core/Resistor" Rt1b {
+            resistance = "R_t"
+        }
+        [
+            position = 7420, 7220
+        ]
+
+        component "core/Capacitor" Cf1b {
+            capacitance = "C_f"
+        }
+        [
+            position = 7500, 7280
+            rotation = right
+        ]
+
+        component "core/Resistor" Rd1b {
+            resistance = "R_d"
+        }
+        [
+            position = 7500, 7352
+            rotation = right
+        ]
+
+        component "core/Current Measurement" I1b {
+        }
+        [
+            position = 7580, 7220
+        ]
+
+        component "core/Inductor" Ls1b {
+            inductance = "L_s"
+        }
+        [
+            position = 7660, 7220
+        ]
+
+        component "core/Resistor" Rs1b {
+            resistance = "R_s"
+        }
+        [
+            position = 7740, 7220
+        ]
+
+        component "core/Voltage Measurement" V1b {
+        }
+        [
+            position = 7820, 7300
+            rotation = right
+        ]
+
+        component "core/Resistor" Rcarga1b {
+            resistance = "R_carga"
+        }
+        [
+            position = 8048, 7300
+            rotation = right
+        ]
+
+        component "core/Inductor" Lt1c {
+            inductance = "L_t"
+        }
+        [
+            position = 7340, 7440
+        ]
+
+        component "core/Resistor" Rt1c {
+            resistance = "R_t"
+        }
+        [
+            position = 7420, 7440
+        ]
+
+        component "core/Capacitor" Cf1c {
+            capacitance = "C_f"
+        }
+        [
+            position = 7500, 7500
+            rotation = right
+        ]
+
+        component "core/Resistor" Rd1c {
+            resistance = "R_d"
+        }
+        [
+            position = 7500, 7568
+            rotation = right
+        ]
+
+        component "core/Current Measurement" I1c {
+        }
+        [
+            position = 7580, 7440
+        ]
+
+        component "core/Inductor" Ls1c {
+            inductance = "L_s"
+        }
+        [
+            position = 7660, 7440
+        ]
+
+        component "core/Resistor" Rs1c {
+            resistance = "R_s"
+        }
+        [
+            position = 7740, 7440
+        ]
+
+        component "core/Voltage Measurement" V1c {
+        }
+        [
+            position = 7820, 7520
+            rotation = right
+        ]
+
+        component "core/Resistor" Rcarga1c {
+            resistance = "R_carga"
+        }
+        [
+            position = 8048, 7520
+            rotation = right
+        ]
+
+        component "core/Inductor" Ln1 {
+            inductance = "L_n"
+        }
+        [
+            position = 7340, 7660
+        ]
+
+        component "core/Resistor" Rn1 {
+            resistance = "R_n"
+        }
+        [
+            position = 7420, 7660
+        ]
+
+        component "core/Current Measurement" I1n {
+        }
+        [
+            position = 8100, 7660
+        ]
+
+        component "core/Ground" gnd {
+        }
+        [
+            position = 8500, 7760
+        ]
+
+        component "core/Half Bridge" S2a {
+            S_bot = "11"
+            S_top = "5"
+            fvd_def_method = "LUT"
+        }
+        [
+            position = 7200, 8400
+        ]
+
+        component "core/Half Bridge" S2b {
+            S_bot = "12"
+            S_top = "6"
+            fvd_def_method = "LUT"
+        }
+        [
+            position = 7200, 8620
+        ]
+
+        component "core/Half Bridge" S2c {
+            S_bot = "16"
+            S_top = "14"
+            fvd_def_method = "LUT"
+        }
+        [
+            position = 7200, 8840
+        ]
+
+        component "core/Inductor" Lt2a {
+            inductance = "L_t"
+        }
+        [
+            position = 7340, 8400
+        ]
+
+        component "core/Resistor" Rt2a {
+            resistance = "R_t"
+        }
+        [
+            position = 7420, 8400
+        ]
+
+        component "core/Capacitor" Cf2a {
+            capacitance = "C_f"
+        }
+        [
+            position = 7500, 8460
+            rotation = right
+        ]
+
+        component "core/Resistor" Rd2a {
+            resistance = "R_d"
+        }
+        [
+            position = 7500, 8528
+            rotation = right
+        ]
+
+        component "core/Current Measurement" I2a {
+        }
+        [
+            position = 7580, 8400
+        ]
+
+        component "core/Inductor" Ls2a {
+            inductance = "L_s"
+        }
+        [
+            position = 7660, 8400
+        ]
+
+        component "core/Resistor" Rs2a {
+            resistance = "R_s"
+        }
+        [
+            position = 7740, 8400
+        ]
+
+        component "core/Voltage Measurement" V2a {
+        }
+        [
+            position = 7820, 8480
+            rotation = right
+        ]
+
+        component "core/Resistor" Rcarga2a {
+            resistance = "R_carga"
+        }
+        [
+            position = 8048, 8480
+            rotation = right
+        ]
+
+        component "core/Inductor" Lt2b {
+            inductance = "L_t"
+        }
+        [
+            position = 7340, 8620
+        ]
+
+        component "core/Resistor" Rt2b {
+            resistance = "R_t"
+        }
+        [
+            position = 7420, 8620
+        ]
+
+        component "core/Capacitor" Cf2b {
+            capacitance = "C_f"
+        }
+        [
+            position = 7500, 8680
+            rotation = right
+        ]
+
+        component "core/Resistor" Rd2b {
+            resistance = "R_d"
+        }
+        [
+            position = 7500, 8752
+            rotation = right
+        ]
+
+        component "core/Current Measurement" I2b {
+        }
+        [
+            position = 7580, 8620
+        ]
+
+        component "core/Inductor" Ls2b {
+            inductance = "L_s"
+        }
+        [
+            position = 7660, 8620
+        ]
+
+        component "core/Resistor" Rs2b {
+            resistance = "R_s"
+        }
+        [
+            position = 7740, 8620
+        ]
+
+        component "core/Voltage Measurement" V2b {
+        }
+        [
+            position = 7820, 8700
+            rotation = right
+        ]
+
+        component "core/Resistor" Rcarga2b {
+            resistance = "R_carga"
+        }
+        [
+            position = 8048, 8700
+            rotation = right
+        ]
+
+        component "core/Inductor" Lt2c {
+            inductance = "L_t"
+        }
+        [
+            position = 7340, 8840
+        ]
+
+        component "core/Resistor" Rt2c {
+            resistance = "R_t"
+        }
+        [
+            position = 7420, 8840
+        ]
+
+        component "core/Capacitor" Cf2c {
+            capacitance = "C_f"
+        }
+        [
+            position = 7500, 8900
+            rotation = right
+        ]
+
+        component "core/Resistor" Rd2c {
+            resistance = "R_d"
+        }
+        [
+            position = 7500, 8968
+            rotation = right
+        ]
+
+        component "core/Current Measurement" I2c {
+        }
+        [
+            position = 7580, 8840
+        ]
+
+        component "core/Inductor" Ls2c {
+            inductance = "L_s"
+        }
+        [
+            position = 7660, 8840
+        ]
+
+        component "core/Resistor" Rs2c {
+            resistance = "R_s"
+        }
+        [
+            position = 7740, 8840
+        ]
+
+        component "core/Voltage Measurement" V2c {
+        }
+        [
+            position = 7820, 8920
+            rotation = right
+        ]
+
+        component "core/Resistor" Rcarga2c {
+            resistance = "R_carga"
+        }
+        [
+            position = 8048, 8920
+            rotation = right
+        ]
+
+        component "core/Current Measurement" I2n {
+        }
+        [
+            position = 8100, 9060
+        ]
+
+        component "core/Capacitor" Cdc1 {
+            capacitance = "C_dc"
+        }
+        [
+            position = 6640, 8640
+            rotation = right
+        ]
+
+        component "core/Resistor" Resr1 {
+            resistance = "R_esr"
+        }
+        [
+            position = 6640, 8780
+            rotation = right
+        ]
+
+        component "core/Single Phase TLM Core Coupling" Cdc {
+            capacitance = "C_dc"
+            type = "Capacitive"
+        }
+        [
+            position = 6740, 8100
+            rotation = right
+        ]
+
+        component "core/Voltage Measurement" Vdc {
+            execution_rate = "1e-4"
+            sig_output = "True"
+        }
+        [
+            position = 6840, 7240
+            rotation = right
+        ]
+
+        component "core/Signal Controlled Current Source" Idc_fuente {
+        }
+        [
+            position = 6740, 7240
+            rotation = right
+        ]
+
+        component "core/SCADA Input" Vdc_fuente {
+            execution_rate = "1e-4"
+            unit = ""
+        }
+        [
+            position = 6300, 7248
+        ]
+
+        component "core/SCADA Input" Vdc_on {
+            execution_rate = "1e-4"
+            unit = ""
+        }
+        [
+            position = 6300, 7328
+        ]
+
+        component "core/C function" "fuente DC" {
+            input_terminals = "real v;real on;real vdc;"
+            input_terminals_dimensions = "inherit;inherit;inherit"
+            input_terminals_feedthrough = "True;True;True"
+            input_terminals_show_labels = "True;True;True"
+            output_fnc = "i = (on > 0.5) ? (v - vdc) / 1.0 : 0.0; if (i > 60.0) i = 60.0; if (i < -60.0) i = -60.0;"
+            output_terminals = "real i;"
+            output_terminals_dimensions = "(1,)"
+            output_terminals_feedthrough = "True"
+            output_terminals_show_labels = "True"
+            refresh = "x"
+        }
+        [
+            position = 6460, 7300
+        ]
+
+        component "core/Probe" Ifuente {
+        }
+        [
+            position = 6600, 7200
+        ]
+
+        junction "J cap1a" pe
+        [
+            position = 7500, 7000
+        ]
+
+        junction "J pcc1a" pe
+        [
+            position = 7820, 7000
+        ]
+
+        junction "J cap1b" pe
+        [
+            position = 7500, 7220
+        ]
+
+        junction "J pcc1b" pe
+        [
+            position = 7820, 7220
+        ]
+
+        junction "J cap1c" pe
+        [
+            position = 7500, 7440
+        ]
+
+        junction "J pcc1c" pe
+        [
+            position = 7820, 7440
+        ]
+
+        junction "J n1" pe
+        [
+            position = 7820, 7660
+        ]
+
+        junction "J g1" pe
+        [
+            position = 8400, 7660
+        ]
+
+        junction "J cap2a" pe
+        [
+            position = 7500, 8400
+        ]
+
+        junction "J pcc2a" pe
+        [
+            position = 7820, 8400
+        ]
+
+        junction "J cap2b" pe
+        [
+            position = 7500, 8620
+        ]
+
+        junction "J pcc2b" pe
+        [
+            position = 7820, 8620
+        ]
+
+        junction "J cap2c" pe
+        [
+            position = 7500, 8840
+        ]
+
+        junction "J pcc2c" pe
+        [
+            position = 7820, 8840
+        ]
+
+        junction "J n2" pe
+        [
+            position = 7820, 9060
+        ]
+
+        junction "J g2" pe
+        [
+            position = 8400, 9060
+        ]
+
+        junction "J dcpA" pe
+        [
+            position = 7000, 8460
+        ]
+
+        junction "J dcnA" pe
+        [
+            position = 7000, 8960
+        ]
+
+        junction "J dcpB" pe
+        [
+            position = 7060, 7060
+        ]
+
+        junction "J dcnB" pe
+        [
+            position = 7060, 7560
+        ]
+
+        connect can_en.out "evento CAN.en" as Connection1
+        connect "CAN Setup.out" can1_estado.in as Connection2
+        connect "CAN Setup.out1" can2_estado.in as Connection3
+        connect flags.out "Tx CMD.flags" as Connection4
+        connect modo1.out "Tx CMD.modo1" as Connection5
+        connect modo2.out "Tx CMD.modo2" as Connection6
+        connect "evento CAN.ev" "Tx CMD.event" as Connection7
+        connect p1.out "Tx REF1.p1" as Connection8
+        connect q1.out "Tx REF1.q1" as Connection9
+        connect id1.out "Tx REF1.id1" as Connection10
+        connect iq1.out "Tx REF1.iq1" as Connection11
+        connect "evento CAN.ev" "Tx REF1.event" as Connection12
+        connect p2.out "Tx REF2.p2" as Connection13
+        connect q2.out "Tx REF2.q2" as Connection14
+        connect id2.out "Tx REF2.id2" as Connection15
+        connect iq2.out "Tx REF2.iq2" as Connection16
+        connect "evento CAN.ev" "Tx REF2.event" as Connection17
+        connect vdc_ref.out "Tx AUX.vdc_ref" as Connection18
+        connect eta.out "Tx AUX.eta" as Connection19
+        connect vd_ref.out "Tx AUX.vd_ref" as Connection20
+        connect vq_ref.out "Tx AUX.vq_ref" as Connection21
+        connect "evento CAN.ev" "Tx AUX.event" as Connection22
+        connect "Rx ST.estados" can_estados.in as Connection23
+        connect "Rx ST.fallo1" can_fallo1.in as Connection24
+        connect "Rx ST.fallo2" can_fallo2.in as Connection25
+        connect "Rx ST.din" can_din.in as Connection26
+        connect "Rx ST.nolisto1" can_nolisto1.in as Connection27
+        connect "Rx ST.nolisto2" can_nolisto2.in as Connection28
+        connect "Rx ST.latido" can_latido.in as Connection29
+        connect "Rx ST.rcv_cnt" rx_ST_cnt.in as Connection30
+        connect "Rx M1.P1" can_P1.in as Connection31
+        connect "Rx M1.Q1" can_Q1.in as Connection32
+        connect "Rx M1.f1" can_f1.in as Connection33
+        connect "Rx M1.V1" can_V1.in as Connection34
+        connect "Rx M1.rcv_cnt" rx_M1_cnt.in as Connection35
+        connect "Rx M2.P2" can_P2.in as Connection36
+        connect "Rx M2.Q2" can_Q2.in as Connection37
+        connect "Rx M2.f2" can_f2.in as Connection38
+        connect "Rx M2.V2" can_V2.in as Connection39
+        connect "Rx M2.rcv_cnt" rx_M2_cnt.in as Connection40
+        connect "Rx DC.Vdc" can_Vdc.in as Connection41
+        connect "Rx DC.Vdc2" can_Vdc2.in as Connection42
+        connect "Rx DC.Idc1" can_Idc1.in as Connection43
+        connect "Rx DC.Idc2" can_Idc2.in as Connection44
+        connect "Rx DC.rcv_cnt" rx_DC_cnt.in as Connection45
+        connect "ETH Setup.out" eth_estado.in as Connection46
+        connect flags.out empaqueta.flags as Connection47
+        connect modo1.out empaqueta.modo1 as Connection48
+        connect modo2.out empaqueta.modo2 as Connection49
+        connect p1.out empaqueta.p1 as Connection50
+        connect q1.out empaqueta.q1 as Connection51
+        connect p2.out empaqueta.p2 as Connection52
+        connect q2.out empaqueta.q2 as Connection53
+        connect id1.out empaqueta.id1 as Connection54
+        connect iq1.out empaqueta.iq1 as Connection55
+        connect id2.out empaqueta.id2 as Connection56
+        connect iq2.out empaqueta.iq2 as Connection57
+        connect vdc_ref.out empaqueta.vdc_ref as Connection58
+        connect eta.out empaqueta.eta as Connection59
+        connect vd_ref.out empaqueta.vd_ref as Connection60
+        connect vq_ref.out empaqueta.vq_ref as Connection61
+        connect eth_en.out empaqueta.en as Connection62
+        connect empaqueta.u "UDP orden.u" as Connection63
+        connect empaqueta.f "UDP orden.f" as Connection64
+        connect "UDP estado.u" "sep u.in" as Connection65
+        connect "sep u.out" eth_magic.in as Connection66
+        connect "sep u.out1" eth_count.in as Connection67
+        connect "sep u.out2" eth_latido.in as Connection68
+        connect "sep u.out3" eth_seq.in as Connection69
+        connect "sep u.out4" eth_src.in as Connection70
+        connect "sep u.out5" eth_st1.in as Connection71
+        connect "sep u.out6" eth_st2.in as Connection72
+        connect "sep u.out7" eth_f1.in as Connection73
+        connect "sep u.out8" eth_f2.in as Connection74
+        connect "sep u.out9" eth_nr1.in as Connection75
+        connect "sep u.out10" eth_nr2.in as Connection76
+        connect "sep u.out11" eth_m1.in as Connection77
+        connect "sep u.out12" eth_m2.in as Connection78
+        connect "sep u.out13" eth_din.in as Connection79
+        connect "UDP estado.f" "sep f.in" as Connection80
+        connect "sep f.out" eth_P1.in as Connection81
+        connect "sep f.out1" eth_P2.in as Connection82
+        connect "sep f.out2" eth_Q1.in as Connection83
+        connect "sep f.out3" eth_Q2.in as Connection84
+        connect "sep f.out4" eth_frec1.in as Connection85
+        connect "sep f.out5" eth_frec2.in as Connection86
+        connect "sep f.out6" eth_V1a.in as Connection87
+        connect "sep f.out7" eth_V1b.in as Connection88
+        connect "sep f.out8" eth_V1c.in as Connection89
+        connect "sep f.out9" eth_V2a.in as Connection90
+        connect "sep f.out10" eth_V2b.in as Connection91
+        connect "sep f.out11" eth_V2c.in as Connection92
+        connect "sep f.out12" eth_I1a.in as Connection93
+        connect "sep f.out13" eth_I1b.in as Connection94
+        connect "sep f.out14" eth_I1c.in as Connection95
+        connect "sep f.out15" eth_I2a.in as Connection96
+        connect "sep f.out16" eth_I2b.in as Connection97
+        connect "sep f.out17" eth_I2c.in as Connection98
+        connect "sep f.out18" eth_Vdc.in as Connection99
+        connect "sep f.out19" eth_Idc.in as Connection100
+        connect S1a.a_in Lt1a.p_node as Connection101
+        connect Lt1a.n_node Rt1a.p_node as Connection102
+        connect Rt1a.n_node "J cap1a" as Connection103
+        connect Cf1a.p_node "J cap1a" as Connection104
+        connect I1a.p_node "J cap1a" as Connection105
+        connect Cf1a.n_node Rd1a.p_node as Connection106
+        connect I1a.n_node Ls1a.p_node as Connection107
+        connect Ls1a.n_node Rs1a.p_node as Connection108
+        connect Rs1a.n_node "J pcc1a" as Connection109
+        connect V1a.p_node "J pcc1a" as Connection110
+        connect Rcarga1a.p_node "J pcc1a" as Connection111
+        connect S1b.a_in Lt1b.p_node as Connection112
+        connect Lt1b.n_node Rt1b.p_node as Connection113
+        connect Rt1b.n_node "J cap1b" as Connection114
+        connect Cf1b.p_node "J cap1b" as Connection115
+        connect I1b.p_node "J cap1b" as Connection116
+        connect Cf1b.n_node Rd1b.p_node as Connection117
+        connect I1b.n_node Ls1b.p_node as Connection118
+        connect Ls1b.n_node Rs1b.p_node as Connection119
+        connect Rs1b.n_node "J pcc1b" as Connection120
+        connect V1b.p_node "J pcc1b" as Connection121
+        connect Rcarga1b.p_node "J pcc1b" as Connection122
+        connect S1c.a_in Lt1c.p_node as Connection123
+        connect Lt1c.n_node Rt1c.p_node as Connection124
+        connect Rt1c.n_node "J cap1c" as Connection125
+        connect Cf1c.p_node "J cap1c" as Connection126
+        connect I1c.p_node "J cap1c" as Connection127
+        connect Cf1c.n_node Rd1c.p_node as Connection128
+        connect I1c.n_node Ls1c.p_node as Connection129
+        connect Ls1c.n_node Rs1c.p_node as Connection130
+        connect Rs1c.n_node "J pcc1c" as Connection131
+        connect V1c.p_node "J pcc1c" as Connection132
+        connect Rcarga1c.p_node "J pcc1c" as Connection133
+        connect S1n.a_in Ln1.p_node as Connection134
+        connect Ln1.n_node Rn1.p_node as Connection135
+        connect Rn1.n_node "J n1" as Connection136
+        connect I1n.p_node "J n1" as Connection137
+        connect Rd1a.n_node "J n1" as Connection138
+        connect Rd1b.n_node "J n1" as Connection139
+        connect Rd1c.n_node "J n1" as Connection140
+        connect V1a.n_node "J n1" as Connection141
+        connect V1b.n_node "J n1" as Connection142
+        connect V1c.n_node "J n1" as Connection143
+        connect I1n.n_node "J g1" as Connection144
+        connect Rcarga1a.n_node "J g1" as Connection145
+        connect Rcarga1b.n_node "J g1" as Connection146
+        connect Rcarga1c.n_node "J g1" as Connection147
+        connect gnd.node "J g1" as Connection148
+        connect S2a.a_in Lt2a.p_node as Connection149
+        connect Lt2a.n_node Rt2a.p_node as Connection150
+        connect Rt2a.n_node "J cap2a" as Connection151
+        connect Cf2a.p_node "J cap2a" as Connection152
+        connect I2a.p_node "J cap2a" as Connection153
+        connect Cf2a.n_node Rd2a.p_node as Connection154
+        connect I2a.n_node Ls2a.p_node as Connection155
+        connect Ls2a.n_node Rs2a.p_node as Connection156
+        connect Rs2a.n_node "J pcc2a" as Connection157
+        connect V2a.p_node "J pcc2a" as Connection158
+        connect Rcarga2a.p_node "J pcc2a" as Connection159
+        connect S2b.a_in Lt2b.p_node as Connection160
+        connect Lt2b.n_node Rt2b.p_node as Connection161
+        connect Rt2b.n_node "J cap2b" as Connection162
+        connect Cf2b.p_node "J cap2b" as Connection163
+        connect I2b.p_node "J cap2b" as Connection164
+        connect Cf2b.n_node Rd2b.p_node as Connection165
+        connect I2b.n_node Ls2b.p_node as Connection166
+        connect Ls2b.n_node Rs2b.p_node as Connection167
+        connect Rs2b.n_node "J pcc2b" as Connection168
+        connect V2b.p_node "J pcc2b" as Connection169
+        connect Rcarga2b.p_node "J pcc2b" as Connection170
+        connect S2c.a_in Lt2c.p_node as Connection171
+        connect Lt2c.n_node Rt2c.p_node as Connection172
+        connect Rt2c.n_node "J cap2c" as Connection173
+        connect Cf2c.p_node "J cap2c" as Connection174
+        connect I2c.p_node "J cap2c" as Connection175
+        connect Cf2c.n_node Rd2c.p_node as Connection176
+        connect I2c.n_node Ls2c.p_node as Connection177
+        connect Ls2c.n_node Rs2c.p_node as Connection178
+        connect Rs2c.n_node "J pcc2c" as Connection179
+        connect V2c.p_node "J pcc2c" as Connection180
+        connect Rcarga2c.p_node "J pcc2c" as Connection181
+        connect I2n.p_node "J n2" as Connection182
+        connect Rd2a.n_node "J n2" as Connection183
+        connect Rd2b.n_node "J n2" as Connection184
+        connect Rd2c.n_node "J n2" as Connection185
+        connect V2a.n_node "J n2" as Connection186
+        connect V2b.n_node "J n2" as Connection187
+        connect V2c.n_node "J n2" as Connection188
+        connect I2n.n_node "J g2" as Connection189
+        connect Rcarga2a.n_node "J g2" as Connection190
+        connect Rcarga2b.n_node "J g2" as Connection191
+        connect Rcarga2c.n_node "J g2" as Connection192
+        connect Cdc1.n_node Resr1.p_node as Connection193
+        connect S2a.pos_out "J dcpA" as Connection194
+        connect S2b.pos_out "J dcpA" as Connection195
+        connect S2c.pos_out "J dcpA" as Connection196
+        connect Cdc1.p_node "J dcpA" as Connection197
+        connect Cdc.a_in "J dcpA" as Connection198
+        connect S2a.neg_out "J dcnA" as Connection199
+        connect S2b.neg_out "J dcnA" as Connection200
+        connect S2c.neg_out "J dcnA" as Connection201
+        connect Resr1.n_node "J dcnA" as Connection202
+        connect Cdc.b_in "J dcnA" as Connection203
+        connect S1a.pos_out "J dcpB" as Connection204
+        connect S1b.pos_out "J dcpB" as Connection205
+        connect S1c.pos_out "J dcpB" as Connection206
+        connect S1n.pos_out "J dcpB" as Connection207
+        connect Cdc.a_out "J dcpB" as Connection208
+        connect Vdc.p_node "J dcpB" as Connection209
+        connect Idc_fuente.p_node "J dcpB" as Connection210
+        connect S1a.neg_out "J dcnB" as Connection211
+        connect S1b.neg_out "J dcnB" as Connection212
+        connect S1c.neg_out "J dcnB" as Connection213
+        connect S1n.neg_out "J dcnB" as Connection214
+        connect Cdc.b_out "J dcnB" as Connection215
+        connect Vdc.n_node "J dcnB" as Connection216
+        connect Idc_fuente.n_node "J dcnB" as Connection217
+        connect Vdc_fuente.out "fuente DC.v" as Connection218
+        connect Vdc_on.out "fuente DC.on" as Connection219
+        connect Vdc.out "fuente DC.vdc" as Connection220
+        connect "fuente DC.i" Idc_fuente.in as Connection221
+        connect "fuente DC.i" Ifuente.in as Connection222
+    }
+
+    default {
+        "core/Bus Split" {
+            outputs = "2"
+            execution_rate = "inherit"
+        }
+
+        "core/C function" {
+            input_terminals = "real in;"
+            input_terminals_show_labels = "False;"
+            input_terminals_feedthrough = "True;"
+            input_terminals_dimensions = "inherit;"
+            output_terminals = "real out;"
+            output_terminals_show_labels = "False;"
+            output_terminals_feedthrough = "True;"
+            output_terminals_dimensions = "inherit;"
+            output_fnc = ""
+            update_fnc = ""
+            init_fnc = ""
+            global_variables = ""
+            parameters = ""
+            library_load_type = "Compile-time load"
+            dll_file_path = ""
+            dll_file_path_full = ""
+            arm_a9_file_path = ""
+            arm_a9_file_path_full = ""
+            arm_a53_file_path = ""
+            arm_a53_file_path_full = ""
+            h_file_path = ""
+            h_file_path_full = ""
+            add_src_path = ""
+            add_src_path_full = ""
+            convert_to_relative_dll = "True"
+            convert_to_relative_a = "True"
+            convert_to_relative_src = "True"
+            arb_defs = ""
+            add_macros = ""
+            skip_pre_cmpl_check = "False"
+            generate_for_hil = "True"
+            execution_rate = "inherit"
+            _supported_platforms = "[\'generic\']"
+            refresh = "refresh"
+        }
+
+        "core/Capacitor" {
+            signal_access = "inherit"
+            capacitance = "1e-6"
+            initial_voltage = "0"
+            pole_shift_ignore = "False"
+            visible = "True"
+        }
+
+        "core/ETH VE Setup" {
+            eth_port = ""
+            override_device_id = "False"
+            device_id = "0"
+            ip_addr = "192.168.0.10"
+            ip_addr0 = "None"
+            eth_port0 = ""
+            device_id0 = "0"
+            ip_addr1 = "192.168.0.2"
+            eth_port1 = ""
+            device_id1 = "1"
+            ip_addr2 = "192.168.0.3"
+            eth_port2 = ""
+            device_id2 = "2"
+            ip_addr3 = "192.168.0.4"
+            eth_port3 = ""
+            device_id3 = "3"
+            ip_addr4 = "192.168.0.5"
+            eth_port4 = ""
+            device_id4 = "4"
+            ip_addr5 = "192.168.0.6"
+            eth_port5 = ""
+            device_id5 = "5"
+            ip_addr6 = "192.168.0.7"
+            eth_port6 = ""
+            device_id6 = "6"
+            ip_addr7 = "192.168.0.8"
+            eth_port7 = ""
+            device_id7 = "7"
+            ip_addr8 = "192.168.0.9"
+            eth_port8 = ""
+            device_id8 = "8"
+            ip_addr9 = "192.168.0.10"
+            eth_port9 = ""
+            device_id9 = "9"
+            ip_addr10 = "192.168.0.11"
+            eth_port10 = ""
+            device_id10 = "10"
+            ip_addr11 = "192.168.0.12"
+            eth_port11 = ""
+            device_id11 = "11"
+            ip_addr12 = "192.168.0.13"
+            eth_port12 = ""
+            device_id12 = "12"
+            ip_addr13 = "192.168.0.14"
+            eth_port13 = ""
+            device_id13 = "13"
+            ip_addr14 = "192.168.0.15"
+            eth_port14 = ""
+            device_id14 = "14"
+            ip_addr15 = "192.168.0.16"
+            eth_port15 = ""
+            device_id15 = "15"
+            subnet_mask = "255.255.255.0"
+            execution_rate = "100e-6"
+            hil_id = "0"
+            num_of_variables = "10"
+            ethernet_port_per_device = "{ \"HIL101\": {}, \"HIL402\": {}, \"HIL404\": {}, \"HIL506\": {}, \"HIL602+\": {}, \"HIL603\": {}, \"HIL604\": {}, \"HIL606\": {}, \"VHIL+\": {} }"
+            hil_device_config = "{
+                \'0\' : {
+                },
+                \'1\' : {
+                },
+                \'2\' : {
+                },
+                \'3\' : {
+                },
+                \'4\' : {
+                },
+                \'5\' : {
+                },
+                \'6\' : {
+                },
+                \'7\' : {
+                },
+                \'8\' : {
+                },
+                \'9\' : {
+                },
+                \'10\' : {
+                },
+                \'11\' : {
+                },
+                \'12\' : {
+                },
+                \'13\' : {
+                },
+                \'14\' : {
+                },
+                \'15\' : {
+                }
+            }"
+        }
+
+        "core/Inductor" {
+            signal_access = "inherit"
+            inductance = "1e-3"
+            initial_current = "0.0"
+            pole_shift_ignore = "False"
+            visible = "True"
+        }
+
+        "core/Probe" {
+            signal_access = "inherit"
+            addr = "0"
+            override_signal_name = "False"
+            signal_name = ""
+            signal_type = "generic"
+            streaming_en = "False"
+            streaming_er_idx = "0"
+            execution_rate = "inherit"
+        }
+
+        "core/Resistor" {
+            resistance = "1"
+            param_set = ""
+        }
+
+        "core/SCADA Input" {
+            signal_access = "inherit"
+            addr = "0"
+            format = "real"
+            override_signal_name = "False"
+            signal_name = ""
+            signal_type = "real"
+            min = "-1e6"
+            max = "1e6"
+            def_value = "0"
+            unit = " "
+            execution_rate = "100e-6"
+        }
+
+        "core/CAN Bus Receive" {
+            hil_id = "0"
+            db_messages = "[]"
+            name = "CAN message"
+            can_controller = "CAN1"
+            data_input = "Dialog window"
+            file_label = "Configuration file"
+            file_path = "Configuration file"
+            label_width = "110"
+            reload_config = ""
+            last_directory = "."
+            choose_message_values = "[]"
+            choose_message = ""
+            identifier_type = "11 bit"
+            identifier_value = "100"
+            data_length = "1"
+            signals = "[]"
+            signal_names_dict = "{}"
+            execution_rate = "100e-6"
+            _supported_platforms = "[\'hil\']"
+        }
+
+        "core/CAN Bus Send" {
+            hil_id = "0"
+            db_messages = "[]"
+            name = "CAN message"
+            can_controller = "CAN1"
+            data_input = "Dialog window"
+            file_label = "Configuration file"
+            file_path = "Configuration file"
+            label_width = "110"
+            reload_config = ""
+            last_directory = "."
+            choose_message_values = "[]"
+            choose_message = ""
+            identifier_type = "11 bit"
+            identifier_value = "100"
+            data_length = "1"
+            transmit_type = "{\'On event\': True, \'On timer\': False}"
+            transmit_period = "100"
+            signals = "[]"
+            signal_names_dict = "{}"
+            _supported_platforms = "[\'hil\']"
+        }
+
+        "core/CAN Bus Setup" {
+            can1_cofig_method = "Automatic"
+            can1_baud_rate = "500000"
+            can1_cd = "0"
+            can1_ts1 = "0"
+            can1_ts2 = "0"
+            can1_sjw = "1"
+            can1_er = "10e-3"
+            can2_cofig_method = "Automatic"
+            can2_baud_rate = "500000"
+            can2_cd = "0"
+            can2_ts1 = "0"
+            can2_ts2 = "0"
+            can2_sjw = "1"
+            can2_er = "10e-3"
+            hil_id = "0"
+            calc_values = "{\'CAN1\': {\'cd_calc\': \'1\', \'ts1_calc\': \'1\', \'ts2_calc\': \'1\', \'sjw_calc\': \'1\'}, \'CAN2\': {\'cd_calc\': \'1\', \'ts1_calc\': \'1\', \'ts2_calc\': \'1\', \'sjw_calc\': \'1\'},
+                                \'CAN FD1\': {\'cd_calc\': \'1\', \'ts1_calc\': \'1\', \'ts2_calc\': \'1\', \'sjw_calc\': \'1\'},
+                                \'CAN FD2\': {\'cd_calc\': \'1\', \'ts1_calc\': \'1\', \'ts2_calc\': \'1\', \'sjw_calc\': \'1\'},
+                                \'send_num\': 0,
+                                \'send_buff_len\': 0,
+                                \'receive_num\': 0,
+                                \'receive_buff_len\': 0,
+                                \'j1939_send_num\': 0,
+                                \'j1939_send_buff_len\': 0,
+                                \'j1939_receive_num\': 0,
+                                \'j1939_receive_buff_len\': 0,}"
+            calc_values_can_fd = "{
+                                \'CAN FD1\': {\'cd_calc\': \'1\', \'ts1_calc\': \'1\', \'ts2_calc\': \'1\', \'sjw_calc\': \'1\'},
+                                \'CAN FD2\': {\'cd_calc\': \'1\', \'ts1_calc\': \'1\', \'ts2_calc\': \'1\', \'sjw_calc\': \'1\'},
+                                \'send_num\': 0,
+                                \'send_buff_len\': 0,
+                                \'receive_num\': 0,
+                                \'receive_buff_len\': 0,}"
+            execution_rate = "100e-6"
+            can_fd1_config_method = "Automatic"
+            can_fd1_baud_rate = "50000"
+            can_fd1_cd = "0"
+            can_fd1_ts1 = "0"
+            can_fd1_ts2 = "0"
+            can_fd1_sjw = "1"
+            can_fd1_er = "10e-3"
+            can_fd2_config_method = "Automatic"
+            can_fd2_baud_rate = "50000"
+            can_fd2_cd = "0"
+            can_fd2_ts1 = "0"
+            can_fd2_ts2 = "0"
+            can_fd2_sjw = "1"
+            can_fd2_er = "10e-3"
+            hil_device_id_combo_values = "[]"
+            saved_hil_device_config = ""
+        }
+
+        "core/Current Measurement" {
+            signal_access = "inherit"
+            bw_limit = "False"
+            frequency = "10e3"
+            comparator_enable = "False"
+            operator = "greater"
+            threshold = "0"
+            cmp_abs_value = "False"
+            feed_forward = "false"
+            sig_output = "False"
+            sig_output_filt_and_full_bw = "False"
+            execution_rate = "100e-6"
+            addr = "0"
+            nd_msr_estimation = "false"
+            dev_cpl_msr = "false"
+            host_device = "0"
+            output_to_device = "0"
+            dev_cpl_index = "0"
+            dev_cpl_var_nb = "0"
+            visible = "True"
+            override_signal_name = "False"
+            signal_name = ""
+        }
+
+        "core/ETH VE Receive" {
+            hil_id = "0"
+            number_of_inputs = "1"
+            input_type = "real"
+            protocol = "UDP"
+            endianness = "Little Endian"
+            local_receive_port = "55000"
+            specify_remote_port = "False"
+            remote_connection_port = "55055"
+            specify_remote_ip = "False"
+            src_ip = "192.168.0.1"
+            execution_rate = "100e-6"
+            configuration = "[{\'signal_name\': \'out\', \'signal_type\': \'variable\', \'data_type\': \'real\', \'length\': \'4\', \'endianess\': \'little_endian\', \'dimension\': \'1\'}]"
+            signal_names_dict = "{}"
+            generate_configuration = "Generate configuration"
+            _supported_platforms = "[\'hil\']"
+        }
+
+        "core/ETH VE Send" {
+            hil_id = "0"
+            protocol = "UDP"
+            endianness = "Little Endian"
+            specify_local_port = "False"
+            local_send_port = "55055"
+            dest_ip = "192.168.0.1"
+            destination_port = "55000"
+            stream_source = "New data stream"
+            stream_source_id = "1000"
+            append_index = "1"
+            choose_stream_source = ""
+            sample_time = "1e-3"
+            execution_rate = "inherit"
+            number_of_inputs = "1"
+            configuration = "[{\'signal_name\': \'in\', \'signal_type\': \'variable\', \'signal_value\': \'From input port\', \'data_type\': \'inherit\', \'length\': \'4\', \'endianess\': \'little_endian\', \'dimension\': \'inherit\'}]"
+            signal_names_dict = "{}"
+            generate_configuration = "Generate configuration"
+            _supported_platforms = "[\'hil\']"
+        }
+
+        "core/Half Bridge" {
+            signal_access = "inherit"
+            model_type = "Global GDS oversampling"
+            ctrl_src = "Digital input per switch"
+            op_mode = "Fixed carrier frequency"
+            carrier_freq = "10000.0"
+            phase_op_mode = "Fixed carrier phase offset"
+            carr_ph_offset = "0.0"
+            d_time = "5e-6"
+            ref_sig_min_max = "[-1.0, 1.0]"
+            load_mode = "on min"
+            execution_rate = "inherit"
+            S_top = "1"
+            S_top_logic = "active high"
+            S_bot = "2"
+            S_bot_logic = "active high"
+            S_top_I = "False"
+            S_bot_I = "False"
+            _control_property = "all high"
+            switches_names_at_mask = "[\'S1\', \'S2\']"
+            switches_names_at_mask_previous = "[\'S_top\', \'S_bot\']"
+            pwm_enabling = "False"
+            pwm_enable_di = "13"
+            pwm_enable_inv = "active high"
+            delay_enabled = "False"
+            fixed_delay = "1e-6"
+            var_delay_lut = "[-10.0, 1e-6, 10.0, 1e-6]"
+            preview_var_delay = "Preview"
+            vout_cmp_pullup_mode = "False"
+            vout_cmp_timeout = "5e-6"
+            show_monitoring = "False"
+            fvd = "False"
+            losses_estimation = "False"
+            load_xml_en = "User tables"
+            fvd_def_method = "Voltage and Resistance"
+            Switch_type = "IGBT"
+            Import_igbt_xml = "not selected"
+            Import_diode_xml = "not selected"
+            xml_data = "{}"
+            transistor_data = "{\'package_class\': \'IGBT\', \'variables\': {}, \'constants\': {}, \'custom_tables\': {}, \'turn_on_losses\': {\'type\': \'Table only\', \'formula\': None, \'current_axis\': [0.0, 400.0, 800.0, 1200.0], \'voltage_axis\': [0.0, 1800.0], \'temperature_axis\': [25.0, 125.0], \'energy\': [[[0.0, 0.0, 0.0, 0.0], [0.0, 0.4068, 1.001, 1.822]], [[0.0, 0.0, 0.0, 0.0], [0.0, 0.6317, 1.38, 1.784]]], \'parsed_formula\': \'E_turn_on_losses\'}, \'turn_off_losses\': {\'type\': \'Table only\', \'formula\': None, \'current_axis\': [0.0, 400.0, 800.0, 1200.0], \'voltage_axis\': [0.0, 1800.0], \'temperature_axis\': [25.0, 125.0], \'energy\': [[[0.0, 0.0, 0.0, 0.0], [0.0, 0.6, 0.88, 1.177]], [[0.0, 0.0, 0.0, 0.0], [0.0, 0.9094, 1.25, 1.784]]], \'parsed_formula\': \'E_turn_off_losses\'}, \'conduction_losses\': {\'type\': \'Table only\', \'formula\': None, \'current_axis\': [0.0, 100.0, 200.0, 400.0, 600.0, 700.0, 800.0, 900.0, 1000.0, 1200.0, 1400.0, 1600.0], \'temperature_axis\': [25.0, 125.0], \'voltage_drop\': [[0.0, 1.5, 1.8, 2.3, 2.69, 2.9, 3.1, 3.25, 3.41, 3.73, 4.0, 4.31], [0.0, 1.63, 2.09, 2.77, 3.37, 3.63, 3.8, 4.11, 4.37, 4.81, 5.29, 5.7]], \'parsed_formula\': \'v_conduction_losses\'}, \'c_function_code\': {\'output_fnc\': \'E_turn_on_losses = lookup3d(turn_on_losses_table, i, v, T, current_axis_turn_on_losses, voltage_axis_turn_on_losses, temperature_axis_turn_on_losses, 4, 2, 2);\nE_turn_off_losses = lookup3d(turn_off_losses_table, i, v, T,current_axis_turn_off_losses, voltage_axis_turn_off_losses, temperature_axis_turn_off_losses, 4, 2, 2);\nv_conduction_losses = lookup2d(conduction_losses_table, i, T,current_axis_conduction_losses, temperature_axis_conduction_losses, 12, 2);\ne_t_on = E_turn_on_losses;\ne_t_off = E_turn_off_losses;\nv_ce = v_conduction_losses;\n\', \'arb_defs\': \'real current_axis_turn_off_losses[4] = { 0.0, 400.0, 800.0, 1200.0 };\nreal voltage_axis_turn_off_losses[2] = { 0.0, 1800.0 };\nreal temperature_axis_turn_off_losses[2] = { 25.0, 125.0 };\nreal E_turn_off_losses;\nreal turn_off_losses_table[16] = { 0.0, 0.0, 0.0, 0.0, 0.0, 0.6, 0.88, 1.177, 0.0, 0.0, 0.0, 0.0, 0.0, 0.9094, 1.25, 1.784 };\nreal current_axis_conduction_losses[12] = { 0.0, 100.0, 200.0, 400.0, 600.0, 700.0, 800.0, 900.0, 1000.0, 1200.0, 1400.0, 1600.0 };\nreal temperature_axis_conduction_losses[2] = { 25.0, 125.0 };\nreal v_conduction_losses;\nreal conduction_losses_table[24] = { 0.0, 1.5, 1.8, 2.3, 2.69, 2.9, 3.1, 3.25, 3.41, 3.73, 4.0, 4.31, 0.0, 1.63, 2.09, 2.77, 3.37, 3.63, 3.8, 4.11, 4.37, 4.81, 5.29, 5.7 };\nreal current_axis_turn_on_losses[4] = { 0.0, 400.0, 800.0, 1200.0 };\nreal voltage_axis_turn_on_losses[2] = { 0.0, 1800.0 };\nreal temperature_axis_turn_on_losses[2] = { 25.0, 125.0 };\nreal E_turn_on_losses;\nreal turn_on_losses_table[16] = { 0.0, 0.0, 0.0, 0.0, 0.0, 0.4068, 1.001, 1.822, 0.0, 0.0, 0.0, 0.0, 0.0, 0.6317, 1.38, 1.784 };\n\'}}"
+            diode_data = "{\'package_class\': \'Diode\', \'variables\': {}, \'constants\': {}, \'custom_tables\': {}, \'turn_on_losses\': {\'type\': \'Table only\', \'formula\': None, \'current_axis\': [0.0, 400.0, 800.0, 1200.0], \'voltage_axis\': [0.0, 1800.0], \'temperature_axis\': [25.0, 125.0], \'energy\': [[[0.0, 0.0, 0.0, 0.0], [0.0, 0.4068, 1.001, 1.822]], [[0.0, 0.0, 0.0, 0.0], [0.0, 0.6317, 1.38, 1.784]]], \'parsed_formula\': \'E_turn_on_losses\'}, \'turn_off_losses\': {\'type\': \'Table only\', \'formula\': None, \'current_axis\': [0.0, 400.0, 800.0, 1200.0], \'voltage_axis\': [0.0, 1800.0], \'temperature_axis\': [25.0, 125.0], \'energy\': [[[0.0, 0.0, 0.0, 0.0], [0.0, 0.6, 0.88, 1.177]], [[0.0, 0.0, 0.0, 0.0], [0.0, 0.9094, 1.25, 1.784]]], \'parsed_formula\': \'E_turn_off_losses\'}, \'conduction_losses\': {\'type\': \'Table only\', \'formula\': None, \'current_axis\': [0.0, 100.0, 200.0, 400.0, 600.0, 700.0, 800.0, 900.0, 1000.0, 1200.0, 1400.0, 1600.0], \'temperature_axis\': [25.0, 125.0], \'voltage_drop\': [[0.0, 1.5, 1.8, 2.3, 2.69, 2.9, 3.1, 3.25, 3.41, 3.73, 4.0, 4.31], [0.0, 1.63, 2.09, 2.77, 3.37, 3.63, 3.8, 4.11, 4.37, 4.81, 5.29, 5.7]], \'parsed_formula\': \'v_conduction_losses\'}, \'c_function_code\': {\'output_fnc\': \'E_turn_on_losses = lookup3d(turn_on_losses_table, i, v, T, current_axis_turn_on_losses, voltage_axis_turn_on_losses, temperature_axis_turn_on_losses, 4, 2, 2);\nE_turn_off_losses = lookup3d(turn_off_losses_table, i, v, T,current_axis_turn_off_losses, voltage_axis_turn_off_losses, temperature_axis_turn_off_losses, 4, 2, 2);\nv_conduction_losses = lookup2d(conduction_losses_table, i, T,current_axis_conduction_losses, temperature_axis_conduction_losses, 12, 2);\ne_t_on = E_turn_on_losses;\ne_t_off = E_turn_off_losses;\nv_ce = v_conduction_losses;\n\', \'arb_defs\': \'real current_axis_turn_off_losses[4] = { 0.0, 400.0, 800.0, 1200.0 };\nreal voltage_axis_turn_off_losses[2] = { 0.0, 1800.0 };\nreal temperature_axis_turn_off_losses[2] = { 25.0, 125.0 };\nreal E_turn_off_losses;\nreal turn_off_losses_table[16] = { 0.0, 0.0, 0.0, 0.0, 0.0, 0.6, 0.88, 1.177, 0.0, 0.0, 0.0, 0.0, 0.0, 0.9094, 1.25, 1.784 };\nreal current_axis_conduction_losses[12] = { 0.0, 100.0, 200.0, 400.0, 600.0, 700.0, 800.0, 900.0, 1000.0, 1200.0, 1400.0, 1600.0 };\nreal temperature_axis_conduction_losses[2] = { 25.0, 125.0 };\nreal v_conduction_losses;\nreal conduction_losses_table[24] = { 0.0, 1.5, 1.8, 2.3, 2.69, 2.9, 3.1, 3.25, 3.41, 3.73, 4.0, 4.31, 0.0, 1.63, 2.09, 2.77, 3.37, 3.63, 3.8, 4.11, 4.37, 4.81, 5.29, 5.7 };\nreal current_axis_turn_on_losses[4] = { 0.0, 400.0, 800.0, 1200.0 };\nreal voltage_axis_turn_on_losses[2] = { 0.0, 1800.0 };\nreal temperature_axis_turn_on_losses[2] = { 25.0, 125.0 };\nreal E_turn_on_losses;\nreal turn_on_losses_table[16] = { 0.0, 0.0, 0.0, 0.0, 0.0, 0.4068, 1.001, 1.822, 0.0, 0.0, 0.0, 0.0, 0.0, 0.6317, 1.38, 1.784 };\n\'}}"
+            user_vars_transistor = "User variables transistor"
+            user_vars_diode = "User variables diode"
+            Vce = "1.3"
+            Rce = "0"
+            Vd = "1.2"
+            Rd = "0"
+            i_sw = "[0.0, 6.0, 12.0, 18.0, 24.0]"
+            v_sw = "[0.0, 600.0]"
+            temp_sw = "[25.0, 50.0, 75.0, 100.0, 125.0]"
+            vce_table_out = "[1.3, 1.3, 1.3, 1.3, 1.3]"
+            vd_table_out = "[1.2, 1.2, 1.2, 1.2, 1.2]"
+            et_on_table_out = "[[0.0, 0.0275e-3, 0.15e-3, 0.275e-3, 0.3e-3], [0.35*3.8e-3, 0.4*3.8e-3, 0.8*3.8e-3, 0.68*3.8e-3, 0.9*3.8e-3], [0.65*3.8e-3, 0.9*3.8e-3, 1.2*3.8e-3, 1.5*3.8e-3, 1.7*3.8e-3], [0.9*3.8e-3, 1.3*3.8e-3, 1.7*3.8e-3, 1.9*3.8e-3, 2.25*3.8e-3], [1.1*3.8e-3, 1.7*3.8e-3, 2.1*3.8e-3, 2.3*3.8e-3, 2.5*3.8e-3]]"
+            et_off_table_out = "[[0.0, 0.0275e-3, 0.15e-3, 0.275e-3, 0.3e-3], [0.35*2.1e-3, 0.4*2.1e-3, 0.8*2.1e-3, 0.68*2.1e-3, 0.9*2.1e-3], [0.65*2.1e-3, 0.9*2.1e-3, 1.2*2.1e-3, 1.5*2.1e-3, 1.7*2.1e-3], [0.9*2.1e-3, 1.3*2.1e-3, 1.7*2.1e-3, 1.9*2.1e-3, 2.25*2.1e-3], [1.1*2.1e-3, 1.7*2.1e-3, 2.1*2.1e-3, 2.3*2.1e-3, 2.5*2.1e-3]]"
+            ed_off_table_out = "[[0.0, 0.0275e-3, 0.15e-3, 0.275e-3, 0.3e-3], [0.35*2.2e-3, 0.4*2.2e-3, 0.8*2.2e-3, 0.68*2.2e-3, 0.9*2.2e-3], [0.65*2.2e-3, 0.9*2.2e-3, 1.2*2.2e-3, 1.5*2.2e-3, 1.7*2.2e-3], [0.9*2.2e-3, 1.3*2.2e-3, 1.7*2.2e-3, 1.9*2.2e-3, 2.25*2.2e-3], [1.1*2.2e-3, 1.7*2.2e-3, 2.1*2.2e-3, 2.3*2.2e-3, 2.5*2.2e-3]]"
+            load_switching_data_from_xml = "Import losses data from xml files"
+            temp_estimation = "False"
+            thermal_networks_type = "Foster"
+            switch_Rth = "[0.159, 0.133, 0.120, 0.038]"
+            switch_Tth = "[1.1e-1, 1.56e-2, 1.35e-3, 1.51e-4]"
+            switch_Cth = "[0.0029, 0.0097, 0.1068, 0.8500]"
+            diode_Rth = "[0.159, 0.133, 0.120, 0.038]"
+            diode_Tth = "[1.1e-1, 1.56e-2, 1.35e-3, 1.51e-4]"
+            diode_Cth = "[0.0029, 0.0097, 0.1068, 0.8500]"
+            loss_exec_rate = "100e-6"
+            visualize_luts = "Visualize Lookup Tables"
+            show_cnt_out = "False"
+            PESB_Optimization = "True"
+            dtv_flag_en = "True"
+            reserved_parameter1 = "0"
+            predictive_diode_turn_off = "False"
+        }
+
+        "core/Signal Controlled Current Source" {
+            execution_rate = "inherit"
+        }
+
+        "core/Single Phase TLM Core Coupling" {
+            type = "Inductive"
+            capacitance = "1e-06"
+            inductance = "1e-3"
+            embedded_components = "False"
+            ratio_type = "Automatic"
+            ratio = "0.1"
+            embedded_inductors_initial_current = "0.0"
+            embedded_capacitors_initial_voltage = "0.0"
+            enable_measurement = "False"
+        }
+
+        "core/Voltage Measurement" {
+            signal_access = "inherit"
+            bw_limit = "False"
+            frequency = "10e3"
+            comparator_enable = "False"
+            operator = "greater"
+            threshold = "0"
+            cmp_abs_value = "False"
+            feed_forward = "false"
+            sig_output = "False"
+            sig_output_filt_and_full_bw = "False"
+            execution_rate = "100e-6"
+            addr = "0"
+            nd_msr_estimation = "false"
+            dev_cpl_msr = "false"
+            host_device = "0"
+            output_to_device = "0"
+            dev_cpl_index = "0"
+            dev_cpl_var_nb = "0"
+            visible = "True"
+            override_signal_name = "False"
+            signal_name = ""
+        }
+    }
+
+    CODE model_init
+        L_t = 1.25e-3      # inductancia lado convertidor
+        R_t = 0.0393
+        L_s = 1.25e-3      # inductancia lado red
+        R_s = 0.0393
+        C_f = 4e-6
+        R_d = 10.0
+        L_n = 3e-3         # inductancia de neutro
+        R_n = 0.0942
+        R_g = 0.1          # red
+        L_g = 9.7e-4
+        R_carga = 15.0     # carga por fase (en isla)
+        C_dc = 2200e-6     # condensador de continua de cada convertidor
+        R_esr = 0.01       # su resistencia serie
+    ENDCODE
+}

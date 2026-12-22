@@ -1,0 +1,65 @@
+[
+ {
+  "antes": {
+   "can_latido": 2899.0,
+   "rx_ST_cnt": 30.0,
+   "eth_count": 53.0
+  },
+  "tras_4s": {
+   "can_latido": 4899.0,
+   "rx_ST_cnt": 80.0,
+   "eth_count": 262.0
+  },
+  "tras_5s": {
+   "can_latido": 5899.0,
+   "rx_ST_cnt": 90.0,
+   "eth_count": 362.0
+  },
+  "READY": [
+   1,
+   1
+  ]
+ },
+ {
+  "antes": {
+   "can_latido": 11241.0,
+   "rx_ST_cnt": 144.0,
+   "eth_count": 907.0
+  },
+  "tras_4s": {
+   "can_latido": 4899.0,
+   "rx_ST_cnt": 195.0,
+   "eth_count": 258.0
+  },
+  "tras_5s": {
+   "can_latido": 5899.0,
+   "rx_ST_cnt": 205.0,
+   "eth_count": 358.0
+  },
+  "READY": [
+   1,
+   1
+  ]
+ },
+ {
+  "antes": {
+   "can_latido": 11298.0,
+   "rx_ST_cnt": 260.0,
+   "eth_count": 902.0
+  },
+  "tras_4s": {
+   "can_latido": 4899.0,
+   "rx_ST_cnt": 310.0,
+   "eth_count": 264.0
+  },
+  "tras_5s": {
+   "can_latido": 5899.0,
+   "rx_ST_cnt": 320.0,
+   "eth_count": 364.0
+  },
+  "READY": [
+   1,
+   1
+  ]
+ }
+]

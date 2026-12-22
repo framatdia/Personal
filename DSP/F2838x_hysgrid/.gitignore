@@ -1,0 +1,7 @@
+build/out/
+.settings/
+Debug/
+CPU*_FLASH/
+CM_FLASH/
+# Modelos de Typhoon compilados: se regeneran con tests/hil/build_models.py
+tests/models/* Target files/

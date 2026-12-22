@@ -1,0 +1,606 @@
+### hil_config.py 1
+HIL101: configuracion 3 -> 1
+  resultado True
+  ahora 1 firmware 132778525 (antes 132778525)
+{'configuration': 1, 'fw_release': 132778525, 'busy': False, 'interface': 'USB'}
+### t01_dsp.py 40
+arranques ok: 10 de 10
+{'CLKSRCCTL1': '0x0', 'CLKSRCCTL2': '0x0', 'SYSPLLCTL1': '0x3', 'SYSPLLMULT': '0x10028', 'SYSPLLSTS': '0x1', 'AUXPLLCTL1': '0x3', 'AUXPLLMULT': '0x30032', 'AUXPLLSTS': '0x1', 'SYSCLKDIVSEL': '0x0', 'MCDCR': '0x0'}
+ISR 20002.26 Hz  (113 ppm respecto a 20 kHz, +-165 ppm de lectura)
+{'g_isr_count': 821748, 'g_ipc_c2_c1.seq_done': 821863, 'g_ipc_c2_c1.heartbeat': 33336, 'g_cpu2_boot_ok': 1, 'g_cpu2_dead': 0, 'g_ipc_c1_cm.heartbeat': 41117, 'g_isr_cycles': 3270, 'g_isr_cycles_max': 3359, 'g_ipc_c2_c1.isr_cycles': 1799, 'g_dma_late': 0, 'g_dma_wait_max': 0, 'g_adc_ovf': 0, 'g_estop': 1, 'g_fsm1.state': 0, 'g_ipc_c2_c1.state': 0, 'g_ipc_cm_c1.eth_link': 0}
+### t02_io.py
+[ 33.5] CAN {'t': 20.002588510513306, 'rx_dsp': 8000, 'rx_hil': {'rx_ST_cnt': 200.0, 'rx_M1_cnt': 200.0, 'rx_M2_cnt': 200.0, 'rx_DC_cnt': 200.0, 'can_latido': 20000.0}, 'can_status': 24, 'busoff': 0, 'valores': {'p1': (0.123, 0.123000003), 'q1': (-0.456, -0.45600003), 'id1': (12.34, 12.3400002), 'iq1': (-23.45, -23.4499989), 'p2': (-0.789, -0.789000034), 'q2': (0.321, 0.32100001), 'id2': (-5.67, -5.67000008), 'iq2': (6.78, 6.77999973), 'vdc_ref': (712.3, 712.299988), 'eta': (0.625, 0.625), 'vd_ref': (-101.5, -101.5), 'vq_ref': (-325.2, -325.200012)}, 'estado': {'can1_estado': 0.0, 'can2_estado': 0.0}}
+[ 35.2] perdida CAN {'antes': (1, 1), 'despues': (0, 0), 'g_comm_timeout': 1}
+[ 56.1] ETH {'t': 20.01797127723694, 'rx_dsp': 2001, 'rechazadas_antes': 2298, 'tx_dsp_hil': 2001.0, 'latido': 20010.0, 'src': 2, 'link': 1, 'valores': {'p1': (0.1111, 0.111100003), 'q1': (-0.2222, -0.222200006), 'id1': (3.3333, 3.33330011), 'iq1': (-4.4444, -4.44439983), 'p2': (-0.5555, -0.555499971), 'q2': (0.6666, 0.666599989), 'id2': (-7.7777, -7.77769995), 'iq2': (8.8888, 8.88879967), 'vdc_ref': (733.33, 733.330017), 'eta': (0.4321, 0.432099998), 'vd_ref': (11.11, 11.1099997), 'vq_ref': (-222.22, -222.220001)}, 'estado': {'eth_estado': 0.0, 'eth_magic': 1213813632.0, 'eth_V1a': 225.6956024169922, 'eth_V1b': 230.36663818359375, 'eth_V1c': 230.52561950683594, 'eth_V2a': 230.55328369140625, 'eth_Vdc': 752.4740600585938, 'eth_frec1': 49.94322967529297, 'eth_frec2': 49.9798583984375, 'eth_din': 0.0, 'eth_src': 2.0}}
+[ 59.4] prioridad {'ignoradas_2s': 200, 'src': 1} (1.0, 1.0) 2
+[ 65.0] GPIO {'in': {1: (1, 0), 2: (2, 0), 3: (4, 0), 4: (8, 0), 5: (0, 1), 6: (0, 2), 7: (0, 4), 8: (0, 8), 13: (0, 16), 14: (0, 32), 15: (0, 64), 16: (0, 128)}, 'out': {'enables READY': (1, 1), 'enables OFF': (0, 0), 'leds_media': array([0.5, 0.5, 0. , 0. ])}, 'base': (0, 0), 'fin': (0, 0), 'seta': {'estado': (0, 0), 'g_estop': 1, 'enables': (0, 0)}}
+[ 72.4] ADC ganancia/offset/no linealidad
+[ 72.4]   AO1 0.99838 -0.0015 V  inl 0.86 mV  ruido 0.41 mV
+[ 72.4]   AO3 1.00013 -0.0009 V  inl 0.87 mV  ruido 0.50 mV
+[ 72.4]   AO4 1.00083 -0.0018 V  inl 0.47 mV  ruido 0.58 mV
+[ 72.4]   AO5 1.00400 -0.0004 V  inl 0.56 mV  ruido 0.58 mV
+[ 72.4]   AO6 1.00443 -0.0011 V  inl 0.75 mV  ruido 0.82 mV
+[ 72.4]   AO7 0.99646 -0.0021 V  inl 1.14 mV  ruido 0.49 mV
+[ 72.4]   AO8 0.99752 -0.0022 V  inl 0.99 mV  ruido 0.48 mV
+[ 72.4]   AO9 0.98956 -0.0028 V  inl 0.81 mV  ruido 1.04 mV
+[ 72.4]   AO10 0.99995 -0.0014 V  inl 0.56 mV  ruido 0.71 mV
+[ 72.4]   AO11 1.00129 -0.0015 V  inl 0.44 mV  ruido 0.46 mV
+[ 72.4]   AO12 1.00133 -0.0014 V  inl 0.49 mV  ruido 0.44 mV
+[ 72.4]   AO13 1.00359 -0.0010 V  inl 0.73 mV  ruido 0.47 mV
+[ 72.4]   AO14 1.00457 -0.0007 V  inl 0.64 mV  ruido 0.44 mV
+[ 72.4]   AO15 1.00287 -0.0010 V  inl 0.55 mV  ruido 0.43 mV
+[ 72.4]   AO16 1.00283 -0.0009 V  inl 0.70 mV  ruido 0.46 mV
+[ 86.6] io_a 4 hilos (True, True) {'r4_duty_cycle[0]': '0.4900035', 'r4_duty_cycle[1]': '0.4900173', 'r4_freq[0]': '10001.05', 'r4_freq[1]': '10000.86', 'r4_max_dead_time[0]': '1e-06', 'r4_max_dead_time[1]': '1e-06', 'r4_max_pulse[0]': '4.90025e-05', 'r4_max_pulse[1]': '4.900341e-05', 'r4_min_dead_time[0]': '9.956818e-07', 'r4_min_dead_time[1]': '9.961364e-07', 'r4_min_pulse[0]': '4.898977e-05', 'r4_min_pulse[1]': '4.898977e-05', 'r4_status': '25.6'}
+[ 86.6] io_a (True, True) ((0, 0), (0, 0))
+[ 86.6]     r1_duty_cycle[0] 0.4899991 0.4900593 0.4901123 | 0.0914088 0.889647
+[ 86.6]     r1_duty_cycle[1] 0.4900214 0.4900615 0.4900909 | 0.0911487 0.889521
+[ 86.6]     r1_freq[0] 10000 10000.98 10003.18 | 9939.01 10065
+[ 86.6]     r1_freq[1] 9999.546 10000.98 10002.73 | 9937.21 10064.5
+[ 86.6]     r1_max_dead_time[0] 9.954546e-07 9.954546e-07 9.954546e-07 | 9.95455e-07 9.95455e-07
+[ 86.6]     r1_max_dead_time[1] 9.954546e-07 9.954546e-07 9.954546e-07 | 9.95455e-07 9.95455e-07
+[ 86.6]     r1_max_pulse[0] 4.900455e-05 4.900886e-05 4.901364e-05 | 1.00318e-05 8.89955e-05
+[ 86.6]     r1_max_pulse[1] 4.900455e-05 4.900841e-05 4.901364e-05 | 9.91364e-06 8.90136e-05
+[ 86.6]     r1_min_dead_time[0] 9.909091e-07 9.909091e-07 9.909091e-07 | 9.90909e-07 9.90909e-07
+[ 86.6]     r1_min_dead_time[1] 9.909091e-07 9.911364e-07 9.954546e-07 | 9.90909e-07 9.95455e-07
+[ 86.6]     r1_min_pulse[0] 4.899091e-05 4.899477e-05 4.9e-05 | 8.99091e-06 8.795e-05
+[ 86.6]     r1_min_pulse[1] 4.898636e-05 4.899545e-05 4.9e-05 | 9.01364e-06 8.78364e-05
+[ 86.6]     r1_status 0 0 0 | 256 256
+[ 86.6]     r2_duty_cycle[0] 0.489975 0.4900126 0.4900668 | 0.0900123 0.889768
+[ 86.6]     r2_duty_cycle[1] 0.4899759 0.490015 0.4900455 | 0.0902355 0.889666
+[ 86.6]     r2_freq[0] 9999.546 10001 10003.18 | 9937.21 10064
+[ 86.6]     r2_freq[1] 9999.546 10000.91 10002.73 | 9938.56 10065.9
+[ 86.6]     r2_max_dead_time[0] 1e-06 1e-06 1e-06 | 9.95455e-07 1e-06
+[ 86.6]     r2_max_dead_time[1] 1e-06 1.002045e-06 1.004545e-06 | 1e-06 1.00455e-06
+[ 86.6]     r2_max_pulse[0] 4.9e-05 4.900432e-05 4.900909e-05 | 1.03818e-05 8.89864e-05
+[ 86.6]     r2_max_pulse[1] 4.9e-05 4.900318e-05 4.900909e-05 | 1.02409e-05 8.9e-05
+[ 86.6]     r2_min_dead_time[0] 9.954546e-07 9.954546e-07 9.954546e-07 | 9.90909e-07 9.95455e-07
+[ 86.6]     r2_min_dead_time[1] 9.954546e-07 9.995455e-07 1e-06 | 9.95455e-07 1e-06
+[ 86.6]     r2_min_pulse[0] 4.898636e-05 4.899046e-05 4.899545e-05 | 9e-06 8.79227e-05
+[ 86.6]     r2_min_pulse[1] 4.898182e-05 4.899023e-05 4.899545e-05 | 9.01818e-06 8.77773e-05
+[ 86.6]     r2_status 0 0 0 | 0 256
+[ 86.6]     r3_duty_cycle[0] 0.4899295 0.4900048 0.4900455 | 0.0930804 0.885709
+[ 86.6]     r3_duty_cycle[1] 0.4899759 0.4900184 0.49009 | 0.0941267 0.88672
+[ 86.6]     r3_freq[0] 10000 10000.93 10003.18 | 9938.11 10063.6
+[ 86.6]     r3_freq[1] 9999.546 10000.89 10002.73 | 9938.11 10065
+[ 86.6]     r3_max_dead_time[0] 1e-06 1e-06 1e-06 | 1e-06 1e-06
+[ 86.6]     r3_max_dead_time[1] 1e-06 1e-06 1e-06 | 1e-06 1e-06
+[ 86.6]     r3_max_pulse[0] 4.9e-05 4.900341e-05 4.900909e-05 | 9.48636e-06 8.89727e-05
+[ 86.6]     r3_max_pulse[1] 4.9e-05 4.900364e-05 4.900909e-05 | 9.41818e-06 8.90045e-05
+[ 86.6]     r3_min_dead_time[0] 9.954546e-07 9.954546e-07 9.954546e-07 | 9.95455e-07 9.95455e-07
+[ 86.6]     r3_min_dead_time[1] 9.954546e-07 9.956818e-07 1e-06 | 9.95455e-07 1e-06
+[ 86.6]     r3_min_pulse[0] 4.898182e-05 4.898932e-05 4.899545e-05 | 9.00455e-06 8.85136e-05
+[ 86.6]     r3_min_pulse[1] 4.898182e-05 4.899091e-05 4.899545e-05 | 9.02273e-06 8.86e-05
+[ 86.6]     r3_status 0 0 0 | 256 256
+[ 86.6]     r4_duty_cycle[0] 0 0 0 | 0 0
+[ 86.6]     r4_duty_cycle[1] 0 0 0 | 0 0
+[ 86.6]     r4_freq[0] 0 0 0 | 0 0
+[ 86.6]     r4_freq[1] 0 0 0 | 0 0
+[ 86.6]     r4_max_dead_time[0] 0 0 0 | 0 0
+[ 86.6]     r4_max_dead_time[1] 0 0 0 | 0 0
+[ 86.6]     r4_max_pulse[0] 0 0 0 | 0 0
+[ 86.6]     r4_max_pulse[1] 0 0 0 | 0 0
+[ 86.6]     r4_min_dead_time[0] 0.01906501 0.01906501 0.01906501 | 0.019065 0.019065
+[ 86.6]     r4_min_dead_time[1] 0.01906501 0.01906501 0.01906501 | 0.019065 0.019065
+[ 86.6]     r4_min_pulse[0] 0.01906501 0.01906501 0.01906501 | 0.019065 0.019065
+[ 86.6]     r4_min_pulse[1] 0.01906501 0.01906501 0.01906501 | 0.019065 0.019065
+[ 86.6]     r4_status 17 17 17 | 17 17
+[100.7] io_b 4 hilos (True, True) {'r8_duty_cycle[0]': '0.4900174', 'r8_duty_cycle[1]': '0.4900195', 'r8_freq[0]': '10000.82', 'r8_freq[1]': '10001', 'r8_max_dead_time[0]': '1e-06', 'r8_max_dead_time[1]': '1e-06', 'r8_max_pulse[0]': '4.900318e-05', 'r8_max_pulse[1]': '4.900341e-05', 'r8_min_dead_time[0]': '9.954546e-07', 'r8_min_dead_time[1]': '9.954546e-07', 'r8_min_pulse[0]': '4.898841e-05', 'r8_min_pulse[1]': '4.898818e-05', 'r8_status': '0'}
+[100.7] io_b (True, True) ((0, 0), (0, 0))
+[100.7]     r5_duty_cycle[0] 0.4899536 0.490022 0.4900882 | 0.0900373 0.889945
+[100.7]     r5_duty_cycle[1] 0.4899545 0.4900469 0.4901123 | 0.0901446 0.890207
+[100.7]     r5_freq[0] 9999.091 10000.68 10002.73 | 9938.11 10064.5
+[100.7]     r5_freq[1] 10000 10000.82 10004.09 | 9938.56 10064
+[100.7]     r5_max_dead_time[0] 1e-06 1e-06 1e-06 | 9.95455e-07 9.95455e-07
+[100.7]     r5_max_dead_time[1] 9.954546e-07 9.963637e-07 1e-06 | 9.95455e-07 9.95455e-07
+[100.7]     r5_max_pulse[0] 4.900455e-05 4.900568e-05 4.900909e-05 | 1.03273e-05 8.89864e-05
+[100.7]     r5_max_pulse[1] 4.900455e-05 4.900705e-05 4.901364e-05 | 1.05273e-05 8.90136e-05
+[100.7]     r5_min_dead_time[0] 9.954546e-07 9.954546e-07 9.954546e-07 | 9.90909e-07 9.90909e-07
+[100.7]     r5_min_dead_time[1] 9.909091e-07 9.925e-07 9.954546e-07 | 9.90909e-07 9.90909e-07
+[100.7]     r5_min_pulse[0] 4.897727e-05 4.899e-05 4.899545e-05 | 8.99545e-06 8.73091e-05
+[100.7]     r5_min_pulse[1] 4.898182e-05 4.899318e-05 4.9e-05 | 9.01364e-06 8.75182e-05
+[100.7]     r5_status 0 76.8 256 | 0 256
+[100.7]     r6_duty_cycle[0] 0.4899536 0.4900163 0.4900882 | 0.0904543 0.888051
+[100.7]     r6_duty_cycle[1] 0.4899091 0.4900072 0.4900677 | 0.0910538 0.888854
+[100.7]     r6_freq[0] 9999.091 10000.7 10002.73 | 9938.11 10064
+[100.7]     r6_freq[1] 10000 10000.8 10003.64 | 9938.11 10064.5
+[100.7]     r6_max_dead_time[0] 1e-06 1e-06 1e-06 | 9.95455e-07 1e-06
+[100.7]     r6_max_dead_time[1] 1e-06 1.000227e-06 1.004545e-06 | 1e-06 1e-06
+[100.7]     r6_max_pulse[0] 4.9e-05 4.900477e-05 4.900909e-05 | 9.80455e-06 8.89773e-05
+[100.7]     r6_max_pulse[1] 4.9e-05 4.900318e-05 4.900455e-05 | 9.95e-06 8.9e-05
+[100.7]     r6_min_dead_time[0] 9.954546e-07 9.954546e-07 9.954546e-07 | 9.90909e-07 9.95455e-07
+[100.7]     r6_min_dead_time[1] 9.954546e-07 9.981818e-07 1e-06 | 9.95455e-07 1e-06
+[100.7]     r6_min_pulse[0] 4.898182e-05 4.898909e-05 4.899545e-05 | 9e-06 8.81818e-05
+[100.7]     r6_min_pulse[1] 4.898182e-05 4.898909e-05 4.899545e-05 | 9.01818e-06 8.83136e-05
+[100.7]     r6_status 0 51.2 256 | 256 256
+[100.7]     r7_duty_cycle[0] 0.4899536 0.4900243 0.4900882 | 0.0931141 0.887332
+[100.7]     r7_duty_cycle[1] 0.4899091 0.4900186 0.4900909 | 0.0941759 0.888237
+[100.7]     r7_freq[0] 9999.546 10000.68 10002.73 | 9938.11 10064.5
+[100.7]     r7_freq[1] 10000 10000.75 10004.09 | 9939.01 10066.8
+[100.7]     r7_max_dead_time[0] 1e-06 1e-06 1e-06 | 1e-06 1e-06
+[100.7]     r7_max_dead_time[1] 1e-06 1e-06 1e-06 | 9.95455e-07 1e-06
+[100.7]     r7_max_pulse[0] 4.9e-05 4.900523e-05 4.901364e-05 | 9.67727e-06 8.89773e-05
+[100.7]     r7_max_pulse[1] 4.9e-05 4.900409e-05 4.900909e-05 | 9.59091e-06 8.9e-05
+[100.7]     r7_min_dead_time[0] 9.954546e-07 9.954546e-07 9.954546e-07 | 9.95455e-07 9.95455e-07
+[100.7]     r7_min_dead_time[1] 9.954546e-07 9.954546e-07 9.954546e-07 | 9.95455e-07 9.95455e-07
+[100.7]     r7_min_pulse[0] 4.898182e-05 4.899e-05 4.899545e-05 | 9e-06 8.83045e-05
+[100.7]     r7_min_pulse[1] 4.897727e-05 4.899e-05 4.899545e-05 | 9.02273e-06 8.84273e-05
+[100.7]     r7_status 0 51.2 256 | 256 256
+[100.7]     r8_duty_cycle[0] 0 0 0 | 0 0
+[100.7]     r8_duty_cycle[1] 0 0 0 | 0 0
+[100.7]     r8_freq[0] 0 0 0 | 0 0
+[100.7]     r8_freq[1] 0 0 0 | 0 0
+[100.7]     r8_max_dead_time[0] 0 0 0 | 0 0
+[100.7]     r8_max_dead_time[1] 0 0 0 | 0 0
+[100.7]     r8_max_pulse[0] 0 0 0 | 0 0
+[100.7]     r8_max_pulse[1] 0 0 0 | 0 0
+[100.7]     r8_min_dead_time[0] 0.01906501 0.01906501 0.01906501 | 0.019065 0.019065
+[100.7]     r8_min_dead_time[1] 0.01906501 0.01906501 0.01906501 | 0.019065 0.019065
+[100.7]     r8_min_pulse[0] 0.01906501 0.01906501 0.01906501 | 0.019065 0.019065
+[100.7]     r8_min_pulse[1] 0.01906501 0.01906501 0.01906501 | 0.019065 0.019065
+[100.7]     r8_status 17 17 17 | 17 17
+[112.7] io_c (True, True) ((0, 0), (0, 0))
+[112.7]     f12_duty_cycle[0] 0.4900205 0.4900776 0.4901132 | 0.0903097 0.889429
+[112.7]     f12_duty_cycle[1] 0.4899295 0.4900196 0.4900677 | 0.0941937 0.886771
+[112.7]     f12_freq[0] 10000 10000.8 10002.73 | 9937.21 10065
+[112.7]     f12_freq[1] 10000 10000.86 10002.73 | 9937.21 10063.6
+[112.7]     f12_max_pulse[0] 4.900455e-05 4.900818e-05 4.901364e-05 | 1.01727e-05 8.89955e-05
+[112.7]     f12_max_pulse[1] 4.9e-05 4.900432e-05 4.901364e-05 | 9.40909e-06 8.89818e-05
+[112.7]     f12_min_pulse[0] 4.898636e-05 4.899523e-05 4.9e-05 | 8.99091e-06 8.80955e-05
+[112.7]     f12_min_pulse[1] 4.898182e-05 4.898909e-05 4.899545e-05 | 9e-06 8.85727e-05
+[112.7]     f12_phase_shift 0.06545454 0.06955115 0.08183678 | 1.31832 354.818
+[112.7]     f12_status 0 0 0 | 256 256
+[112.7]     f15_duty_cycle[0] 0.4900205 0.4900776 0.4901132 | 0.0903097 0.889429
+[112.7]     f15_duty_cycle[1] 0.4899536 0.4900196 0.4900677 | 0.0902642 0.889429
+[112.7]     f15_freq[0] 10000 10000.8 10002.73 | 9937.21 10065
+[112.7]     f15_freq[1] 10000 10000.86 10002.73 | 9937.21 10064.5
+[112.7]     f15_max_pulse[0] 4.900455e-05 4.900818e-05 4.901364e-05 | 1.01727e-05 8.89955e-05
+[112.7]     f15_max_pulse[1] 4.9e-05 4.900455e-05 4.901364e-05 | 1.01727e-05 8.89955e-05
+[112.7]     f15_min_pulse[0] 4.898636e-05 4.899523e-05 4.9e-05 | 8.99091e-06 8.80955e-05
+[112.7]     f15_min_pulse[1] 4.898182e-05 4.899091e-05 4.9e-05 | 8.99091e-06 8.81e-05
+[112.7]     f15_phase_shift 0.06545454 0.07200591 0.08183678 | 0.0650436 0.0823497
+[112.7]     f15_status 0 0 0 | 0 0
+[112.7]     f18_duty_cycle[0] 0.4900205 0.4900776 0.4901132 | 0.0903097 0.889429
+[112.7]     f18_duty_cycle[1] 0 0 0 | 0 0
+[112.7]     f18_freq[0] 10000 10000.8 10002.73 | 9937.21 10065
+[112.7]     f18_freq[1] 0 0 0 | 0 0
+[112.7]     f18_max_pulse[0] 4.900455e-05 4.900818e-05 4.901364e-05 | 1.01727e-05 8.89955e-05
+[112.7]     f18_max_pulse[1] 0 0 0 | 0 0
+[112.7]     f18_min_pulse[0] 4.898636e-05 4.899523e-05 4.9e-05 | 8.99091e-06 8.80955e-05
+[112.7]     f18_min_pulse[1] 0.01906501 0.01906501 0.01906501 | 0.019065 0.019065
+[112.7]     f18_phase_shift 0 0 0 | 0 0
+[112.7]     f18_status 16 16 16 | 16 16
+[112.7]     fsync_duty_cycle[0] 0.4900205 0.4900776 0.4901132 | 0.0903097 0.889429
+[112.7]     fsync_duty_cycle[1] 0.0003636198 0.0003886691 0.0004092211 | 0.000363636 0.000409165
+[112.7]     fsync_freq[0] 10000 10000.8 10002.73 | 9937.21 10065
+[112.7]     fsync_freq[1] 9999.546 10000.84 10003.18 | 9998.64 10001.8
+[112.7]     fsync_max_pulse[0] 4.900455e-05 4.900818e-05 4.901364e-05 | 1.01727e-05 8.89955e-05
+[112.7]     fsync_max_pulse[1] 4.090909e-08 4.090909e-08 4.090909e-08 | 4.09091e-08 4.09091e-08
+[112.7]     fsync_min_pulse[0] 4.898636e-05 4.899523e-05 4.9e-05 | 8.99091e-06 8.80955e-05
+[112.7]     fsync_min_pulse[1] 3.636364e-08 3.636364e-08 3.636364e-08 | 3.63636e-08 4.09091e-08
+[112.7]     fsync_phase_shift 86.30574 86.33487 86.37054 | 14.436 158.142
+[112.7]     fsync_status 0 0 0 | 256 256
+[118.0] sync {'g_sync_min[0]': 204, 'g_sync_max[0]': 207, 'g_sync_min[1]': 204, 'g_sync_max[1]': 207, 'g_sync_n[0]': 109832, 'g_sync_n[1]': 109889, 'n0': (59480, 59536)}
+### t03_matriz.py
+reposo (V): [1.492 1.493 1.495 1.152 1.499 1.499 1.505 1.505 1.481 1.498 1.5   1.5
+ 1.504 1.506 0.048 0.    0.78  0.271 1.503 1.503 0.51  0.057 0.    0.   ]
+AO1  {'ch2': np.float64(1.0), 'ch3': np.float64(0.072)}
+AO2  {}
+AO3  {'ch4': np.float64(1.002)}
+AO4  {'ch5': np.float64(1.003)}
+AO5  {'ch6': np.float64(1.009)}
+AO6  {'ch7': np.float64(1.009)}
+AO7  {'ch0': np.float64(0.997), 'ch14': np.float64(0.088), 'ch15': np.float64(0.012), 'ch16': np.float64(0.711), 'ch17': np.float64(0.219)}
+AO8  {'ch1': np.float64(0.997)}
+AO9  {'ch8': np.float64(0.984)}
+AO10 {'ch9': np.float64(1.003)}
+AO11 {'ch10': np.float64(1.003)}
+AO12 {'ch11': np.float64(1.003)}
+AO13 {'ch12': np.float64(1.008)}
+AO14 {'ch13': np.float64(1.009)}
+AO15 {'ch18': np.float64(1.006), 'ch20': np.float64(-0.025)}
+AO16 {'ch19': np.float64(1.006), 'ch20': np.float64(0.438), 'ch21': np.float64(0.145), 'ch22': np.float64(0.033)}
+### t04_ao2.py
+DAC apagado: ADCINA1 1.151 V, AI1..3 [2.544, 1.2549, 2.5435]
+PCLKCR16 458752 DACCTL 1 OUTEN 1
+DAC-B 0.5 V -> ADCINA1 0.498 V, AI1..3 [2.544, 0.4987, 2.5433]
+DAC-B 1.0 V -> ADCINA1 1.017 V, AI1..3 [2.544, 0.998, 2.5436]
+DAC-B 2.0 V -> ADCINA1 2.008 V, AI1..3 [2.5441, 1.998, 2.5436]
+DAC-B 2.5 V -> ADCINA1 2.519 V, AI1..3 [2.544, 2.497, 2.5436]
+### t07_prot.py
+hil 1e-06
+[ 22.3] hw I1a us [2.0, 0.0, 0.0, 0.0, 2.0] fallo [(9, 0), (9, 0), (9, 0), (9, 0), (9, 0)] estado (3, 2) marcha True
+[ 31.8] hw I1b us [428.0, 27.0, 50.0, 19.0, 9.0] fallo [(9, 0), (9, 0), (9, 0), (9, 0), (9, 0)] estado (3, 2) marcha True
+[ 41.3] hw I1c us [31.0, 5.0, 36.0, 26.0, 44.0] fallo [(9, 0), (9, 0), (9, 0), (9, 0), (9, 0)] estado (3, 2) marcha True
+[ 50.9] hw I1n us [45.0, 11.0, 36.0, 6.0, 45.0] fallo [(9, 0), (9, 0), (9, 0), (9, 0), (9, 0)] estado (3, 2) marcha True
+[ 60.4] hw I2a us [8.0, 8.0, 0.0, 5.0, 8.0] fallo [(0, 9), (0, 9), (0, 9), (0, 9), (0, 9)] estado (2, 3) marcha True
+[ 69.9] hw I2b us [18.0, 37.0, 10.0, 5.0, 17.0] fallo [(0, 9), (0, 9), (0, 9), (0, 9), (0, 9)] estado (2, 3) marcha True
+[ 79.5] hw I2c us [-3.0, 3.0, 9.0, 9.0, 9.0] fallo [(0, 9), (0, 9), (0, 9), (0, 9), (0, 9)] estado (2, 3) marcha True
+[ 89.0] hw I2n us [5.0, 35.0, 24.0, 41.0, 11.0] fallo [(0, 9), (0, 9), (0, 9), (0, 9), (0, 9)] estado (2, 3) marcha True
+[ 98.5] hw Vdc us [2.0, 2.0, 2.0, 2.0, 2.0] fallo [(9, 9), (9, 9), (9, 9), (9, 9), (9, 9)] estado (3, 3) marcha True
+[102.6] sw I1a us [246.0] fallo [(9, 0), (1, 0)] estado (3, 2) marcha True
+[106.4] sw I1b us [150.0, 202.0] fallo [(1, 0), (1, 0)] estado (3, 2) marcha True
+[110.2] sw I1c us [48.0, 36.0] fallo [(1, 0), (1, 0)] estado (3, 2) marcha True
+[114.0] sw I1n us [-13.0, -21.0] fallo [(1, 0), (1, 0)] estado (3, 2) marcha True
+[117.8] sw I2a us [34.0] fallo [(0, 1), (0, 9)] estado (2, 3) marcha True
+[121.6] sw I2b us [32.0, 34.0] fallo [(0, 1), (0, 1)] estado (2, 3) marcha True
+[125.4] sw I2c us [-110.0] fallo [(0, 1), (0, 9)] estado (2, 3) marcha True
+[129.2] sw I2n us [-145.0, -130.0] fallo [(0, 1), (0, 1)] estado (2, 3) marcha True
+[133.0] sw Vdc us [36.0, 49.0] fallo [(8, 8), (8, 8)] estado (3, 3) marcha True
+[134.8] DO5 {'marcha': (True, True), 'estado': (3, 2), 'fallo': (9, 0), 'pwm': [0, 1], 'ts': 0}
+[136.4] DO6 {'marcha': (True, True), 'estado': (3, 2), 'fallo': (9, 0), 'pwm': [0, 1], 'ts': 0}
+[137.9] DO7 {'marcha': (True, True), 'estado': (3, 2), 'fallo': (9, 0), 'pwm': [0, 1], 'ts': 0}
+[139.4] DO8 {'marcha': (True, True), 'estado': (3, 2), 'fallo': (9, 0), 'pwm': [0, 1], 'ts': 0}
+[140.9] DO13 {'marcha': (True, True), 'estado': (2, 3), 'fallo': (0, 9), 'pwm': [1, 0], 'ts': 0}
+[142.5] DO14 {'marcha': (True, True), 'estado': (2, 3), 'fallo': (0, 9), 'pwm': [1, 0], 'ts': 0}
+[144.0] DO15 {'marcha': (True, True), 'estado': (2, 3), 'fallo': (0, 9), 'pwm': [1, 0], 'ts': 0}
+[145.5] DO16 {'marcha': (True, True), 'estado': (2, 3), 'fallo': (0, 9), 'pwm': [1, 0], 'ts': 0}
+[147.1] DO1 {'marcha': (True, True), 'estado': (3, 3), 'fallo': (9, 9), 'pwm': [0, 0], 'ts': 0}
+[ERROR] Unable to read requested address
+[ERROR] Unable to set new SCADA Input value.
+[ERROR] Unable to read 'flg_dead_time' flag status!
+[ERROR] Unable to read 'flg_computing_interval_overrun' flag status!
+[ERROR] Unable to read 'flg_arithmetic_overflow' flag status!
+[ERROR] Unable to read 'flg_serial_link' flag status!
+[ERROR] Unable to read 'flg_signal_processing_exception_occurred' flag status!
+[ERROR] Unable to read 'power_supply_unit_status' flag status!
+[ERROR] Unable to stop simulation (code error=3).
+Traceback (most recent call last):
+  File "C:\Github\Personal\DSP\F2838x_hysgrid\tests\hil\t07_prot.py", line 54, in <module>
+    marcha(); hil.set_digital_output(5, swControl=True, value=0); time.sleep(0.2); hil.set_digital_output(5, swControl=True, value=1); time.sleep(0.5); a = state(); orders(flags=FSM | AC1 | AC2 | RESET); time.sleep(0.4); b = state(); orders(flags=0); time.sleep(0.2); orders(flags=RESET); time.sleep(0.3); R['rearme'] = {'sin_reset': a, 'reset_con_marcha': b, 'reset_parado': state()}; log('rearme', R['rearme'])
+                                                                                                                                                                                                                                 ^^^^^^^
+  File "C:\Github\Personal\DSP\F2838x_hysgrid\tests\hil\rig.py", line 70, in state
+    e = int(rd('can_estados')); return e & 15, e >> 4
+            ^^^^^^^^^^^^^^^^^
+  File "C:\Github\Personal\DSP\F2838x_hysgrid\tests\hil\rig.py", line 46, in rd
+    return v[0] if len(names) == 1 else dict(zip(names, v))
+           ~^^^
+TypeError: 'bool' object is not subscriptable
+### t10_arranque.py
+[ERROR] Unable to read 'flg_dead_time' flag status!
+[ERROR] Unable to read 'flg_computing_interval_overrun' flag status!
+[ERROR] Unable to read 'flg_arithmetic_overflow' flag status!
+[ERROR] Unable to read 'flg_serial_link' flag status!
+[ERROR] Unable to read 'flg_signal_processing_exception_occurred' flag status!
+[ERROR] Unable to read 'power_supply_unit_status' flag status!
+[ERROR] Unable to stop simulation (code error=3).
+0 {'antes': {'can_latido': 2899.0, 'rx_ST_cnt': 30.0, 'eth_count': 53.0}, 'tras_4s': {'can_latido': 4899.0, 'rx_ST_cnt': 80.0, 'eth_count': 262.0}, 'tras_5s': {'can_latido': 5899.0, 'rx_ST_cnt': 90.0, 'eth_count': 362.0}, 'READY': (1, 1)}
+1 {'antes': {'can_latido': 11241.0, 'rx_ST_cnt': 144.0, 'eth_count': 907.0}, 'tras_4s': {'can_latido': 4899.0, 'rx_ST_cnt': 195.0, 'eth_count': 258.0}, 'tras_5s': {'can_latido': 5899.0, 'rx_ST_cnt': 205.0, 'eth_count': 358.0}, 'READY': (1, 1)}
+2 {'antes': {'can_latido': 11298.0, 'rx_ST_cnt': 260.0, 'eth_count': 902.0}, 'tras_4s': {'can_latido': 4899.0, 'rx_ST_cnt': 310.0, 'eth_count': 264.0}, 'tras_5s': {'can_latido': 5899.0, 'rx_ST_cnt': 320.0, 'eth_count': 364.0}, 'READY': (1, 1)}
+### hil_config.py 3
+HIL101: configuracion 1 -> 3
+  resultado True
+  ahora 3 firmware 132778525 (antes 132778525)
+{'configuration': 3, 'fw_release': 132778525, 'busy': False, 'interface': 'USB'}
+### t05_ctrl.py 1 2 3 8 4 15 16 12 13 14 11
+CC_DQ True (2, (0, 0)) (2, (0, 0)) 
+    {'iq': {'ref': -15.0, 'final': -15.0, 'sobreosc_%': 4.8, 't5_ms': 176.4}, 'id': {'ref': 10.0, 'final': 10.0, 'sobreosc_%': 11.37, 't5_ms': 190.2}} 
+    HIL: P 7281 Q -4886 THDi 1.81% I 12.72 A V 228.8 THDv 0.24% Vdc 719.3-719.8 reposo P -23 Q -1 I 0.28
+CC_PQ True (2, (0, 0)) (2, (0, 0)) 
+    {'p': {'ref': 8000.0, 'final': 7942.29, 'sobreosc_%': 0.47, 't5_ms': 378.6}, 'q': {'ref': 4000.0, 'final': 3996.88, 'sobreosc_%': 0.47, 't5_ms': 244.8}} 
+    HIL: P 7969 Q 3981 THDi 1.95% I 12.51 A V 232.8 THDv 0.25% Vdc 718.4-718.8 reposo P -23 Q -1 I 0.28
+CC_AB True (2, (0, 0)) (2, (0, 0)) 
+    {'p': {'ref': 8000.0, 'final': 7939.89, 'sobreosc_%': 0.53, 't5_ms': 379.8}, 'q': {'ref': 4000.0, 'final': 4000.13, 'sobreosc_%': 0.27, 't5_ms': 244.8}} 
+    HIL: P 7972 Q 3984 THDi 1.72% I 12.77 A V 232.9 THDv 0.24% Vdc 718.3-718.7 reposo P -21 Q 1 I 0.03
+PI_VSG_CC True (2, (0, 0)) (2, (0, 0)) 
+    {'p': {'ref': 6000.0, 'final': 6026.15, 'sobreosc_%': 18.5, 't5_ms': 669.0}, 'q': {'ref': 2000.0, 'final': 2000.47, 'sobreosc_%': 0.67, 't5_ms': 258.0}} 
+    HIL: P 5975 Q 1989 THDi 1.56% I 9.01 A V 231.7 THDv 0.21% Vdc 721.2-721.6 reposo P -54 Q 3 I 0.15
+PI_VSG_VC True (2, (0, 0)) (2, (0, 0)) 
+    {'p': {'ref': 6000.0, 'final': 6016.86, 'sobreosc_%': 2.59, 't5_ms': 264.0}, 'q': {'ref': 2000.0, 'final': 2000.55, 'sobreosc_%': 1.18, 't5_ms': 180.0}} 
+    HIL: P 5972 Q 1988 THDi 1.60% I 9.06 A V 231.7 THDv 0.15% Vdc 721.0-721.7 reposo P -33 Q -3 I 0.11
+PI_VSG_OL True (2, (0, 0)) (2, (0, 0)) 
+    {'p': {'ref': 6000.0, 'final': 6000.0, 'sobreosc_%': 3.7, 't5_ms': 258.0}, 'q': {'ref': 2000.0, 'final': 2000.4, 'sobreosc_%': 0.5, 't5_ms': 189.0}} 
+    HIL: P 5981 Q 1988 THDi 1.36% I 9.09 A V 231.7 THDv 0.15% Vdc 721.2-721.6 reposo P -20 Q 1 I 0.02
+S_OL True (2, (0, 0)) (2, (0, 0)) 
+    {'p': {'ref': 6000.0, 'final': 6163.43, 'sobreosc_%': 0.54, 't5_ms': 261.0}, 'q': {'ref': 2000.0, 'final': 2000.2, 'sobreosc_%': 0.45, 't5_ms': 189.0}} 
+    HIL: P 6118 Q 1987 THDi 1.38% I 9.28 A V 231.8 THDv 0.18% Vdc 721.1-721.4 reposo P 151 Q -7 I 0.21
+S_VC True (2, (0, 0)) (2, (0, 0)) 
+    {'p': {'ref': 6000.0, 'final': 6094.07, 'sobreosc_%': 2.48, 't5_ms': 243.0}, 'q': {'ref': 2000.0, 'final': 2000.2, 'sobreosc_%': 1.16, 't5_ms': 183.0}} 
+    HIL: P 6037 Q 1988 THDi 1.57% I 9.14 A V 231.7 THDv 0.15% Vdc 721.0-721.6 reposo P 75 Q 0 I 0.09
+S_CC True (2, (0, 0)) (2, (0, 0)) 
+    {'p': {'ref': 6000.0, 'final': 6122.47, 'sobreosc_%': 0.76, 't5_ms': 360.0}, 'q': {'ref': 2000.0, 'final': 1999.51, 'sobreosc_%': 0.67, 't5_ms': 261.0}} 
+    HIL: P 6043 Q 1989 THDi 1.58% I 9.10 A V 231.7 THDv 0.23% Vdc 721.1-721.5 reposo P 84 Q 2 I 0.15
+STATCOM True (2, (0, 0)) (2, (0, 0)) 
+    {'vdc': {'ref': 755.0, 'final': 755.03, 'sobreosc_%': 27.05, 't5_ms': 270.0}, 'id': {'ref': 10.0, 'final': 9.8, 'sobreosc_%': 12.11, 't5_ms': 97.5}} 
+    HIL: P -206 Q -4852 THDi 3.32% I 7.23 A V 227.8 THDv 0.22% Vdc 752.2-752.7 reposo P 906 Q -0 I 1.13
+{'g_isr_cycles_max': 3867, 'g_adc_ovf': 0, 'g_dma_late': 0, 'g_ipc_c2_c1.isr_cycles': 1982}
+### t06_isla.py 1
+OPEN_LOOP (1, (0, 0), 314.159271) (2, (0, 0)) f 50.006 Hz  V 195.8 V THD 0.56%  I 13.06 A  P 7670 W Vdc 719.0 {'vd': 0.38, 'vq': -276.13, 'omega': 314.35, 'p': 7687.06, 'q': -4.19}
+VC_DQ (1, (0, 0), 314.157776) (2, (0, 0)) f 50.004 Hz  V 70.4 V THD 2.70%  I 4.69 A  P 993 W Vdc 194.8 {'vd': 0.42, 'vq': -99.78, 'omega': 314.16, 'p': 997.06, 'q': -0.67}
+S_OL (1, (0, 0), 314.159271) (2, (0, 0)) f 49.564 Hz  V 230.7 V THD 0.46%  I 15.38 A  P 10640 W Vdc 714.8 {'vd': -23.87, 'vq': -325.25, 'omega': 311.36, 'p': 10700.59, 'q': -5.56}
+S_VC (1, (0, 0), 314.15625) (2, (0, 0)) f 49.548 Hz  V 234.3 V THD 0.48%  I 15.62 A  P 10989 W Vdc 714.3 {'vd': -2.98, 'vq': -333.01, 'omega': 311.27, 'p': 11051.43, 'q': -6.27}
+PI_VSG_VC (1, (0, 0), 314.15625) (2, (0, 0)) f 48.636 Hz  V 234.4 V THD 0.47%  I 15.63 A  P 10998 W Vdc 714.3 {'vd': -5.17, 'vq': -332.07, 'omega': 305.5, 'p': 11056.72, 'q': -6.48}
+PI_VSG_OL (1, (0, 0), 314.156219) (2, (0, 0)) f 48.682 Hz  V 230.6 V THD 0.47%  I 15.37 A  P 10637 W Vdc 714.8 {'vd': -23.9, 'vq': -327.06, 'omega': 305.78, 'p': 10697.48, 'q': -5.5}
+### t08_ext.py 1
+PFR f 50.00: P 4 W (esperado 0)  f medida 50.034
+PFR f 49.98: P 167 W (esperado 0)  f medida 49.974
+PFR f 49.80: P 1620 W (esperado 1600)  f medida 49.785
+PFR f 49.60: P 3238 W (esperado 3200)  f medida 49.600
+PFR f 50.30: P -2357 W (esperado -2400)  f medida 50.305
+PVC red 230 V: PCC 230.0 (DSP 232.1)  Q -0 var (esperado 0)
+PVC red 222 V: PCC 222.3 (DSP 224.4)  Q 628 var (esperado 632)
+PVC red 215 V: PCC 216.2 (DSP 218.6)  Q 2540 var (esperado 2549)
+PVC red 240 V: PCC 239.2 (DSP 241.4)  Q -1908 var (esperado -1917)
+frec_m3_salto (5969.98828125, 49.50610350102201, 2, (0, 0))
+frec_m15_rampa (5968.8935546875, 49.4916279663656, 2, (0, 0))
+frec_m4_rampa (5951.23974609375, 49.49247469188351, 2, (0, 0))
+frec_m13_rampa (-2.487034320831299, 49.48962685821447, 3, (1, 0))
+frec_m15_salto (-2.487034320831299, 49.47956763980161, 3, (1, 0))
+hueco a 200 V (2, (0, 0), 14.531243324279785)
+hueco a 100 V (3, (2, 0), 27.753957748413086)
+homopolar de red: [(1, np.float32(0.13)), (3, np.float32(6.42))] 50000
+3 hilos, red con 3er armonico: In 0.053 A rms (150 Hz 0.053) P 5969 [8.63, 8.62, 8.61] (2, (0, 0)) K3 0
+4 hilos, red con 3er armonico: In 0.747 A rms (150 Hz 0.743) P 5967 [8.63, 8.63, 8.61] (2, (0, 0)) K3 0
+4 hilos, red con 3er armonico: In 0.079 A rms (150 Hz 0.007) P 5970 [8.63, 8.62, 8.61] (2, (0, 0)) K3 640
+modulacion 0 THDi 2.45% P 7966 eta max 0.9438073039054871
+modulacion 1 THDi 2.33% P 7947 eta max 0.8163450956344604
+### t05_ctrl.py 2 2 3 8 4 15 16 12 13 14 11
+CC_DQ True (2, (0, 0)) (2, (0, 0)) 
+    {'iq': {'ref': -15.0, 'final': -14.99, 'sobreosc_%': 2.44, 't5_ms': 19.4}, 'id': {'ref': 10.0, 'final': 10.0, 'sobreosc_%': 6.45, 't5_ms': 182.6}} 
+    HIL: P 7238 Q -4836 THDi 1.57% I 12.70 A V 228.8 THDv 0.24% Vdc 719.5-719.7 reposo P -23 Q 1 I 0.08
+CC_PQ True (2, (0, 0)) (2, (0, 0)) 
+    {'p': {'ref': 8000.0, 'final': 7933.14, 'sobreosc_%': 0.46, 't5_ms': 379.2}, 'q': {'ref': 4000.0, 'final': 3743.45, 'sobreosc_%': 0.2, 't5_ms': 236.4}} 
+    HIL: P 7831 Q 3682 THDi 1.44% I 12.36 A V 232.7 THDv 0.22% Vdc 718.6-718.9 reposo P -23 Q 1 I 0.08
+CC_AB True (2, (0, 0)) (2, (0, 0)) 
+    {'p': {'ref': 8000.0, 'final': 7933.91, 'sobreosc_%': 0.4, 't5_ms': 379.2}, 'q': {'ref': 4000.0, 'final': 3746.01, 'sobreosc_%': 0.1, 't5_ms': 237.0}} 
+    HIL: P 7832 Q 3684 THDi 1.34% I 12.43 A V 232.7 THDv 0.23% Vdc 718.7-718.9 reposo P -23 Q 1 I 0.03
+PI_VSG_CC True (2, (0, 0)) (2, (0, 0)) 
+    {'p': {'ref': 6000.0, 'final': 6004.35, 'sobreosc_%': 18.35, 't5_ms': 663.0}, 'q': {'ref': 2000.0, 'final': 2000.83, 'sobreosc_%': 0.27, 't5_ms': 258.0}} 
+    HIL: P 5863 Q 1968 THDi 1.45% I 8.91 A V 231.7 THDv 0.23% Vdc 721.5-721.7 reposo P -12 Q 2 I 0.03
+PI_VSG_VC True (2, (0, 0)) (2, (0, 0)) 
+    {'p': {'ref': 6000.0, 'final': 5973.34, 'sobreosc_%': 3.88, 't5_ms': 252.0}, 'q': {'ref': 2000.0, 'final': 2000.79, 'sobreosc_%': 0.86, 't5_ms': 183.0}} 
+    HIL: P 5856 Q 1968 THDi 1.35% I 8.89 A V 231.7 THDv 0.15% Vdc 721.4-721.7 reposo P -13 Q 1 I 0.06
+PI_VSG_OL True (2, (0, 0)) (2, (0, 0)) 
+    {'p': {'ref': 6000.0, 'final': 5999.5, 'sobreosc_%': 3.48, 't5_ms': 258.0}, 'q': {'ref': 2000.0, 'final': 2000.79, 'sobreosc_%': 0.48, 't5_ms': 192.0}} 
+    HIL: P 5862 Q 1967 THDi 1.31% I 8.90 A V 231.7 THDv 0.14% Vdc 721.4-721.7 reposo P 9 Q 0 I 0.01
+[ERROR] Unable to read requested address
+[ERROR] Unable to set new SCADA Input value.
+[ERROR] Unable to read 'flg_dead_time' flag status!
+[ERROR] Unable to read 'flg_computing_interval_overrun' flag status!
+[ERROR] Unable to read 'flg_arithmetic_overflow' flag status!
+[ERROR] Unable to read 'flg_serial_link' flag status!
+[ERROR] Unable to read 'flg_signal_processing_exception_occurred' flag status!
+[ERROR] Unable to read 'power_supply_unit_status' flag status!
+[ERROR] Unable to stop simulation (code error=3).
+Traceback (most recent call last):
+  File "C:\Github\Personal\DSP\F2838x_hysgrid\tests\hil\t05_ctrl.py", line 42, in <module>
+    orders(flags=FSM, p1=0, q1=0, p2=0, q2=0, id1=0, iq1=0, id2=0, iq2=0); time.sleep(0.4); r['parado'] = state()[c - 1]
+                                                                                                          ^^^^^^^
+  File "C:\Github\Personal\DSP\F2838x_hysgrid\tests\hil\rig.py", line 70, in state
+    e = int(rd('can_estados')); return e & 15, e >> 4
+            ^^^^^^^^^^^^^^^^^
+  File "C:\Github\Personal\DSP\F2838x_hysgrid\tests\hil\rig.py", line 46, in rd
+    return v[0] if len(names) == 1 else dict(zip(names, v))
+           ~^^^
+TypeError: 'bool' object is not subscriptable
+### t06_isla.py 2
+[ERROR] Unable to read 'flg_dead_time' flag status!
+[ERROR] Unable to read 'flg_computing_interval_overrun' flag status!
+[ERROR] Unable to read 'flg_arithmetic_overflow' flag status!
+[ERROR] Unable to read 'flg_serial_link' flag status!
+[ERROR] Unable to read 'flg_signal_processing_exception_occurred' flag status!
+[ERROR] Unable to read 'power_supply_unit_status' flag status!
+[ERROR] Unable to stop simulation (code error=3).
+OPEN_LOOP (1, (0, 0), 314.159271) (2, (0, 0)) f 50.008 Hz  V 195.8 V THD 0.55%  I 13.05 A  P 7670 W Vdc 719.0 {'vd': -0.01, 'vq': -279.85, 'omega': 314.14, 'p': 7825.66, 'q': -4.06}
+VC_DQ (1, (0, 0), 314.160767) (2, (0, 0)) f 50.006 Hz  V 69.9 V THD 2.34%  I 4.66 A  P 977 W Vdc 194.9 {'vd': -0.38, 'vq': -99.81, 'omega': 314.16, 'p': 996.16, 'q': -0.33}
+S_OL (1, (0, 0), 314.159271) (2, (0, 0)) f 49.572 Hz  V 227.1 V THD 0.47%  I 15.14 A  P 10320 W Vdc 715.2 {'vd': -25.5, 'vq': -324.43, 'omega': 311.4, 'p': 10555.24, 'q': -4.56}
+S_VC (1, (0, 0), 314.15625) (2, (0, 0)) f 49.554 Hz  V 230.8 V THD 0.48%  I 15.39 A  P 10658 W Vdc 714.7 {'vd': -4.46, 'vq': -330.25, 'omega': 311.31, 'p': 10889.0, 'q': -4.41}
+PI_VSG_VC (1, (0, 0), 314.15625) (2, (0, 0)) f 48.656 Hz  V 230.9 V THD 0.49%  I 15.39 A  P 10666 W Vdc 714.7 {'vd': -4.9, 'vq': -330.76, 'omega': 305.62, 'p': 10900.78, 'q': -4.48}
+PI_VSG_OL (1, (0, 0), 314.15625) (2, (0, 0)) f 48.696 Hz  V 227.2 V THD 0.47%  I 15.14 A  P 10320 W Vdc 715.2 {'vd': -24.69, 'vq': -324.01, 'omega': 305.89, 'p': 10553.01, 'q': -4.45}
+### t08_ext.py 2
+PFR f 50.00: P 12 W (esperado 0)  f medida 49.992
+PFR f 49.98: P 163 W (esperado 0)  f medida 49.974
+PFR f 49.80: P 1580 W (esperado 1600)  f medida 49.798
+PFR f 49.60: P 3157 W (esperado 3200)  f medida 49.600
+PFR f 50.30: P -2340 W (esperado -2400)  f medida 50.293
+PVC red 230 V: PCC 230.0 (DSP 233.3)  Q 1 var (esperado 0)
+PVC red 222 V: PCC 222.1 (DSP 225.4)  Q 316 var (esperado 317)
+PVC red 215 V: PCC 216.0 (DSP 219.4)  Q 2219 var (esperado 2261)
+PVC red 240 V: PCC 239.0 (DSP 242.7)  Q -2313 var (esperado -2361)
+frec_m3_salto (5864.61767578125, 49.49886493261393, 2, (0, 0))
+frec_m15_rampa (5866.2490234375, 49.495848373484534, 2, (0, 0))
+frec_m4_rampa (5908.5048828125, 49.49346747919786, 2, (0, 0))
+frec_m13_rampa (-2.4870338439941406, 49.496594746505664, 3, (1, 0))
+frec_m15_salto (5834.00341796875, 49.49430415673369, 2, (0, 0))
+hueco a 200 V (2, (0, 0), 14.152936935424805)
+hueco a 100 V (3, (2, 0), 27.30792236328125)
+homopolar de red: [(1, np.float32(0.13)), (3, np.float32(5.98))] 50000
+3 hilos, red con 3er armonico: In 0.053 A rms (150 Hz 0.053) P 5865 [8.49, 8.47, 8.44] (2, (0, 0)) K3 0
+4 hilos, red con 3er armonico: In 0.745 A rms (150 Hz 0.740) P 5863 [8.5, 8.48, 8.44] (2, (0, 0)) K3 0
+4 hilos, red con 3er armonico: In 0.083 A rms (150 Hz 0.010) P 5865 [8.5, 8.48, 8.44] (2, (0, 0)) K3 640
+modulacion 0 THDi 1.56% P 7827 eta max None
+modulacion 1 THDi 1.47% P 7819 eta max None
+### t12_arranque_isla.py 1 modos
+sin permiso (False, 1, (0, 2))
+sin P-f (False, 1, (0, 13))
+modo 4 (False, 1, (0, 2))
+modo 14 (False, 1, (0, 2))
+PI_VSG_VC {'Vfin': 230.21, 'Vmax': 230.27, 'Ipk': 22.14, 't_5_95': 0.89, 'estado': (2, (0, 0)), 'P': 10863.24, 'final': (2, (0, 0)), 'f': 48.64}
+PI_VSG_OL {'Vfin': 227.02, 'Vmax': 227.06, 'Ipk': 21.85, 't_5_95': 0.9, 'estado': (2, (0, 0)), 'P': 10521.22, 'final': (2, (0, 0)), 'f': 48.68}
+S_VC {'Vfin': 230.17, 'Vmax': 230.24, 'Ipk': 22.15, 't_5_95': 0.89, 'estado': (2, (0, 0)), 'P': 10861.74, 'final': (2, (0, 0)), 'f': 49.54}
+S_OL {'Vfin': 227.11, 'Vmax': 227.16, 'Ipk': 21.87, 't_5_95': 0.9, 'estado': (2, (0, 0)), 'P': 10523.6, 'final': (2, (0, 0)), 'f': 49.56}
+### t12_arranque_isla.py 1 extra
+rearranques [(229.4, 22.1, (2, (0, 0))), (229.4, 22.1, (2, (0, 0))), (229.4, 22.1, (2, (0, 0))), (229.3, 22.0, (2, (0, 0))), (229.4, 22.0, (2, (0, 0)))]
+minimo a 245 V {'Vfin': 0.0, 'Vmax': 228.11123014606272, 'Ipk': 21.93197250366211, 't_5_95': 0.0, 'estado': (3, (2, 0))}
+arranque directo PI_VSG_VC {'Vfin': 0.0, 'Vmax': 260.1657233500409, 'Ipk': 24.636396408081055, 't_5_95': 0.0, 'estado': (3, (3, 0))}
+arranque directo PI_VSG_OL {'Vfin': 0.0, 'Vmax': 260.2189866487455, 'Ipk': 24.731216430664062, 't_5_95': 0.0, 'estado': (3, (3, 0))}
+arranque directo S_VC {'Vfin': 0.0, 'Vmax': 260.0488780018095, 'Ipk': 24.637216567993164, 't_5_95': 0.0, 'estado': (3, (3, 0))}
+arranque directo S_OL {'Vfin': 0.0, 'Vmax': 259.1589561085049, 'Ipk': 24.616172790527344, 't_5_95': 0.0, 'estado': (3, (3, 0))}
+### t12_arranque_isla.py 1 red
+con red PI_VSG_VC {'Vfin': 230.0914222239071, 'Vmax': 230.41082829101154, 'Ipk': 3.8789560794830322, 't_5_95': 0.008064, 'estado': (2, (0, 0))}
+con red PI_VSG_OL {'Vfin': 230.1000215590053, 'Vmax': 230.3393191711958, 'Ipk': 4.9556379318237305, 't_5_95': 0.008064, 'estado': (2, (0, 0))}
+con red S_VC {'Vfin': 230.12174968396477, 'Vmax': 230.5822686428859, 'Ipk': 7.0052103996276855, 't_5_95': 0.008064, 'estado': (2, (0, 0))}
+con red S_OL {'Vfin': 230.11759298841906, 'Vmax': 230.39287476775405, 'Ipk': 3.558130979537964, 't_5_95': 0.008064, 'estado': (2, (0, 0))}
+### t12_arranque_isla.py 2 modos
+sin permiso (False, 1, (0, 2))
+sin P-f (False, 1, (0, 13))
+modo 4 (False, 1, (0, 2))
+modo 14 (False, 1, (0, 2))
+PI_VSG_VC {'Vfin': 227.99, 'Vmax': 228.02, 'Ipk': 21.92, 't_5_95': 0.88, 'estado': (2, (0, 0)), 'P': 10567.69, 'final': (2, (0, 0)), 'f': 48.65}
+PI_VSG_OL {'Vfin': 224.55, 'Vmax': 224.58, 'Ipk': 21.61, 't_5_95': 0.89, 'estado': (2, (0, 0)), 'P': 10238.93, 'final': (2, (0, 0)), 'f': 48.69}
+S_VC {'Vfin': 228.0, 'Vmax': 228.03, 'Ipk': 21.97, 't_5_95': 0.88, 'estado': (2, (0, 0)), 'P': 10571.75, 'final': (2, (0, 0)), 'f': 49.55}
+S_OL {'Vfin': 224.5, 'Vmax': 224.53, 'Ipk': 21.61, 't_5_95': 0.89, 'estado': (2, (0, 0)), 'P': 10220.32, 'final': (2, (0, 0)), 'f': 49.56}
+### t12_arranque_isla.py 2 extra
+rearranques [(227.5, 21.9, (2, (0, 0))), (227.5, 21.9, (2, (0, 0))), (227.5, 21.9, (2, (0, 0))), (227.5, 21.9, (2, (0, 0))), (227.5, 21.9, (2, (0, 0)))]
+minimo a 245 V {'Vfin': 0.0, 'Vmax': 226.7546901940509, 'Ipk': 21.77033233642578, 't_5_95': 0.0, 'estado': (3, (2, 0))}
+arranque directo PI_VSG_VC {'Vfin': 0.0, 'Vmax': 263.48673563625556, 'Ipk': 24.39922332763672, 't_5_95': 0.0, 'estado': (3, (3, 0))}
+arranque directo PI_VSG_OL {'Vfin': 0.0, 'Vmax': 264.07831712391686, 'Ipk': 24.54452896118164, 't_5_95': 0.0, 'estado': (3, (3, 0))}
+arranque directo S_VC {'Vfin': 0.0, 'Vmax': 259.4983044260598, 'Ipk': 24.521495819091797, 't_5_95': 0.0, 'estado': (3, (3, 0))}
+arranque directo S_OL {'Vfin': 0.0, 'Vmax': 259.5835080229482, 'Ipk': 24.55384063720703, 't_5_95': 0.0, 'estado': (3, (3, 0))}
+### t12_arranque_isla.py 2 red
+con red PI_VSG_VC {'Vfin': 230.0970619147043, 'Vmax': 230.39551493030416, 'Ipk': 7.58489990234375, 't_5_95': 0.008064, 'estado': (2, (0, 0))}
+con red PI_VSG_OL {'Vfin': 230.1043582120413, 'Vmax': 230.3277023476551, 'Ipk': 6.561313152313232, 't_5_95': 0.008064, 'estado': (2, (0, 0))}
+con red S_VC {'Vfin': 230.11192630705415, 'Vmax': 230.57277111846923, 'Ipk': 7.29898738861084, 't_5_95': 0.008064, 'estado': (2, (0, 0))}
+con red S_OL {'Vfin': 230.11477531457962, 'Vmax': 230.4216099349191, 'Ipk': 5.330652236938477, 't_5_95': 0.008064, 'estado': (2, (0, 0))}
+### t11_pvc.py
+conv 1 pvc 1 HIL V ['232.81', '232.84', '232.93'] Q 3982 {'vrms[0]': 231.09, 'vrms[1]': 235.8155, 'vrms[2]': 235.9453, 'q_pvc_pu': 0.0, 'q': 3998.3867} media DSP 234.28
+conv 1 pvc 0 HIL V ['232.80', '232.84', '232.93'] Q 3982 {'vrms[0]': 231.0913, 'vrms[1]': 235.7767, 'vrms[2]': 235.9668, 'q_pvc_pu': 0.0, 'q': 3998.3527} media DSP 234.28
+conv 2 pvc 1 HIL V ['232.70', '232.72', '232.72'] Q 3686 {'vrms[0]': 235.5387, 'vrms[1]': 236.6825, 'vrms[2]': 236.7766, 'q_pvc_pu': -0.0126, 'q': 3747.4383} media DSP 236.33
+conv 2 pvc 0 HIL V ['232.81', '232.82', '232.83'] Q 3932 {'vrms[0]': 235.6674, 'vrms[1]': 236.7448, 'vrms[2]': 236.8749, 'q_pvc_pu': 0.0, 'q': 3998.4712} media DSP 236.43
+### t09_b2b.py
+== A ('STATCOM', 'CC_PQ') marcha True True estado (2, 2) (0, 0) (0, 0) Vdc 727.3
+  P+0.4      ('p2', 0.4) P1 -8228 Q1 2  P2 7824 Q2 6 Vdc 699.8..728.6 fin 727.5 I1 12.22 A THD 1.3%  I2 11.26 A THD 1.3% ((2, 2), (0, 0), (0, 0))
+  P-0.4      ('p2', -0.4) P1 7460 Q1 -11  P2 -7866 Q2 -8 Vdc 726.6..755.5 fin 727.3 I1 10.56 A THD 1.7%  I2 11.54 A THD 1.1% ((2, 2), (0, 0), (0, 0))
+  Q+0.2      ('q2', 0.2) P1 7462 Q1 -11  P2 -7869 Q2 3916 Vdc 727.1..728.0 fin 727.5 I1 10.55 A THD 1.7%  I2 12.78 A THD 1.3% ((2, 2), (0, 0), (0, 0))
+  id1+8      ('id1', 8.0) P1 7459 Q1 -3920  P2 -7869 Q2 3916 Vdc 727.2..728.4 fin 727.5 I1 12.16 A THD 1.6%  I2 12.78 A THD 1.3% ((2, 2), (0, 0), (0, 0))
+60 s {'t': 60.20882749557495, 'ini': {'g_isr_count': 370135, 'g_adc_ovf': 0, 'g_dma_late': 0, 'g_dma_wait_max': 0, 'g_isr_cycles_max': 3393, 'g_ipc_c2_c1.isr_cycles': 1821, 'g_ipc_cm_c1.rx_errors': 1623, 'g_ipc_cm_c1.can_busoff_count': 0, 'g_tz1_count': 0}, 'fin': {'g_isr_count': 1574290, 'g_adc_ovf': 0, 'g_dma_late': 0, 'g_dma_wait_max': 0, 'g_isr_cycles_max': 3393, 'g_ipc_c2_c1.isr_cycles': 1832, 'g_ipc_cm_c1.rx_errors': 1623, 'g_ipc_cm_c1.can_busoff_count': 0, 'g_tz1_count': 0}, 'tramas': {'rx_ST_cnt': 602.0, 'eth_count': 6021.0}, 'siempre_RUN': True, 'Vdc': (725.2516479492188, 729.8626098632812), 'fallos': ((0, 0), (0, 0))}
+== B ('STATCOM', 'PI_VSG_VC') marcha True True estado (2, 2) (0, 0) (0, 0) Vdc 727.2
+  P+0.4      ('p2', 0.4) P1 -8237 Q1 3  P2 7827 Q2 21 Vdc 699.2..729.9 fin 727.6 I1 12.22 A THD 1.3%  I2 11.30 A THD 1.3% ((2, 2), (0, 0), (0, 0))
+  P-0.4      ('p2', -0.4) P1 7456 Q1 -12  P2 -7886 Q2 -63 Vdc 724.8..759.8 fin 726.7 I1 10.54 A THD 1.7%  I2 11.44 A THD 1.4% ((2, 2), (0, 0), (0, 0))
+  Q+0.2      ('q2', 0.2) P1 7435 Q1 -11  P2 -7841 Q2 3923 Vdc 725.6..730.6 fin 727.5 I1 10.51 A THD 1.7%  I2 12.69 A THD 1.9% ((2, 2), (0, 0), (0, 0))
+== C ('CC_PQ', 'STATCOM') marcha True True estado (2, 2) (0, 0) (0, 0) Vdc 727.4
+  P+0.4      ('p1', 0.4) P1 7954 Q1 -12  P2 -8359 Q2 -8 Vdc 699.1..728.6 fin 727.5 I1 11.26 A THD 1.9%  I2 12.26 A THD 1.1% ((2, 2), (0, 0), (0, 0))
+  P-0.4      ('p1', -0.4) P1 -7992 Q1 4  P2 7585 Q2 5 Vdc 726.6..756.2 fin 727.3 I1 11.88 A THD 1.5%  I2 10.92 A THD 1.2% ((2, 2), (0, 0), (0, 0))
+  Q+0.2      ('q1', 0.2) P1 -7992 Q1 3993  P2 7580 Q2 5 Vdc 727.1..728.1 fin 727.6 I1 13.09 A THD 1.9%  I2 10.90 A THD 1.3% ((2, 2), (0, 0), (0, 0))
+  id2+8      ('id2', 8.0) P1 -7991 Q1 3991  P2 7579 Q2 -3876 Vdc 727.1..728.5 fin 727.6 I1 13.09 A THD 1.9%  I2 12.38 A THD 1.4% ((2, 2), (0, 0), (0, 0))
+== D ('PI_VSG_VC', 'STATCOM') marcha True True estado (2, 2) (0, 0) (0, 0) Vdc 727.4
+  P+0.4      ('p1', 0.4) P1 7913 Q1 3  P2 -8313 Q2 -7 Vdc 698.8..730.2 fin 727.8 I1 11.47 A THD 1.6%  I2 12.24 A THD 1.1% ((2, 2), (0, 0), (0, 0))
+  P-0.4      ('p1', -0.4) P1 -8003 Q1 -53  P2 7576 Q2 4 Vdc 725.4..761.3 fin 726.7 I1 11.63 A THD 1.3%  I2 10.90 A THD 1.2% ((2, 2), (0, 0), (0, 0))
+  Q+0.2      ('q1', 0.2) P1 -7992 Q1 4001  P2 7576 Q2 4 Vdc 725.6..731.0 fin 727.7 I1 12.96 A THD 1.8%  I2 10.94 A THD 1.2% ((2, 2), (0, 0), (0, 0))
+### hil_config.py 1
+HIL101: configuracion 3 -> 1
+  resultado True
+  ahora 1 firmware 132778525 (antes 132778525)
+{'configuration': 1, 'fw_release': 132778525, 'busy': False, 'interface': 'USB'}
+### FIN
+### t07_prot.py
+hil 1e-06
+[ 22.8] hw I1a us [0.0, 9.0, 9.0, 3.0] fallo [(9, 0), (9, 0), (9, 0), (9, 0), (9, 0)] estado (3, 2) marcha True
+[ 32.3] hw I1b us [26.0, 17.0, 26.0, 42.0, 52.0] fallo [(9, 0), (9, 0), (9, 0), (9, 0), (9, 0)] estado (3, 2) marcha True
+[ 41.8] hw I1c us [25.0, 12.0, 47.0, 18.0, 400.0] fallo [(9, 0), (9, 0), (9, 0), (9, 0), (9, 0)] estado (3, 2) marcha True
+[ 51.3] hw I1n us [432.0, 29.0, 8.0, 2.0, 33.0] fallo [(9, 0), (9, 0), (9, 0), (9, 0), (9, 0)] estado (3, 2) marcha True
+[ 60.9] hw I2a us [0.0, 0.0, 8.0] fallo [(0, 9), (0, 9), (0, 9), (0, 9), (0, 9)] estado (2, 3) marcha True
+[ 70.3] hw I2b us [24.0, 48.0, 27.0, 45.0, 14.0] fallo [(0, 9), (0, 9), (0, 9), (0, 9), (0, 9)] estado (2, 3) marcha True
+[ 79.9] hw I2c us [-2.0, 3.0, -2.0, -2.0, 6.0] fallo [(0, 9), (0, 9), (0, 9), (0, 9), (0, 9)] estado (2, 3) marcha True
+[ 89.4] hw I2n us [34.0, 17.0, 14.0, 10.0, 30.0] fallo [(0, 9), (0, 9), (0, 9), (0, 9), (0, 9)] estado (2, 3) marcha True
+[ 98.9] hw Vdc us [2.0, 2.0, 2.0, 2.0, 2.0] fallo [(9, 9), (9, 9), (9, 9), (9, 9), (9, 9)] estado (3, 3) marcha True
+[103.0] sw I1a us [93.0, 44.0] fallo [(1, 0), (1, 0)] estado (3, 2) marcha True
+[106.8] sw I1b us [209.0, 38.0] fallo [(1, 0), (1, 0)] estado (3, 2) marcha True
+[110.6] sw I1c us [137.0, 21.0] fallo [(1, 0), (1, 0)] estado (3, 2) marcha True
+[114.4] sw I1n us [-63.0, 18.0] fallo [(1, 0), (1, 0)] estado (3, 2) marcha True
+[118.2] sw I2a us [55.0, 7.0] fallo [(0, 1), (0, 1)] estado (2, 3) marcha True
+[122.0] sw I2b us [57.0, 35.0] fallo [(0, 1), (0, 1)] estado (2, 3) marcha True
+[125.9] sw I2c us [-134.0, -4.0] fallo [(0, 1), (0, 1)] estado (2, 3) marcha True
+[129.7] sw I2n us [-11.0, -3.0] fallo [(0, 1), (0, 1)] estado (2, 3) marcha True
+[133.5] sw Vdc us [45.0, 31.0] fallo [(8, 8), (8, 8)] estado (3, 3) marcha True
+[135.3] DO5 {'marcha': (True, True), 'estado': (3, 2), 'fallo': (9, 0), 'pwm': [0, 1], 'ts': 0}
+[136.8] DO6 {'marcha': (True, True), 'estado': (3, 2), 'fallo': (9, 0), 'pwm': [0, 1], 'ts': 0}
+[138.3] DO7 {'marcha': (True, True), 'estado': (3, 2), 'fallo': (9, 0), 'pwm': [0, 1], 'ts': 0}
+[139.9] DO8 {'marcha': (True, True), 'estado': (3, 2), 'fallo': (9, 0), 'pwm': [0, 1], 'ts': 0}
+[141.5] DO13 {'marcha': (True, True), 'estado': (2, 3), 'fallo': (0, 9), 'pwm': [1, 0], 'ts': 0}
+[143.0] DO14 {'marcha': (True, True), 'estado': (2, 3), 'fallo': (0, 9), 'pwm': [1, 0], 'ts': 0}
+[144.5] DO15 {'marcha': (True, True), 'estado': (2, 3), 'fallo': (0, 9), 'pwm': [1, 0], 'ts': 0}
+[146.0] DO16 {'marcha': (True, True), 'estado': (2, 3), 'fallo': (0, 9), 'pwm': [1, 0], 'ts': 0}
+[147.6] DO1 {'marcha': (True, True), 'estado': (3, 3), 'fallo': (9, 9), 'pwm': [0, 0], 'ts': 0}
+[150.2] rearme {'sin_reset': (3, 2), 'reset_con_marcha': (3, 2), 'reset_parado': (0, 0)}
+[152.0] sin CAN {'t': 0.5984671115875244, 'estado': (3, 3), 'fallo': (10, 10)}
+[153.8] CPU2 en reset {'reg': '1', 'g_cpu2_dead': 1, 'estado': (2, 3), 'fallo': (0, 11), 'pwm2': 0, 'enable2': 0}
+### hil_config.py 3
+HIL101: configuracion 1 -> 3
+  resultado True
+  ahora 3 firmware 132778525 (antes 132778525)
+{'configuration': 3, 'fw_release': 132778525, 'busy': False, 'interface': 'USB'}
+### t05_ctrl.py 2 2 3 8 4 15 16 12 13 14 11
+CC_DQ True (2, (0, 0)) (2, (0, 0)) 
+    {'iq': {'ref': -15.0, 'final': -14.99, 'sobreosc_%': 2.84, 't5_ms': 30.6}, 'id': {'ref': 10.0, 'final': 10.0, 'sobreosc_%': 5.91, 't5_ms': 175.4}} 
+    HIL: P 7238 Q -4836 THDi 1.57% I 12.70 A V 228.9 THDv 0.21% Vdc 719.5-719.7 reposo P -23 Q 1 I 0.08
+CC_PQ True (2, (0, 0)) (2, (0, 0)) 
+    {'p': {'ref': 8000.0, 'final': 7941.58, 'sobreosc_%': 0.35, 't5_ms': 379.8}, 'q': {'ref': 4000.0, 'final': 3741.96, 'sobreosc_%': 0.21, 't5_ms': 234.0}} 
+    HIL: P 7831 Q 3683 THDi 1.44% I 12.37 A V 232.7 THDv 0.22% Vdc 718.6-718.9 reposo P -23 Q 1 I 0.08
+CC_AB True (2, (0, 0)) (2, (0, 0)) 
+    {'p': {'ref': 8000.0, 'final': 7941.15, 'sobreosc_%': 0.39, 't5_ms': 379.8}, 'q': {'ref': 4000.0, 'final': 3744.18, 'sobreosc_%': 0.12, 't5_ms': 237.0}} 
+    HIL: P 7832 Q 3682 THDi 1.33% I 12.43 A V 232.7 THDv 0.23% Vdc 718.7-718.9 reposo P -22 Q 1 I 0.03
+PI_VSG_CC True (2, (0, 0)) (2, (0, 0)) 
+    {'p': {'ref': 6000.0, 'final': 5983.43, 'sobreosc_%': 18.78, 't5_ms': 672.0}, 'q': {'ref': 2000.0, 'final': 2000.32, 'sobreosc_%': 0.25, 't5_ms': 255.0}} 
+    HIL: P 5880 Q 1965 THDi 1.47% I 8.93 A V 231.7 THDv 0.24% Vdc 721.4-721.7 reposo P -17 Q 1 I 0.04
+PI_VSG_VC True (2, (0, 0)) (2, (0, 0)) 
+    {'p': {'ref': 6000.0, 'final': 5991.3, 'sobreosc_%': 3.51, 't5_ms': 258.0}, 'q': {'ref': 2000.0, 'final': 2000.63, 'sobreosc_%': 0.95, 't5_ms': 186.0}} 
+    HIL: P 5847 Q 1966 THDi 1.35% I 8.87 A V 231.7 THDv 0.15% Vdc 721.4-721.8 reposo P -46 Q -1 I 0.08
+PI_VSG_OL True (2, (0, 0)) (2, (0, 0)) 
+    {'p': {'ref': 6000.0, 'final': 5999.56, 'sobreosc_%': 3.45, 't5_ms': 264.0}, 'q': {'ref': 2000.0, 'final': 2000.16, 'sobreosc_%': 0.45, 't5_ms': 192.0}} 
+    HIL: P 5812 Q 1967 THDi 1.34% I 8.83 A V 231.7 THDv 0.14% Vdc 721.4-721.8 reposo P -18 Q 3 I 0.03
+[ERROR] Unable to read requested address
+[ERROR] Unable to set new SCADA Input value.
+[ERROR] Unable to read 'flg_dead_time' flag status!
+[ERROR] Unable to read 'flg_computing_interval_overrun' flag status!
+[ERROR] Unable to read 'flg_arithmetic_overflow' flag status!
+[ERROR] Unable to read 'flg_serial_link' flag status!
+[ERROR] Unable to read 'flg_signal_processing_exception_occurred' flag status!
+[ERROR] Unable to read 'power_supply_unit_status' flag status!
+[ERROR] Unable to stop simulation (code error=3).
+Traceback (most recent call last):
+  File "C:\Github\Personal\DSP\F2838x_hysgrid\tests\hil\t05_ctrl.py", line 42, in <module>
+    orders(flags=FSM, p1=0, q1=0, p2=0, q2=0, id1=0, iq1=0, id2=0, iq2=0); time.sleep(0.4); r['parado'] = state()[c - 1]
+                                                                                                          ^^^^^^^
+  File "C:\Github\Personal\DSP\F2838x_hysgrid\tests\hil\rig.py", line 70, in state
+    e = int(rd('can_estados')); return e & 15, e >> 4
+            ^^^^^^^^^^^^^^^^^
+  File "C:\Github\Personal\DSP\F2838x_hysgrid\tests\hil\rig.py", line 46, in rd
+    return v[0] if len(names) == 1 else dict(zip(names, v))
+           ~^^^
+TypeError: 'bool' object is not subscriptable
+### REPETIDO (el anterior no termino)
+### t05_ctrl.py 2 2 3 8 4 15 16 12 13 14 11
+[ERROR] Unable to read 'flg_dead_time' flag status!
+[ERROR] Unable to read 'flg_computing_interval_overrun' flag status!
+[ERROR] Unable to read 'flg_arithmetic_overflow' flag status!
+[ERROR] Unable to read 'flg_serial_link' flag status!
+[ERROR] Unable to read 'flg_signal_processing_exception_occurred' flag status!
+[ERROR] Unable to read 'power_supply_unit_status' flag status!
+[ERROR] Unable to stop simulation (code error=3).
+CC_DQ True (2, (0, 0)) (2, (0, 0)) 
+    {'iq': {'ref': -15.0, 'final': -15.0, 'sobreosc_%': 2.58, 't5_ms': 20.8}, 'id': {'ref': 10.0, 'final': 10.0, 'sobreosc_%': 5.63, 't5_ms': 196.6}} 
+    HIL: P 7238 Q -4835 THDi 1.59% I 12.70 A V 228.9 THDv 0.21% Vdc 719.5-719.7 reposo P -23 Q 1 I 0.08
+CC_PQ True (2, (0, 0)) (2, (0, 0)) 
+    {'p': {'ref': 8000.0, 'final': 7936.05, 'sobreosc_%': 0.41, 't5_ms': 378.6}, 'q': {'ref': 4000.0, 'final': 3745.33, 'sobreosc_%': 0.17, 't5_ms': 237.6}} 
+    HIL: P 7831 Q 3684 THDi 1.47% I 12.37 A V 232.7 THDv 0.25% Vdc 718.6-718.9 reposo P -23 Q 1 I 0.08
+CC_AB True (2, (0, 0)) (2, (0, 0)) 
+    {'p': {'ref': 8000.0, 'final': 7942.3, 'sobreosc_%': 0.34, 't5_ms': 380.4}, 'q': {'ref': 4000.0, 'final': 3749.91, 'sobreosc_%': 0.13, 't5_ms': 238.2}} 
+    HIL: P 7832 Q 3688 THDi 1.35% I 12.43 A V 232.7 THDv 0.29% Vdc 718.6-718.9 reposo P -22 Q 1 I 0.03
+PI_VSG_CC True (2, (0, 0)) (2, (0, 0)) 
+    {'p': {'ref': 6000.0, 'final': 5984.34, 'sobreosc_%': 18.63, 't5_ms': 687.0}, 'q': {'ref': 2000.0, 'final': 2000.68, 'sobreosc_%': 0.26, 't5_ms': 258.0}} 
+    HIL: P 5859 Q 1967 THDi 1.44% I 8.90 A V 231.7 THDv 0.20% Vdc 721.5-721.7 reposo P -23 Q 1 I 0.04
+PI_VSG_VC True (2, (0, 0)) (2, (0, 0)) 
+    {'p': {'ref': 6000.0, 'final': 6005.32, 'sobreosc_%': 2.83, 't5_ms': 258.0}, 'q': {'ref': 2000.0, 'final': 2000.52, 'sobreosc_%': 0.91, 't5_ms': 183.0}} 
+    HIL: P 5872 Q 1967 THDi 1.42% I 8.90 A V 231.7 THDv 0.15% Vdc 721.4-721.8 reposo P -21 Q -2 I 0.05
+PI_VSG_OL True (2, (0, 0)) (2, (0, 0)) 
+    {'p': {'ref': 6000.0, 'final': 6000.73, 'sobreosc_%': 3.31, 't5_ms': 258.0}, 'q': {'ref': 2000.0, 'final': 1999.59, 'sobreosc_%': 0.43, 't5_ms': 192.0}} 
+    HIL: P 5868 Q 1967 THDi 1.34% I 8.90 A V 231.7 THDv 0.16% Vdc 721.4-721.7 reposo P -1 Q -0 I 0.00
+S_OL True (2, (0, 0)) (2, (0, 0)) 
+    {'p': {'ref': 6000.0, 'final': 6145.67, 'sobreosc_%': 1.19, 't5_ms': 255.0}, 'q': {'ref': 2000.0, 'final': 2000.22, 'sobreosc_%': 0.4, 't5_ms': 192.0}} 
+    HIL: P 6069 Q 1968 THDi 1.34% I 9.18 A V 231.7 THDv 0.14% Vdc 721.1-721.4 reposo P 73 Q 4 I 0.10
+S_VC True (2, (0, 0)) (2, (0, 0)) 
+    {'p': {'ref': 6000.0, 'final': 6188.88, 'sobreosc_%': 2.0, 't5_ms': 246.0}, 'q': {'ref': 2000.0, 'final': 1999.92, 'sobreosc_%': 1.05, 't5_ms': 183.0}} 
+    HIL: P 6052 Q 1968 THDi 1.33% I 9.16 A V 231.7 THDv 0.15% Vdc 721.1-721.5 reposo P 201 Q -9 I 0.28
+S_CC True (2, (0, 0)) (2, (0, 0)) 
+    {'p': {'ref': 6000.0, 'final': 6197.83, 'sobreosc_%': 0.32, 't5_ms': 360.0}, 'q': {'ref': 2000.0, 'final': 1997.6, 'sobreosc_%': 0.41, 't5_ms': 252.0}} 
+    HIL: P 6019 Q 1968 THDi 1.40% I 9.12 A V 231.7 THDv 0.22% Vdc 721.2-721.4 reposo P 168 Q 1 I 0.24
+STATCOM True (2, (0, 0)) (2, (0, 0)) 
+    {'vdc': {'ref': 755.0, 'final': 755.0, 'sobreosc_%': 27.13, 't5_ms': 274.0}, 'id': {'ref': 10.0, 'final': 10.01, 'sobreosc_%': 2.94, 't5_ms': 52.3}} 
+    HIL: P -205 Q -4815 THDi 2.99% I 7.10 A V 227.8 THDv 0.26% Vdc 752.4-752.6 reposo P 853 Q 2 I 1.20
+{'g_isr_cycles_max': 3687, 'g_adc_ovf': 0, 'g_dma_late': 0, 'g_ipc_c2_c1.isr_cycles': 1664}
+### hil_config.py 1
+HIL101: configuracion 3 -> 1
+  resultado True
+  ahora 1 firmware 132778525 (antes 132778525)
+{'configuration': 1, 'fw_release': 132778525, 'busy': False, 'interface': 'USB'}
+### FIN

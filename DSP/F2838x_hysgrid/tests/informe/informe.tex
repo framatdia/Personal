@@ -1,0 +1,208 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage[spanish,es-tabla,es-noshorthands]{babel}
+\usepackage{lmodern,microtype,amsmath,graphicx,booktabs,multirow,array,longtable,caption,enumitem,xcolor}
+\usepackage[margin=2.3cm]{geometry}\usepackage[hidelinks]{hyperref}
+\graphicspath{{fig/}}\captionsetup{font=small,labelfont=bf}\setlength{\parskip}{4pt}\setlength{\parindent}{0pt}\setlist{nosep}
+\input{tab/valores}
+\makeatletter\newcommand{\tabin}[1]{\@@input tab/#1.tex }\makeatother
+\newcommand{\apar}[1]{\par\medskip\textbf{#1.}\ }\newcommand{\cod}[1]{\texttt{\small #1}}
+\newcommand{\tabla}[4]{\begin{table}[htbp]\centering\caption{#1}\label{#2}\footnotesize\setlength{\tabcolsep}{4pt}#3\tabin{#4}\bottomrule\end{tabular}\end{table}}
+\newcommand{\figura}[3]{\begin{figure}[htbp]\centering\includegraphics[width=\linewidth]{#1}\caption{#2}\label{#3}\end{figure}}
+\title{Ensayos del firmware del armario de convertidores\\[2pt]\large TMS320F2838x con Typhoon HIL101}\author{22 de diciembre de 2026}\date{}
+\begin{document}\maketitle\vspace{-3em}
+
+\section{Resumen}
+Se ha probado en el banco HIL el firmware \cod{F2838x\_hysgrid}, que controla dos convertidores DC/AC con bus de continua común: el 1 desde CPU1 y el 2 desde CPU2. La tabla~\ref{t:resumen} recoge el resultado de cada ensayo. Todos los datos proceden de la misma versión del firmware, la que ha quedado grabada en la controlCARD.
+
+\begin{table}[htbp]\centering\caption{Resultado de los ensayos.}\label{t:resumen}\footnotesize
+\begin{tabular}{@{}p{0.27\linewidth}p{0.69\linewidth}@{}}\toprule Ensayo & Resultado\\\midrule
+Reloj interno y arranque (\ref{s:reloj}) & Correcto. ISR de control a \vFIsr~Hz con el oscilador interno.\\
+ADC (\ref{s:adc}) & Correcto en los 15 canales accesibles desde el HIL.\\
+PWM (\ref{s:pwm}) & Correcto. 10~kHz y tiempo muerto de 1~µs en las 8 ramas.\\
+Muestreo síncrono, DMA e ISR (\ref{s:sync}) & Correcto. 20~kHz, sin muestras perdidas.\\
+GPIO (\ref{s:gpio}) & Correcto en las señales conectadas al HIL.\\
+CAN y Ethernet (\ref{s:can}, \ref{s:eth}) & Correcto. Sin tramas perdidas y con prioridad del CAN.\\
+Controladores contra red (\ref{s:red}) & Los 9 modos funcionan en los dos convertidores.\\
+Controladores en isla (\ref{s:isla}) & Los 6 modos funcionan en los dos convertidores.\\
+Arranque en isla (\ref{s:arr}) & Correcto en los 4 modos que controlan tensión, con la rampa del firmware. \cod{PI\_VSG\_CC} y \cod{S\_CC} no son estables en isla y no lo permiten.\\
+Lazos externos, red y 4 hilos (\ref{s:ext}) & P--f, Q--V, resonante de neutro y modulación correctos. Los saltos bruscos de frecuencia disparan por sobrecorriente algunos modos de formación de red.\\
+\emph{Back-to-back} (\ref{s:b2b}) & Correcto en las 4 combinaciones, con inversiones de $\pm8$~kW.\\
+Protecciones (\ref{s:prot}) & Correctas, después de corregir los defectos de la sección~\ref{s:errores}.\\
+Arranque sin depurador (\ref{s:auto}) & Correcto al forzar el arranque desde flash. El interruptor de la controlCARD está en otra posición y hay que cambiarlo.\\
+\bottomrule\end{tabular}\end{table}
+
+Antes de pasar a la placa conviene resolver dos puntos, que se detallan en la sección~\ref{s:lim}:
+\begin{enumerate}
+\item \textbf{El fondo de escala de corriente no cubre la potencia nominal}: el ADC llega a $\pm37.5$~A y 20~kVA a 230~V son 41~A de pico.
+\item \textbf{El oscilador interno no garantiza el CAN a 1~Mbit/s} en todo el margen de temperatura.
+\end{enumerate}
+
+\section{Banco de ensayos}
+\subsection{Equipos y conexiones}
+El banco lo forman un Typhoon HIL101, la tarjeta HIL DSP 180 y una controlCARD con el TMS320F28388D. El HIL101 hace de planta, de maestro CAN (1~Mbit/s, CAN1) y de extremo Ethernet (192.168.0.10). El ordenador maneja el HIL por su API de Python y el DSP por JTAG, conectado solo a CPU1. Las magnitudes de la planta llegan al ADC con la sensibilidad de los sensores de la placa: 25~A/V y 234~V/V centradas en 1.5~V, y 288.6~V/V para el bus.
+
+El banco impone tres diferencias respecto a la placa:
+\begin{itemize}
+\item El HIL101 tiene 16 salidas analógicas. La tensión de bus entra por el pin de \cod{IM\_DC\_1}, y quedan sin excitar \cod{MV\_7}, \cod{MV\_8}, \cod{VM\_DC\_1}, \cod{VM\_DC\_2} e \cod{IM\_DC\_3}.
+\item El puente R26 de la HIL DSP 180 une el pin ADCINA1 a la entrada AI2 y no a la salida AO2. Se comprobó sacando tensión por el DAC del DSP y leyéndola en AI2. Por eso la corriente de neutro del convertidor 1 entra por \cod{IM\_DC\_2}.
+\item El F28384D de la placa y el F28388D comparten los periféricos usados. El patillaje propio de la placa no se ha podido probar aquí.
+\end{itemize}
+
+\subsection{Modelos}
+Los modelos se generan con \cod{tests/hil/build\_models.py}. Los tres \cod{io\_*} no tienen planta: usan analizadores de PWM y fuentes para excitar el ADC. Los de planta (tabla~\ref{t:planta}) tienen paso de 1~µs. En la memoria del HIL101 no caben ocho ramas con el condensador de bus, así que en cada modelo un convertidor tiene cuatro ramas y el otro, tres. Hay dos variantes y cada convertidor se ha ensayado en la que le da cuatro. No hay contactores en la planta.
+
+\begin{table}[htbp]\centering\caption{Parámetros de la planta.}\label{t:planta}\footnotesize
+\begin{tabular}{@{}llll@{}}\toprule Elemento & Valor & Elemento & Valor\\\midrule
+$L$ lado convertidor y lado red & 1.25~mH, 39.3~m$\Omega$ & Red (230~V, 50~Hz) & 0.97~mH, 0.1~$\Omega$\\
+$C$ de filtro & 4~µF con 10~$\Omega$ & Carga en isla & 15~$\Omega$ por fase\\
+$L$ de neutro & 3~mH, 94.2~m$\Omega$ & Condensador de bus & $2\times2200$~µF\\
+Fuente de continua & 730~V, 1~$\Omega$, máx. 60~A & Base de potencia & 20~kVA por convertidor\\
+\bottomrule\end{tabular}\end{table}
+
+\subsection{Configuración del firmware}
+SYSCLK de 200~MHz desde el oscilador interno INTOSC2, PWM a 10~kHz con portadora triangular, tiempo muerto de 1~µs, ADC disparado por la PWM en el cero y en el pico de la portadora e interrupción de control a 20~kHz. El DMA lleva las medidas del ADC a la RAM y los índices de modulación a los registros de comparación. Salvo que se diga otra cosa, los convertidores trabajan a 3 hilos, sin inyección de secuencia cero. El modo de control se cambia por CAN.
+
+\section{Ensayos de plataforma}
+\subsection{Reloj interno y arranque}\label{s:reloj}
+\apar{Objetivo} Comprobar que los tres núcleos arrancan siempre y que el reloj sale del oscilador interno con la frecuencia correcta.
+\apar{Metodología} Se reinicia el DSP \vNArr{} veces y se comprueba que CPU2 y el CM responden. Se leen los registros de reloj y se cuenta el número de interrupciones de control durante 40~s frente al reloj del ordenador.
+\apar{Resultados} Arrancaron bien \vOkArr{} de \vNArr{}. \cod{CLKSRCCTL1}~=~0 confirma INTOSC2 como fuente, y los dos PLL están enganchados. La interrupción va a \vFIsr~Hz, es decir, \vFIsrPpm~ppm respecto a 20~kHz, con una incertidumbre de lectura de $\pm$\vFIsrInc~ppm. La medida es a temperatura ambiente.
+
+\subsection{ADC}\label{s:adc}
+\apar{Objetivo} Verificar la asignación de cada canal y medir su error.
+\apar{Metodología} Cada salida del HIL genera siete niveles entre 0.1 y 2.9~V. Se guardan 250 muestras por canal y nivel con el registrador del DSP y se ajusta una recta.
+\apar{Resultados} Cada salida aparece solo en su canal (tabla~\ref{t:adc}). El error de ganancia está entre \vAdcGmin{} y \vAdcGmax~\%, el de cero entre \vAdcOmin{} y \vAdcOmax~mV y la no linealidad no pasa de \vAdcInl~mV. Son errores del conjunto HIL, tarjeta y ADC, y no se han compensado.
+\tabla{Error de cada canal del ADC.}{t:adc}{\begin{tabular}{@{}rlrrrr@{}}\toprule AO & Canal & Ganancia (\%) & Cero (mV) & No linealidad (mV) & Ruido (mV rms)\\\midrule}{adc}
+
+\subsection{PWM}\label{s:pwm}
+\apar{Objetivo} Verificar frecuencia, tiempo muerto, complementariedad y desfase entre los dos núcleos.
+\apar{Metodología} Con los dos convertidores en \cod{OPEN\_LOOP} e índice cero, los analizadores de PWM del HIL miden las ocho ramas. Las de neutro (4 y 8) se miden a 4 hilos. Con el modelo \cod{io\_c} se mide el desfase entre las ramas 1 y 5.
+\apar{Resultados} La tabla~\ref{t:pwm} da los valores. El ciclo de trabajo de 0.49 en ambos interruptores es el 50~\% menos el tiempo muerto. El desfase entre portadoras es de \vDesf$^\circ$, unos \vDesfNs~ns, del orden de la resolución de la medida.
+\tabla{PWM medida en las ocho ramas.}{t:pwm}{\begin{tabular}{@{}rrrrrr@{}}\toprule Rama & Conv. & $f$ (Hz) & Ciclo superior & Ciclo inferior & Tiempo muerto (µs)\\\midrule}{pwm}
+
+\subsection{Muestreo síncrono, DMA e interrupción}\label{s:sync}
+\apar{Objetivo} Comprobar que el ADC muestrea en el cero y en el pico de la portadora, que él llama a la interrupción de control y que el DMA no pierde datos.
+\apar{Metodología} Al entrar en la interrupción se lee el contador de la PWM y se guardan el retardo mínimo y máximo desde el último cero o pico durante 5~s. Se cuentan los desbordes del ADC y las veces en que el DMA no había terminado, y se mide la duración de la interrupción.
+\apar{Resultados} La interrupción entra entre \vSyA{} y \vSyB~µs después del cero y entre \vSyC{} y \vSyD~µs después del pico: es el tiempo de conversión y siempre el mismo. Hubo \vSyN{} interrupciones tras el cero y \vSyM{} tras el pico, sin desbordes ni retrasos del DMA. En reposo, la interrupción dura como máximo \vIsrA{} ciclos en CPU1 (\vIsrAus~µs, el \vIsrApc~\% del periodo) y unos \vIsrB{} en CPU2 (\vIsrBus~µs, \vIsrBpc~\%). En los ensayos de los controladores el máximo en CPU1 fue de \vIsrMax{} ciclos.
+
+\subsection{GPIO}\label{s:gpio}
+\apar{Objetivo} Verificar entradas, fallos de driver, seta, habilitaciones y LED.
+\apar{Metodología} Se cambia cada salida digital del HIL y se leen los registros de entrada del DSP. En sentido contrario, se leen en el HIL las habilitaciones y los LED.
+\apar{Resultados} Las entradas digitales 1 a 4 y los ocho fallos de driver llegan a su bit y a ningún otro. Las habilitaciones están activas en READY e inactivas en OFF. Los LED~1 y 2 parpadean y el 3 y el 4 están apagados, como corresponde. La seta lleva los dos convertidores a OFF y quita las habilitaciones. No están conectadas al HIL, y no se han probado, las entradas 5 a 8, los RS-485, la flash SPI, la micro SD, el \emph{watchdog} externo ni la entrada de sincronismo.
+
+\subsection{CAN}\label{s:can}
+\apar{Objetivo} Verificar la recepción de órdenes, el envío de estado y la reacción ante la pérdida de comunicación.
+\apar{Metodología} El HIL envía cuatro tramas cada 10~ms durante 20~s, con doce consignas distintas. Se cuentan las tramas en cada extremo y se comparan los valores. Después se cortan las órdenes.
+\apar{Resultados} En \vCanT~s el DSP recibió \vCanRx{} tramas y el HIL \vCanTx{} de cada una de las cuatro de estado, que salen cada 100~ms. No hubo ninguna entrada en \emph{bus-off} (\vCanBusoff). Las doce consignas llegaron con una diferencia menor que 0.0001, que es el redondeo de coma flotante. Sin órdenes, los convertidores en READY pasan a OFF y se registra la pérdida. La pérdida en marcha se trata en~\ref{s:prot}.
+
+\subsection{Ethernet}\label{s:eth}
+\apar{Objetivo} Verificar el intercambio UDP y la prioridad entre los dos medios.
+\apar{Metodología} El HIL envía una trama de órdenes cada 10~ms durante 20~s y recibe la de estado con el mismo periodo. Después se mandan órdenes por Ethernet y por CAN a la vez.
+\apar{Resultados} En \vEthT~s llegaron \vEthRx{} tramas al DSP y \vEthTx{} al HIL, con los valores exactos. Las tramas con la clave incorrecta se rechazan. Los convertidores pasan a READY solo con Ethernet. Al activar el CAN, este toma el mando y se ignoran \vEthIgn{} tramas de Ethernet en 2~s. Al cortarlo, Ethernet recupera el mando.
+
+\section{Ensayos de los controladores}
+\subsection{Conectados a red}\label{s:red}
+\apar{Objetivo} Validar cada controlador en los dos convertidores.
+\apar{Metodología} Con el bus alimentado a 730~V se arranca el convertidor con consigna nula y se aplica un escalón de cada variable. El DSP registra la respuesta y el HIL mide la potencia en el PCC y la distorsión de la corriente. En \cod{STATCOM} se desconecta antes la fuente de continua, para que el convertidor sostenga el bus.
+\apar{Resultados} Los dos convertidores siguen las consignas en todos los modos y sin fallos (tablas~\ref{t:pq} y~\ref{t:dq}, figuras~\ref{f:p} a~\ref{f:ondas}). Observaciones:
+\begin{itemize}
+\item En los modos \cod{CC\_PQ} y \cod{CC\_AB} la potencia reactiva del convertidor~2 queda por debajo de la consigna. No es un error del lazo: la regulación Q--V está activa y el DSP mide una tensión algo mayor que la real. El rizado de 20~kHz en el PCC se muestrea a 20~kHz y aparece como un desplazamiento constante. Con 4~kvar de consigna el DSP mide \vPvcVd~V donde hay \vPvcVh. La reactiva medida por el DSP es de \vPvcOn~var con la regulación y de \vPvcOff~var sin ella.
+\item Las diferencias entre DSP y HIL, de hasta un 3~\%, son del orden de los errores de medida de tensión y corriente juntos, sin calibrar.
+\item En los tres modos de \emph{swing} la potencia queda entre un 1 y un 3~\% por encima. No tienen integrador, y 100~W equivalen a solo 4~mHz de diferencia entre la frecuencia nominal del DSP y la de la red.
+\item En \cod{STATCOM} la sobreoscilación del bus es la esperable del PI usado, con su cero en el lazo.
+\end{itemize}
+\tabla{Controladores de potencia contra red. $P$ y $Q$ en W y var; \emph{sobr.} es la sobreoscilación y $t_{5\%}$ el tiempo de establecimiento al 5~\%, ambos con media móvil de 20~ms.}{t:pq}{\begin{tabular}{@{}lrrrrrrrrrr@{}}\toprule & & \multicolumn{5}{c}{Potencia activa} & \multicolumn{3}{c}{Potencia reactiva} & \\\cmidrule(lr){3-7}\cmidrule(lr){8-10} Modo & Conv. & Ref. & DSP & HIL & Sobr. (\%) & $t_{5\%}$ (ms) & Ref. & DSP & HIL & THD$_i$ (\%)\\\midrule}{ctrl_pq}
+\tabla{Lazos de corriente y de tensión de bus. Sobreoscilación y $t_{5\%}$ con media móvil de 20~ms.}{t:dq}{\begin{tabular}{@{}llrrrrrr@{}}\toprule Modo & Variable & Conv. & Ref. & Final & Sobr. (\%) & $t_{5\%}$ (ms) & THD$_i$ (\%)\\\midrule}{ctrl_dq}
+\figura{ctrl_p}{Respuesta de la potencia activa, medida por el DSP.}{f:p}
+\figura{ctrl_q}{Respuesta de la potencia reactiva, medida por el DSP.}{f:q}
+\figura{ctrl_dq}{Escalones en los modos \cod{CC\_DQ} y \cod{STATCOM}.}{f:dq}
+\figura{ondas}{Tensión y corriente en \cod{CC\_PQ} con 8~kW y 4~kvar, medidas por el HIL.}{f:ondas}
+
+\subsection{En isla}\label{s:isla}
+\apar{Objetivo} Validar los modos que forman la tensión.
+\apar{Metodología} Cada convertidor alimenta solo una carga de 15~$\Omega$ por fase. Los modos de generador virtual y de \emph{swing} arrancan con la rampa de tensión del firmware (sección~\ref{s:arr}). \cod{VC\_DQ} se ensaya con el bus a 200~V y 100~V de pico. En los modos \cod{PI\_VSG} se activa la regulación P--f. La frecuencia se compara con la de la característica de cada control para la potencia medida.
+\apar{Resultados} Tabla~\ref{t:isla} y figura~\ref{f:isla}. La frecuencia coincide con la teórica con menos de 0.02~Hz de diferencia en todos los modos. En los modos de generador virtual y de \emph{swing} la tensión queda entre \vIslaVa{} y \vIslaVb~V, medidos unos 5~s después del arranque. No es un valor asentado: la carga no consume reactiva, el pequeño error que queda en el lazo de reactiva se integra y la tensión sube despacio, hasta el borde de la banda muerta de la regulación Q--V ($+2$~\%, unos 236~V).
+\tabla{Funcionamiento en isla con carga resistiva.}{t:isla}{\begin{tabular}{@{}lrrrrrrr@{}}\toprule Modo & Conv. & $f$ (Hz) & $f$ teórica (Hz) & $V$ (V rms) & THD$_v$ (\%) & $I$ (A rms) & $P$ (W)\\\midrule}{isla}
+\figura{isla}{Ensayos en isla. La frecuencia sigue la característica P--f al crecer la carga.}{f:isla}
+
+\subsection{Arranque en isla}\label{s:arr}
+\apar{Objetivo} Comprobar que el firmware arranca solo con la barra sin tensión, sin disparos, y que no lo hace cuando no debe.
+\apar{Metodología} El arranque sin red se permite con \cod{bstart\_en}, que por defecto es 0. Si al dar marcha hay menos del 10~\% de la tensión nominal, la tensión interna sube desde cero a 1~pu/s. Durante la rampa y 0.1~s más no actúan la regulación de reactiva ni la protección de subtensión. Se arranca con la carga de 15~$\Omega$ conectada y se compara con el arranque directo a tensión nominal. Se repite cinco veces seguidas, con el mínimo de tensión por encima de la alcanzada, y con la red presente.
+\apar{Resultados} Los cuatro modos arrancan en los dos convertidores (tabla~\ref{t:arr}, figura~\ref{f:arr}). El pico de corriente es el de la propia carga y la tensión no rebasa la final.
+\begin{itemize}
+\item \textbf{Arranque directo}: los ocho casos disparan por sobretensión (código 3).
+\item \textbf{Rechazos}: sin el permiso, el convertidor se queda en READY por subtensión (motivo 2). \cod{PI\_VSG\_VC} y \cod{PI\_VSG\_OL} sin regulación P--f también se rechazan (motivo 13), porque la frecuencia de la isla no tendría equilibrio.
+\item \textbf{Modos de corriente virtual}: \cod{PI\_VSG\_CC} y \cod{S\_CC} se probaron en el convertidor~1 y la tensión se disparó nada más empezar la rampa. Con estos modos el firmware sigue exigiendo red.
+\item \textbf{Rearranques}: cinco de cinco en cada convertidor.
+\item \textbf{Subtensión}: si al acabar la rampa la tensión no llega al mínimo, para con el código 2.
+\item \textbf{Con red}: el permiso no cambia nada. Arranca sin rampa y conecta con un pico de entre \vRedIa{} y \vRedIb~A.
+\end{itemize}
+\tabla{Arranque en isla con rampa y directo, y conexión con red presente. $t$ es el tiempo de subida del 5 al 95~\%, $V$ el máximo eficaz de un ciclo e $I$ el pico.}{t:arr}{\begin{tabular}{@{}lrrrrlrrlrl@{}}\toprule & & \multicolumn{4}{c}{Isla, con rampa} & \multicolumn{3}{c}{Isla, directo} & \multicolumn{2}{c}{Con red}\\\cmidrule(lr){3-6}\cmidrule(lr){7-9}\cmidrule(l){10-11} Modo & Conv. & $t$ (s) & $V$ (V) & $I$ (A) & Resultado & $V$ (V) & $I$ (A) & Resultado & $I$ (A) & Resultado\\\midrule}{arranque}
+\figura{arr_isla}{Arranque en isla de \cod{PI\_VSG\_VC} con 15~$\Omega$ por fase, medido por el HIL.}{f:arr}
+
+\subsection{Lazos externos, perturbaciones de red y cuatro hilos}\label{s:ext}
+\apar{Objetivo} Validar las regulaciones P--f y Q--V, el control de la corriente de neutro y la inyección de secuencia cero, y ver el comportamiento ante cambios de la red.
+\apar{Metodología} En \cod{CC\_PQ} con consigna nula se cambian la frecuencia y la tensión de la red y se compara la potencia con la de la característica. Con 6~kW se aplican cambios de frecuencia a 49.5~Hz, en escalón o en rampa de 1~Hz/s, y huecos de tensión. Para los cuatro hilos se añade a la red un tercer armónico homopolar del 2~\%.
+\apar{Resultados} Las potencias coinciden con las esperadas (tablas~\ref{t:pfr} y~\ref{t:pvc}). El valor esperado de $Q$ usa la tensión que mide el DSP.
+\begin{itemize}
+\item \textbf{Banda muerta de P--f}: a 49.98~Hz, dentro de la banda de $\pm0.03$~Hz, la potencia debería ser cero y es de unos 160~W. La frecuencia que da el PLL tiene un ruido mayor que la banda (\vPllA~Hz eficaces en el convertidor~1 y \vPllB{} en el 2), y la regulación entra y sale de ella.
+\item \textbf{Frecuencia en rampa} (figura~\ref{f:pert}): \cod{PI\_VSG\_VC} y \cod{PI\_VSG\_CC} la siguen y mantienen los 6~kW. \cod{S\_VC} dispara por sobrecorriente en los dos convertidores: su característica pide unos 12~kW más por cada 0.5~Hz, que sumados a los 6 superan el límite de corriente.
+\item \textbf{Frecuencia en escalón}: \cod{CC\_PQ} no se altera. \cod{PI\_VSG\_VC} disparó por sobrecorriente en el convertidor~1 y se mantuvo en el 2, así que está en el límite.
+\item \textbf{Huecos}: con la red a 200~V el convertidor sigue en marcha, con un máximo de unos 14~A. A 100~V para por subtensión (código 2), con unos 28~A.
+\item \textbf{Cuatro hilos}: la corriente de neutro del convertidor~1 es de \vNTresA~A rms a 3 hilos, \vNCuatroA~A a 4 hilos y \vNResA~A con el resonante de tercer armónico. En el 2 son \vNTresB, \vNCuatroB{} y \vNResB~A.
+\item \textbf{Secuencia cero}: con 8~kW el índice máximo baja de \vEtaA{} a \vEtaB{} para la misma potencia.
+\end{itemize}
+\begin{table}[htbp]\centering\begin{minipage}[t]{0.42\linewidth}\centering\caption{Regulación P--f.}\label{t:pfr}\footnotesize\begin{tabular}{@{}rrrr@{}}\toprule $f$ (Hz) & Esperada (W) & Conv. 1 (W) & Conv. 2 (W)\\\midrule\tabin{pfr}\bottomrule\end{tabular}\end{minipage}\hfill\begin{minipage}[t]{0.56\linewidth}\centering\caption{Regulación Q--V. $V_D$ es la tensión que mide el DSP (V); $Q$ en var.}\label{t:pvc}\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}rrrrrrrr@{}}\toprule & \multicolumn{4}{c}{Convertidor 1} & \multicolumn{3}{c}{Convertidor 2}\\\cmidrule(lr){2-5}\cmidrule(l){6-8} Red & PCC & $V_D$ & $Q$ esp. & $Q$ & $V_D$ & $Q$ esp. & $Q$\\\midrule\tabin{pvc}\bottomrule\end{tabular}\end{minipage}\end{table}
+\figura{perturb}{Respuesta ante cambios de la red y corriente de neutro a 4 hilos (media móvil de un periodo de conmutación).}{f:pert}
+
+\section{Los dos convertidores en \emph{back-to-back}}\label{s:b2b}
+\apar{Objetivo} Validar los dos núcleos trabajando a la vez, con un convertidor manteniendo el bus y el otro intercambiando potencia.
+\apar{Metodología} Cada convertidor está conectado a su red y solo comparten el bus. Uno arranca en \cod{STATCOM} con el bus precargado, se desconecta la fuente de continua y arranca el otro. Se aplican saltos de $+8$ y $-8$~kW, de 4~kvar y de corriente reactiva en el que mantiene el bus. Al final, el escenario A funciona 60~s con inversiones de $\pm8$~kW cada 3~s y con CAN y Ethernet activos.
+\apar{Resultados} Los cuatro escenarios funcionan sin fallos (tabla~\ref{t:b2b}, figura~\ref{f:b2b}). El bus se mantuvo entre \vBbVa{} y \vBbVb~V durante los transitorios. En los \vResT~s de funcionamiento continuo estuvieron \vResRun, con el bus entre \vResVa{} y \vResVb~V en las lecturas de cada segundo. Se recibieron \vResCan{} tramas de estado por CAN y \vResEth{} por Ethernet, con \vResOvf{} desbordes del ADC y \vResLate{} retrasos del DMA. La interrupción más larga fue de \vResIsr{} ciclos de 10\,000. El bus se asienta en unos 727.5~V para una consigna de 730 porque su canal del ADC mide un 0.28~\% de más.
+\tabla{\emph{Back-to-back}: valores finales tras cada orden, en W y var. Escenarios (conv.~1/conv.~2): A \cod{STATCOM}/\cod{CC\_PQ}, B \cod{STATCOM}/\cod{PI\_VSG\_VC}, C \cod{CC\_PQ}/\cod{STATCOM}, D \cod{PI\_VSG\_VC}/\cod{STATCOM}. $V_{dc}$ da el margen del transitorio y el valor final.}{t:b2b}{\begin{tabular}{@{}llrrrrrrrr@{}}\toprule & Orden & $P_1$ & $Q_1$ & $P_2$ & $Q_2$ & $V_{dc}$ (V) & Final (V) & THD$_{i1}$ (\%) & THD$_{i2}$ (\%)\\\midrule}{b2b}
+\figura{b2b}{Inversión de potencia de $+8$ a $-8$~kW en los cuatro escenarios.}{f:b2b}
+
+\section{Protecciones}\label{s:prot}
+\apar{Objetivo} Comprobar que cada protección corta la PWM del convertidor afectado, y solo la suya, y que el rearme es seguro.
+\apar{Metodología} Con los dos convertidores en marcha y sin planta se inyecta una sobrecorriente en cada canal, o una sobretensión en el bus. El HIL captura a 1~µs la señal y las PWM. Los umbrales hardware son 35~A y 850~V. Para probar los de software se usan 34~A y 770~V y una señal que no alcanza los de hardware. Después se activan los fallos de driver y la seta, se cortan las comunicaciones y se deja CPU2 en \emph{reset}.
+\apar{Resultados} Tabla~\ref{t:disp} y figura~\ref{f:disp}.
+\tabla{Disparos. El tiempo va del cruce del umbral a la PWM apagada. ($^*$) Canal usado solo en el banco.}{t:disp}{\begin{tabular}{@{}lllrrrl@{}}\toprule Señal & Canal & Mecanismo & Disparo HW & Tiempo (µs) & Límite SW & Para el conv.\\\midrule}{disparos}
+\figura{disparo}{Disparo por hardware con el comparador analógico y con la comparación en el ADC.}{f:disp}
+\begin{itemize}
+\item \textbf{Hardware}: los 45 disparos pararon solo el convertidor afectado, o los dos en el caso del bus. El comparador analógico tarda como mucho 9~µs. La comparación en el ADC depende del muestreo cada 50~µs y normalmente tarda hasta unos 52~µs. En dos casos fueron 400 y 432~µs, porque el disparo llegó con el siguiente pico de la señal de prueba, de 1~kHz. En el segundo, cuya forma de onda se guardó, el primer cruce duró solo 17~µs y cayó entre dos muestras. Los 2~µs negativos de $i_{2c}$ son el error del umbral. En algunas repeticiones no se pudo medir el tiempo, aunque sí el disparo.
+\item \textbf{Software}: los 18 casos pararon el convertidor correcto, con el código de sobrecorriente (1) o de sobretensión de bus (8). No se da su tiempo porque la señal cruza el umbral despacio y el error del ADC lo falsea.
+\item \textbf{Drivers}: un fallo en los drivers del convertidor~1 para solo el 1, y lo mismo con el 2. Se informa con el código 9 (disparo hardware) y no con el 6 (driver).
+\item \textbf{Seta}: para los dos. También se informa como código 9 y no como 12 (seta), porque el disparo se detecta antes.
+\item \textbf{Rearme}: un fallo no se rearma solo ni con la orden de marcha dada. Hay que quitarla y mandar el rearme.
+\item \textbf{Pérdida de comunicación en marcha}: los convertidores paran a los \vToRun~s con el código 10.
+\item \textbf{Caída de CPU2}: CPU1 lo detecta, apaga la PWM y la habilitación del convertidor~2 y lo publica en estado \vCpuSt{} (FAULT) con el código \vCpuF{} (IPC).
+\end{itemize}
+
+\section{Arranque sin depurador}\label{s:auto}
+\apar{Objetivo} Comprobar que el equipo arranca solo desde flash.
+\apar{Metodología} Se provoca un \emph{reset} de todo el dispositivo, se suelta el depurador y se observa el DSP solo por CAN y Ethernet, tres veces.
+\apar{Resultados} Con el arranque desde flash seleccionado, las tres veces volvió el estado por los dos medios y los convertidores llegaron a READY. Pero \textbf{los pines de arranque de la controlCARD (GPIO72 y GPIO84) están a 0/0}, que es el arranque por puerto paralelo: el código no arranca solo al dar tensión. En el ensayo se forzó el modo desde el depurador. Para el uso autónomo hay que poner el interruptor de arranque en flash (1/1). No se ha probado un ciclo de alimentación.
+
+\section{Defectos encontrados y corregidos}\label{s:errores}
+\begin{enumerate}
+\item \textbf{Interrupción de disparo repetida}: con el fallo presente, la interrupción de la zona de disparo se volvía a llamar sin fin y ahogaba al núcleo. Ahora se reconoce una sola vez.
+\item \textbf{Rearme imposible a 3 hilos}: tras un disparo hardware no se podía volver a arrancar, porque quedaba activo el de la rama de neutro, que no se usa.
+\item \textbf{PLL sin tensión}: integraba el ruido y se desviaba de 50~Hz, con lo que la protección de frecuencia impedía arrancar en isla. Por debajo del 10~\% de la tensión nominal espera ahora a 50~Hz.
+\item \textbf{Estado del convertidor 2 con CPU2 caída}: se seguía publicando el último valor recibido (RUN). Ahora se publica FAULT.
+\end{enumerate}
+
+\section{Limitaciones y recomendaciones}\label{s:lim}
+\begin{enumerate}
+\item \textbf{Fondo de escala de los sensores}. Con 25~A/V y $\pm1.5$~V el ADC llega a $\pm37.5$~A; 20~kVA a 230~V son 41~A de pico, y el disparo está en 35~A. En tensión, 234~V/V dan $\pm351$~V, y 248~V eficaces ya los alcanzan. Hay que cambiar el acondicionamiento o limitar la potencia. Los ensayos no han pasado de 0.45~pu contra red ni de 0.56~pu en isla.
+\item \textbf{CAN con el oscilador interno}. TI especifica el INTOSC2 a $\pm3$~\% en todo el margen de temperatura, y el CAN a 1~Mbit/s con la configuración usada tolera unos $\pm0.8$~\%. Conviene probar en caliente, bajar la velocidad o corregir el cristal en la próxima revisión de la placa.
+\item \textbf{Isla}. El firmware no se resincroniza: si la red vuelve con la isla en marcha, no se debe cerrar el interruptor. \cod{PI\_VSG\_CC} y \cod{S\_CC} necesitarían otro diseño del lazo para trabajar en isla.
+\item \textbf{Consigna de bus en STATCOM}. La consigna viaja en una trama CAN distinta de la orden de marcha. Si se arranca antes de recibirla, el control toma 0~V y dispara por sobrecorriente. Ocurrió en una prueba previa. Conviene rechazar la marcha con una consigna fuera de rango y saturar la corriente de referencia.
+\item \textbf{Saltos de frecuencia}. Los modos de formación de red sin limitación de corriente pueden disparar ante cambios bruscos.
+\item \textbf{Rizado de conmutación en las medidas}. El banco no tiene filtro \emph{antialiasing}. En la placa hay que comprobar el del acondicionamiento, porque el rizado falsea la tensión medida, hace actuar la regulación Q--V y añade ruido al PLL. Calibrar cada canal también ayudará.
+\item \textbf{Pendiente de probar en la placa}: calibración real, polaridades de seta y drivers, contactores, periféricos no conectados al HIL y sincronismo entre armarios.
+\item \textbf{HIL101}. A veces pierde la conexión USB, sobre todo al cargar un modelo mientras recibe tráfico, y por eso los ensayos mantienen el DSP en \emph{reset} durante la carga. En esta batería ocurrió tres veces a mitad de un ensayo, una en las protecciones y dos en los controladores contra red del convertidor~2, siempre en el mismo punto estas dos. Los ensayos afectados se repitieron enteros hasta completarlos. No se ha encontrado la causa.
+\end{enumerate}
+
+\section{Repetición de los ensayos}
+En Git Bash, desde la carpeta del firmware, \cod{tests/build\_flash.sh} compila y graba los tres núcleos y \cod{tests/hil/todo.sh} ejecuta la batería. Los datos quedan en \cod{tests/results}, y \cod{tests/informe/figuras.py} genera con ellos las figuras, las tablas y los valores de este documento.
+\end{document}

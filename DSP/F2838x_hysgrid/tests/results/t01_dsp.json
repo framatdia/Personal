@@ -1,0 +1,108 @@
+{
+ "PARTIDH": "0x3ff0300",
+ "REVID": "0x1",
+ "arranques": [
+  {
+   "g_isr_count": 13945,
+   "g_ipc_c2_c1.seq_done": 14130,
+   "g_cpu2_boot_ok": 1,
+   "g_cpu2_dead": 0,
+   "g_ipc_c2_c1.heartbeat": 594
+  },
+  {
+   "g_isr_count": 14822,
+   "g_ipc_c2_c1.seq_done": 14992,
+   "g_cpu2_boot_ok": 1,
+   "g_cpu2_dead": 0,
+   "g_ipc_c2_c1.heartbeat": 628
+  },
+  {
+   "g_isr_count": 14825,
+   "g_ipc_c2_c1.seq_done": 15012,
+   "g_cpu2_boot_ok": 1,
+   "g_cpu2_dead": 0,
+   "g_ipc_c2_c1.heartbeat": 632
+  },
+  {
+   "g_isr_count": 14837,
+   "g_ipc_c2_c1.seq_done": 15027,
+   "g_cpu2_boot_ok": 1,
+   "g_cpu2_dead": 0,
+   "g_ipc_c2_c1.heartbeat": 631
+  },
+  {
+   "g_isr_count": 14772,
+   "g_ipc_c2_c1.seq_done": 14944,
+   "g_cpu2_boot_ok": 1,
+   "g_cpu2_dead": 0,
+   "g_ipc_c2_c1.heartbeat": 627
+  },
+  {
+   "g_isr_count": 14782,
+   "g_ipc_c2_c1.seq_done": 14975,
+   "g_cpu2_boot_ok": 1,
+   "g_cpu2_dead": 0,
+   "g_ipc_c2_c1.heartbeat": 630
+  },
+  {
+   "g_isr_count": 14786,
+   "g_ipc_c2_c1.seq_done": 14962,
+   "g_cpu2_boot_ok": 1,
+   "g_cpu2_dead": 0,
+   "g_ipc_c2_c1.heartbeat": 627
+  },
+  {
+   "g_isr_count": 14795,
+   "g_ipc_c2_c1.seq_done": 14964,
+   "g_cpu2_boot_ok": 1,
+   "g_cpu2_dead": 0,
+   "g_ipc_c2_c1.heartbeat": 627
+  },
+  {
+   "g_isr_count": 14789,
+   "g_ipc_c2_c1.seq_done": 14961,
+   "g_cpu2_boot_ok": 1,
+   "g_cpu2_dead": 0,
+   "g_ipc_c2_c1.heartbeat": 627
+  },
+  {
+   "g_isr_count": 14811,
+   "g_ipc_c2_c1.seq_done": 14985,
+   "g_cpu2_boot_ok": 1,
+   "g_cpu2_dead": 0,
+   "g_ipc_c2_c1.heartbeat": 628
+  }
+ ],
+ "reg": {
+  "CLKSRCCTL1": "0x0",
+  "CLKSRCCTL2": "0x0",
+  "SYSPLLCTL1": "0x3",
+  "SYSPLLMULT": "0x10028",
+  "SYSPLLSTS": "0x1",
+  "AUXPLLCTL1": "0x3",
+  "AUXPLLMULT": "0x30032",
+  "AUXPLLSTS": "0x1",
+  "SYSCLKDIVSEL": "0x0",
+  "MCDCR": "0x0"
+ },
+ "f_isr": 20002.258065712063,
+ "f_isr_inc_ppm": 164.99830403645387,
+ "final": {
+  "g_isr_count": 821748,
+  "g_ipc_c2_c1.seq_done": 821863,
+  "g_ipc_c2_c1.heartbeat": 33336,
+  "g_cpu2_boot_ok": 1,
+  "g_cpu2_dead": 0,
+  "g_ipc_c1_cm.heartbeat": 41117,
+  "g_isr_cycles": 3270,
+  "g_isr_cycles_max": 3359,
+  "g_ipc_c2_c1.isr_cycles": 1799,
+  "g_dma_late": 0,
+  "g_dma_wait_max": 0,
+  "g_adc_ovf": 0,
+  "g_estop": 1,
+  "g_fsm1.state": 0,
+  "g_ipc_c2_c1.state": 0,
+  "g_ipc_cm_c1.eth_link": 0
+ }
+}
