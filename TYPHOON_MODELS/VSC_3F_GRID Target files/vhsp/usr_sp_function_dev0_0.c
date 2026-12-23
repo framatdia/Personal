@@ -23,7 +23,6 @@ extern "C" {
 #include <stdint.h>
 #include <complex.h>
 #include <time.h>
-#include <stdarg.h>
 
 // x86 libraries:
 #include "../include/sp_functions_dev0.h"
@@ -126,6 +125,15 @@ typedef double real;
 
 
 
+
+
+
+
+
+
+
+
+
 //@cmp.def.end
 
 
@@ -141,9 +149,9 @@ typedef double real;
 
 //@cmp.var.start
 // variables
-double _is_a_ia1__out;
-double _is_b_ia1__out;
-double _is_c_ia1__out;
+double _is_a_ia2__out;
+double _is_b_ia2__out;
+double _is_c_ia2__out;
 double _three_phase_pll1_lpf_lpf__out;
 double _three_phase_pll1_lpf_lpf__b_coeff[2] = {2.220446049250313e-16, 0.0002467400073613568};
 double _three_phase_pll1_lpf_lpf__a_coeff[3] = {1.0, -1.97778894456, 0.9780356845673617};
@@ -160,9 +168,9 @@ double _three_phase_pll1_abc_to_dq_lpf_q__previous_filtered_value;
 double _vm_a_va1__out;
 double _vm_b_va1__out;
 double _vm_c_va1__out;
-double _vs_a_va1__out;
-double _vs_b_va1__out;
-double _vs_c_va1__out;
+double _vs_a_va2__out;
+double _vs_b_va2__out;
+double _vs_c_va2__out;
 double _three_phase_pll1_to_hz__out;
 double _three_phase_pll1_sin__out;
 double _three_phase_pll1_normalize__in1;
@@ -171,6 +179,9 @@ double _three_phase_pll1_normalize__in2;
 double _three_phase_pll1_normalize__in2_pu;
 double _three_phase_pll1_normalize__pk;
 
+double _rms_value4__out;
+double _rms_value5__out;
+double _rms_value6__out;
 double _three_phase_pll1_abc_to_dq_abc_to_alpha_beta__alpha;
 double _three_phase_pll1_abc_to_dq_abc_to_alpha_beta__beta;
 double _three_phase_pll1_abc_to_dq_abc_to_alpha_beta__gamma;
@@ -187,6 +198,9 @@ double _gain1__out;
 double _three_phase_pll1_pid_kd__out;
 double _three_phase_pll1_pid_ki__out;
 double _three_phase_pll1_pid_kp__out;
+double _mathematical_function1__out;
+double _mathematical_function2__out;
+double _mathematical_function3__out;
 double _three_phase_pll1_abc_to_dq_alpha_beta_to_dq__d;
 double _three_phase_pll1_abc_to_dq_alpha_beta_to_dq__q;
 double _three_phase_pll1_abc_to_dq_alpha_beta_to_dq__k1;
@@ -229,6 +243,33 @@ double _three_phase_pll1_abc_to_dq_lpf_q__filtered_value;
 double _three_phase_pll1_abc_to_dq_lpf_q__previous_in;
 
 
+double _rms_value4__square_sum;
+double _rms_value4__sample_cnt;
+double _rms_value4__period_cnt;
+double _rms_value4__db_timer;
+double _rms_value4__previous_filtered_value;
+double _rms_value4__previous_correction;
+double _rms_value4__previous_value;
+double _rms_value4__correction;
+double _rms_value4__out_state;
+double _rms_value5__square_sum;
+double _rms_value5__sample_cnt;
+double _rms_value5__period_cnt;
+double _rms_value5__db_timer;
+double _rms_value5__previous_filtered_value;
+double _rms_value5__previous_correction;
+double _rms_value5__previous_value;
+double _rms_value5__correction;
+double _rms_value5__out_state;
+double _rms_value6__square_sum;
+double _rms_value6__sample_cnt;
+double _rms_value6__period_cnt;
+double _rms_value6__db_timer;
+double _rms_value6__previous_filtered_value;
+double _rms_value6__previous_correction;
+double _rms_value6__previous_value;
+double _rms_value6__correction;
+double _rms_value6__out_state;
 double _rms_value1__square_sum;
 double _rms_value1__sample_cnt;
 double _rms_value1__period_cnt;
@@ -283,8 +324,6 @@ void *tunable_params_dev0_cpu0_ptr = &tunable_params;
 
 
 
-// generated using template: \templates\virtual_hil\fmi_custom_logger_fncs.template---------------------------------
-
 
 
 
@@ -307,6 +346,33 @@ void ReInit_user_sp_cpu0_dev0() {
     _three_phase_pll1_abc_to_dq_lpf_q__previous_in = 0x0;
     {
     }
+    _rms_value4__square_sum = 0x0;
+    _rms_value4__sample_cnt = 0x0;
+    _rms_value4__period_cnt = 0x0;
+    _rms_value4__db_timer = 0x0;
+    _rms_value4__previous_filtered_value = 0x0;
+    _rms_value4__previous_correction = 0x0;
+    _rms_value4__correction = 0x0;
+    _rms_value4__previous_value = 0x0;
+    _rms_value4__out_state = 0x0;
+    _rms_value5__square_sum = 0x0;
+    _rms_value5__sample_cnt = 0x0;
+    _rms_value5__period_cnt = 0x0;
+    _rms_value5__db_timer = 0x0;
+    _rms_value5__previous_filtered_value = 0x0;
+    _rms_value5__previous_correction = 0x0;
+    _rms_value5__correction = 0x0;
+    _rms_value5__previous_value = 0x0;
+    _rms_value5__out_state = 0x0;
+    _rms_value6__square_sum = 0x0;
+    _rms_value6__sample_cnt = 0x0;
+    _rms_value6__period_cnt = 0x0;
+    _rms_value6__db_timer = 0x0;
+    _rms_value6__previous_filtered_value = 0x0;
+    _rms_value6__previous_correction = 0x0;
+    _rms_value6__correction = 0x0;
+    _rms_value6__previous_value = 0x0;
+    _rms_value6__out_state = 0x0;
     _rms_value1__square_sum = 0x0;
     _rms_value1__sample_cnt = 0x0;
     _rms_value1__period_cnt = 0x0;
@@ -334,10 +400,13 @@ void ReInit_user_sp_cpu0_dev0() {
     _rms_value3__correction = 0x0;
     _rms_value3__previous_value = 0x0;
     _rms_value3__out_state = 0x0;
+    HIL_OutAO(0x4004, 0.0f);
+    HIL_OutAO(0x4000, 0.0f);
     HIL_OutAO(0x4001, 0.0f);
     HIL_OutAO(0x4002, 0.0f);
-    HIL_OutAO(0x4000, 0.0f);
+    HIL_OutAO(0x4005, 0.0f);
     HIL_OutAO(0x4003, 0.0f);
+    HIL_OutAO(0x4006, 0.0f);
     _three_phase_pll1_rate_limiter1__state = 0;
     _three_phase_pll1_rate_limiter1__first_step = 1;
     {
@@ -408,20 +477,20 @@ void TimerCounterHandler_0_user_sp_cpu0_dev0() {
     // Output block
     //////////////////////////////////////////////////////////////////////////
     //@cmp.out.block.start
-    // Generated from the component: Is_a.Ia1
-    _is_a_ia1__out = (HIL_InFloat(0xc80000 + 0x20e));
-    // Generated from the component: Is_b.Ia1
-    _is_b_ia1__out = (HIL_InFloat(0xc80000 + 0x20f));
-    // Generated from the component: Is_c.Ia1
-    _is_c_ia1__out = (HIL_InFloat(0xc80000 + 0x210));
-    // Generated from the component: Vs_a.Va1
-    _vs_a_va1__out = (HIL_InFloat(0xc80000 + 0x20b));
-    // Generated from the component: Vs_b.Va1
-    _vs_b_va1__out = (HIL_InFloat(0xc80000 + 0x20c));
-    // Generated from the component: Vs_c.Va1
-    _vs_c_va1__out = (HIL_InFloat(0xc80000 + 0x20d));
+    // Generated from the component: Is_a.Ia2
+    _is_a_ia2__out = (HIL_InFloat(0xc80000 + 0x21c));
+    // Generated from the component: Is_b.Ia2
+    _is_b_ia2__out = (HIL_InFloat(0xc80000 + 0x21e));
+    // Generated from the component: Is_c.Ia2
+    _is_c_ia2__out = (HIL_InFloat(0xc80000 + 0x220));
+    // Generated from the component: Vs_a.Va2
+    _vs_a_va2__out = (HIL_InFloat(0xc80000 + 0x216));
+    // Generated from the component: Vs_b.Va2
+    _vs_b_va2__out = (HIL_InFloat(0xc80000 + 0x218));
+    // Generated from the component: Vs_c.Va2
+    _vs_c_va2__out = (HIL_InFloat(0xc80000 + 0x21a));
     // Generated from the component: Product2
-    _product2__out = (_vs_a_va1__out * _is_a_ia1__out);
+    _product2__out = (_vs_a_va2__out * _is_a_ia2__out);
     // Generated from the component: RMS value1
     if (_rms_value1__period_cnt >= 2 * M_PI) {
         _rms_value1__out_state = sqrt(_rms_value1__square_sum / (2 * M_PI));
@@ -430,7 +499,7 @@ void TimerCounterHandler_0_user_sp_cpu0_dev0() {
     }
     _rms_value1__out = _rms_value1__out_state;
     // Generated from the component: Product3
-    _product3__out = (_vs_b_va1__out * _is_b_ia1__out);
+    _product3__out = (_vs_b_va2__out * _is_b_ia2__out);
     // Generated from the component: RMS value2
     if (_rms_value2__period_cnt >= 2 * M_PI) {
         _rms_value2__out_state = sqrt(_rms_value2__square_sum / (2 * M_PI));
@@ -439,9 +508,9 @@ void TimerCounterHandler_0_user_sp_cpu0_dev0() {
     }
     _rms_value2__out = _rms_value2__out_state;
     // Generated from the component: Sum7
-    _sum7__out = _vs_a_va1__out - _vs_b_va1__out;
+    _sum7__out = _vs_a_va2__out - _vs_b_va2__out;
     // Generated from the component: Product4
-    _product4__out = (_vs_c_va1__out * _is_c_ia1__out);
+    _product4__out = (_vs_c_va2__out * _is_c_ia2__out);
     // Generated from the component: RMS value3
     if (_rms_value3__period_cnt >= 2 * M_PI) {
         _rms_value3__out_state = sqrt(_rms_value3__square_sum / (2 * M_PI));
@@ -450,31 +519,31 @@ void TimerCounterHandler_0_user_sp_cpu0_dev0() {
     }
     _rms_value3__out = _rms_value3__out_state;
     // Generated from the component: Sum5
-    _sum5__out = _vs_b_va1__out - _vs_c_va1__out;
+    _sum5__out = _vs_b_va2__out - _vs_c_va2__out;
     // Generated from the component: Sum6
-    _sum6__out = _vs_c_va1__out - _vs_a_va1__out;
+    _sum6__out = _vs_c_va2__out - _vs_a_va2__out;
     // Generated from the component: Product7
-    _product7__out = (_sum7__out * _is_c_ia1__out);
+    _product7__out = (_sum7__out * _is_c_ia2__out);
     // Generated from the component: Sum3
     _sum3__out = _product2__out + _product3__out + _product4__out;
     // Generated from the component: Sum8
     _sum8__out = _rms_value1__out + _rms_value2__out + _rms_value3__out;
     // Generated from the component: Product5
-    _product5__out = (_sum5__out * _is_a_ia1__out);
+    _product5__out = (_sum5__out * _is_a_ia2__out);
     // Generated from the component: Product6
-    _product6__out = (_sum6__out * _is_b_ia1__out);
+    _product6__out = (_sum6__out * _is_b_ia2__out);
     // Generated from the component: p
-    HIL_OutAO(0x4002, (float)_sum3__out);
+    HIL_OutAO(0x4005, (float)_sum3__out);
     // Generated from the component: Gain3
     _gain3__out = 0.3333333333333333 * _sum8__out;
     // Generated from the component: Sum4
     _sum4__out = _product5__out + _product6__out + _product7__out;
     // Generated from the component: Vrms
-    HIL_OutAO(0x4000, (float)_gain3__out);
+    HIL_OutAO(0x4003, (float)_gain3__out);
     // Generated from the component: Gain2
     _gain2__out = 0.577350269189626 * _sum4__out;
-    // Generated from the component: q1
-    HIL_OutAO(0x4003, (float)_gain2__out);
+    // Generated from the component: q
+    HIL_OutAO(0x4006, (float)_gain2__out);
 //@cmp.out.block.end
     //////////////////////////////////////////////////////////////////////////
     // Update block
@@ -485,19 +554,19 @@ void TimerCounterHandler_0_user_sp_cpu0_dev0() {
         _rms_value1__period_cnt = fmod(_rms_value1__period_cnt, 2 * M_PI);
     }
     _rms_value1__period_cnt += 0.015707963267948967;
-    _rms_value1__square_sum += _vs_a_va1__out * _vs_a_va1__out * 0.015707963267948967;
+    _rms_value1__square_sum += _vs_a_va2__out * _vs_a_va2__out * 0.015707963267948967;
     // Generated from the component: RMS value2
     if (_rms_value2__period_cnt >= 2 * M_PI) {
         _rms_value2__period_cnt = fmod(_rms_value2__period_cnt, 2 * M_PI);
     }
     _rms_value2__period_cnt += 0.015707963267948967;
-    _rms_value2__square_sum += _vs_b_va1__out * _vs_b_va1__out * 0.015707963267948967;
+    _rms_value2__square_sum += _vs_b_va2__out * _vs_b_va2__out * 0.015707963267948967;
     // Generated from the component: RMS value3
     if (_rms_value3__period_cnt >= 2 * M_PI) {
         _rms_value3__period_cnt = fmod(_rms_value3__period_cnt, 2 * M_PI);
     }
     _rms_value3__period_cnt += 0.015707963267948967;
-    _rms_value3__square_sum += _vs_c_va1__out * _vs_c_va1__out * 0.015707963267948967;
+    _rms_value3__square_sum += _vs_c_va2__out * _vs_c_va2__out * 0.015707963267948967;
     //@cmp.update.block.end
 }
 void TimerCounterHandler_1_user_sp_cpu0_dev0() {
@@ -535,11 +604,11 @@ void TimerCounterHandler_1_user_sp_cpu0_dev0() {
     _three_phase_pll1_abc_to_dq_lpf_q__filtered_value = _three_phase_pll1_abc_to_dq_lpf_q__previous_in * (1 * 62.83185307 * 0.0001) + _three_phase_pll1_abc_to_dq_lpf_q__previous_filtered_value * (1 - 1 * 62.83185307 * 0.0001 );
     _three_phase_pll1_abc_to_dq_lpf_q__out = _three_phase_pll1_abc_to_dq_lpf_q__filtered_value;
     // Generated from the component: Vm_a.Va1
-    _vm_a_va1__out = (HIL_InFloat(0xc80000 + 0x208));
+    _vm_a_va1__out = (HIL_InFloat(0xc80000 + 0x212));
     // Generated from the component: Vm_b.Va1
-    _vm_b_va1__out = (HIL_InFloat(0xc80000 + 0x209));
+    _vm_b_va1__out = (HIL_InFloat(0xc80000 + 0x213));
     // Generated from the component: Vm_c.Va1
-    _vm_c_va1__out = (HIL_InFloat(0xc80000 + 0x20a));
+    _vm_c_va1__out = (HIL_InFloat(0xc80000 + 0x214));
     // Generated from the component: Three phase PLL1.to_Hz
     _three_phase_pll1_to_hz__out = 0.15915494309189535 * _three_phase_pll1_lpf_lpf__out;
     // Generated from the component: Three phase PLL1.sin
@@ -557,6 +626,27 @@ void TimerCounterHandler_1_user_sp_cpu0_dev0() {
             _three_phase_pll1_normalize__in2_pu = _three_phase_pll1_normalize__in2 / _three_phase_pll1_normalize__pk ;
         }
     }
+    // Generated from the component: RMS value4
+    if (_rms_value4__period_cnt >= 2 * M_PI) {
+        _rms_value4__out_state = sqrt(_rms_value4__square_sum / (2 * M_PI));
+        _rms_value4__square_sum = 0.0f;
+        _rms_value4__period_cnt = fmod(_rms_value4__period_cnt, 2 * M_PI);
+    }
+    _rms_value4__out = _rms_value4__out_state;
+    // Generated from the component: RMS value5
+    if (_rms_value5__period_cnt >= 2 * M_PI) {
+        _rms_value5__out_state = sqrt(_rms_value5__square_sum / (2 * M_PI));
+        _rms_value5__square_sum = 0.0f;
+        _rms_value5__period_cnt = fmod(_rms_value5__period_cnt, 2 * M_PI);
+    }
+    _rms_value5__out = _rms_value5__out_state;
+    // Generated from the component: RMS value6
+    if (_rms_value6__period_cnt >= 2 * M_PI) {
+        _rms_value6__out_state = sqrt(_rms_value6__square_sum / (2 * M_PI));
+        _rms_value6__square_sum = 0.0f;
+        _rms_value6__period_cnt = fmod(_rms_value6__period_cnt, 2 * M_PI);
+    }
+    _rms_value6__out = _rms_value6__out_state;
     // Generated from the component: Three phase PLL1.abc to dq.abc to alpha beta
     _three_phase_pll1_abc_to_dq_abc_to_alpha_beta__alpha = (2.0 * _vm_a_va1__out - _vm_b_va1__out - _vm_c_va1__out) * 0.3333333333333333;
     _three_phase_pll1_abc_to_dq_abc_to_alpha_beta__beta = (_vm_b_va1__out - _vm_c_va1__out) * 0.5773502691896258;
@@ -570,15 +660,27 @@ void TimerCounterHandler_1_user_sp_cpu0_dev0() {
     // Generated from the component: Three phase PLL1.PID.Kp
     _three_phase_pll1_pid_kp__out = 100.0 * _three_phase_pll1_normalize__in2_pu;
     // Generated from the component: Three phase PLL1.term_pk
+    // Generated from the component: Mathematical function1
+    _mathematical_function1__out = pow(_rms_value4__out, 2);
+    // Generated from the component: Mathematical function2
+    _mathematical_function2__out = pow(_rms_value5__out, 2);
+    // Generated from the component: Mathematical function3
+    _mathematical_function3__out = pow(_rms_value6__out, 2);
     // Generated from the component: Three phase PLL1.abc to dq.alpha beta to dq
     _three_phase_pll1_abc_to_dq_alpha_beta_to_dq__k1 = cos(_three_phase_pll1_unit_delay1__out);
     _three_phase_pll1_abc_to_dq_alpha_beta_to_dq__k2 = sin(_three_phase_pll1_unit_delay1__out);
     _three_phase_pll1_abc_to_dq_alpha_beta_to_dq__d = _three_phase_pll1_abc_to_dq_alpha_beta_to_dq__k2 * _three_phase_pll1_abc_to_dq_abc_to_alpha_beta__alpha - _three_phase_pll1_abc_to_dq_alpha_beta_to_dq__k1 * _three_phase_pll1_abc_to_dq_abc_to_alpha_beta__beta;
     _three_phase_pll1_abc_to_dq_alpha_beta_to_dq__q = _three_phase_pll1_abc_to_dq_alpha_beta_to_dq__k1 * _three_phase_pll1_abc_to_dq_abc_to_alpha_beta__alpha + _three_phase_pll1_abc_to_dq_alpha_beta_to_dq__k2 * _three_phase_pll1_abc_to_dq_abc_to_alpha_beta__beta;
     // Generated from the component: f1
-    HIL_OutAO(0x4001, (float)_gain1__out);
+    HIL_OutAO(0x4004, (float)_gain1__out);
     // Generated from the component: Three phase PLL1.PID.Sum8
     _three_phase_pll1_pid_sum8__out = _three_phase_pll1_pid_kd__out - _three_phase_pll1_pid_integrator2__out;
+    // Generated from the component: Va_rms
+    HIL_OutAO(0x4000, (float)_mathematical_function1__out);
+    // Generated from the component: Vb_rms
+    HIL_OutAO(0x4001, (float)_mathematical_function2__out);
+    // Generated from the component: Vc_rms
+    HIL_OutAO(0x4002, (float)_mathematical_function3__out);
     // Generated from the component: Three phase PLL1.PID.Gain1
     _three_phase_pll1_pid_gain1__out = 714.2857 * _three_phase_pll1_pid_sum8__out;
     // Generated from the component: Three phase PLL1.PID.Sum5
@@ -648,6 +750,24 @@ void TimerCounterHandler_1_user_sp_cpu0_dev0() {
     // Generated from the component: Three phase PLL1.normalize
     {
     }
+    // Generated from the component: RMS value4
+    if (_rms_value4__period_cnt >= 2 * M_PI) {
+        _rms_value4__period_cnt = fmod(_rms_value4__period_cnt, 2 * M_PI);
+    }
+    _rms_value4__period_cnt += 0.031415926535897934;
+    _rms_value4__square_sum += _vm_a_va1__out * _vm_a_va1__out * 0.031415926535897934;
+    // Generated from the component: RMS value5
+    if (_rms_value5__period_cnt >= 2 * M_PI) {
+        _rms_value5__period_cnt = fmod(_rms_value5__period_cnt, 2 * M_PI);
+    }
+    _rms_value5__period_cnt += 0.031415926535897934;
+    _rms_value5__square_sum += _vm_b_va1__out * _vm_b_va1__out * 0.031415926535897934;
+    // Generated from the component: RMS value6
+    if (_rms_value6__period_cnt >= 2 * M_PI) {
+        _rms_value6__period_cnt = fmod(_rms_value6__period_cnt, 2 * M_PI);
+    }
+    _rms_value6__period_cnt += 0.031415926535897934;
+    _rms_value6__square_sum += _vm_c_va1__out * _vm_c_va1__out * 0.031415926535897934;
     // Generated from the component: Three phase PLL1.Rate Limiter1
     _three_phase_pll1_rate_limiter1__rising_rate_lim[0] = 75.39822368615503 * 0.0001;
     _three_phase_pll1_rate_limiter1__falling_rate_lim[0] = -75.39822368615503 * 0.0001;

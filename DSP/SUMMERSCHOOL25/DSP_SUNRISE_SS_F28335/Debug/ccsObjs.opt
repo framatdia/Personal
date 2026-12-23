@@ -1,4 +1,5 @@
 "./src/ADC_configuration.obj"
+"./src/AHF.obj"
 "./src/DMA_configuration.obj"
 "./src/DSP2833x_ADC_cal.obj"
 "./src/DSP2833x_Adc.obj"

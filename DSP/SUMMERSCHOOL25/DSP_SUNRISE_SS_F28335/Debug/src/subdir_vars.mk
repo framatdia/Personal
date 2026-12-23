@@ -15,6 +15,7 @@ ASM_SRCS += \
 
 C_SRCS += \
 ../src/ADC_configuration.c \
+../src/AHF.c \
 ../src/DMA_configuration.c \
 ../src/DSP2833x_Adc.c \
 ../src/DSP2833x_CpuTimers.c \
@@ -40,6 +41,7 @@ C_SRCS += \
 
 C_DEPS += \
 ./src/ADC_configuration.d \
+./src/AHF.d \
 ./src/DMA_configuration.d \
 ./src/DSP2833x_Adc.d \
 ./src/DSP2833x_CpuTimers.d \
@@ -65,6 +67,7 @@ C_DEPS += \
 
 OBJS += \
 ./src/ADC_configuration.obj \
+./src/AHF.obj \
 ./src/DMA_configuration.obj \
 ./src/DSP2833x_ADC_cal.obj \
 ./src/DSP2833x_Adc.obj \
@@ -98,6 +101,7 @@ ASM_DEPS += \
 
 OBJS__QUOTED += \
 "src\ADC_configuration.obj" \
+"src\AHF.obj" \
 "src\DMA_configuration.obj" \
 "src\DSP2833x_ADC_cal.obj" \
 "src\DSP2833x_Adc.obj" \
@@ -126,6 +130,7 @@ OBJS__QUOTED += \
 
 C_DEPS__QUOTED += \
 "src\ADC_configuration.d" \
+"src\AHF.d" \
 "src\DMA_configuration.d" \
 "src\DSP2833x_Adc.d" \
 "src\DSP2833x_CpuTimers.d" \
@@ -156,6 +161,7 @@ ASM_DEPS__QUOTED += \
 
 C_SRCS__QUOTED += \
 "../src/ADC_configuration.c" \
+"../src/AHF.c" \
 "../src/DMA_configuration.c" \
 "../src/DSP2833x_Adc.c" \
 "../src/DSP2833x_CpuTimers.c" \

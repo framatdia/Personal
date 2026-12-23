@@ -4,13 +4,14 @@
 
 SHELL = cmd.exe
 
-CG_TOOL_ROOT := C:/ti/ccs1260/ccs/tools/compiler/ti-cgt-c2000_22.6.1.LTS
+CG_TOOL_ROOT := C:/ti/ccs1281/ccs/tools/compiler/ti-cgt-c2000_22.6.1.LTS
 
 GEN_OPTS__FLAG := 
 GEN_CMDS__FLAG := 
 
 ORDERED_OBJS += \
 "./src/ADC_configuration.obj" \
+"./src/AHF.obj" \
 "./src/DMA_configuration.obj" \
 "./src/DSP2833x_ADC_cal.obj" \
 "./src/DSP2833x_Adc.obj" \
@@ -162,15 +163,15 @@ all: $(OBJS) $(CMD_SRCS) $(GEN_CMDS)
 DSP_SUNRISE_SS_F28336.out: $(OBJS) $(CMD_SRCS) $(GEN_CMDS)
 	@echo 'Building target: "$@"'
 	@echo 'Invoking: C2000 Linker'
-	"C:/ti/ccs1260/ccs/tools/compiler/ti-cgt-c2000_22.6.1.LTS/bin/cl2000" -v28 -ml -mt --float_support=fpu32 -g --diag_warning=225 --diag_wrap=off --display_error_number --abi=coffabi -z -m"DSP_SUNRISE_SS_F28336.map" --stack_size=0x300 --warn_sections -i"C:/ti/ccs1260/ccs/tools/compiler/ti-cgt-c2000_22.6.1.LTS/lib" -i"C:/ti/ccs1260/ccs/tools/compiler/ti-cgt-c2000_22.6.1.LTS/include" --reread_libs --diag_wrap=off --display_error_number --xml_link_info="DSP_SUNRISE_SS_F28336_linkInfo.xml" --rom_model -o "DSP_SUNRISE_SS_F28336.out" $(ORDERED_OBJS)
+	"C:/ti/ccs1281/ccs/tools/compiler/ti-cgt-c2000_22.6.1.LTS/bin/cl2000" -v28 -ml -mt --float_support=fpu32 -g --diag_warning=225 --diag_wrap=off --display_error_number --abi=coffabi -z -m"DSP_SUNRISE_SS_F28336.map" --stack_size=0x300 --warn_sections -i"C:/ti/ccs1281/ccs/tools/compiler/ti-cgt-c2000_22.6.1.LTS/lib" -i"C:/ti/ccs1281/ccs/tools/compiler/ti-cgt-c2000_22.6.1.LTS/include" --reread_libs --diag_wrap=off --display_error_number --xml_link_info="DSP_SUNRISE_SS_F28336_linkInfo.xml" --rom_model -o "DSP_SUNRISE_SS_F28336.out" $(ORDERED_OBJS)
 	@echo 'Finished building target: "$@"'
 	@echo ' '
 
 # Other Targets
 clean:
 	-$(RM) $(EXE_OUTPUTS__QUOTED)
-	-$(RM) "src\ADC_configuration.obj" "src\DMA_configuration.obj" "src\DSP2833x_ADC_cal.obj" "src\DSP2833x_Adc.obj" "src\DSP2833x_CodeStartBranch.obj" "src\DSP2833x_CpuTimers.obj" "src\DSP2833x_DMA.obj" "src\DSP2833x_DefaultIsr.obj" "src\DSP2833x_ECan.obj" "src\DSP2833x_GlobalVariableDefs.obj" "src\DSP2833x_Gpio.obj" "src\DSP2833x_PieCtrl.obj" "src\DSP2833x_PieVect.obj" "src\DSP2833x_SysCtrl.obj" "src\DSP2833x_usDelay.obj" "src\GPIO_configuration.obj" "src\PLL_Park_transformations.obj" "src\State_machine.obj" "src\calculations.obj" "src\dq_current_ctrl.obj" "src\dq_power_ctrl.obj" "src\dq_statcom_ctrl.obj" "src\dq_vsg_ctrl.obj" "src\eCAN_Configuration.obj" "src\ePWM_configuration.obj" "src\main.obj" 
-	-$(RM) "src\ADC_configuration.d" "src\DMA_configuration.d" "src\DSP2833x_Adc.d" "src\DSP2833x_CpuTimers.d" "src\DSP2833x_DMA.d" "src\DSP2833x_DefaultIsr.d" "src\DSP2833x_ECan.d" "src\DSP2833x_GlobalVariableDefs.d" "src\DSP2833x_Gpio.d" "src\DSP2833x_PieCtrl.d" "src\DSP2833x_PieVect.d" "src\DSP2833x_SysCtrl.d" "src\GPIO_configuration.d" "src\PLL_Park_transformations.d" "src\State_machine.d" "src\calculations.d" "src\dq_current_ctrl.d" "src\dq_power_ctrl.d" "src\dq_statcom_ctrl.d" "src\dq_vsg_ctrl.d" "src\eCAN_Configuration.d" "src\ePWM_configuration.d" "src\main.d" 
+	-$(RM) "src\ADC_configuration.obj" "src\AHF.obj" "src\DMA_configuration.obj" "src\DSP2833x_ADC_cal.obj" "src\DSP2833x_Adc.obj" "src\DSP2833x_CodeStartBranch.obj" "src\DSP2833x_CpuTimers.obj" "src\DSP2833x_DMA.obj" "src\DSP2833x_DefaultIsr.obj" "src\DSP2833x_ECan.obj" "src\DSP2833x_GlobalVariableDefs.obj" "src\DSP2833x_Gpio.obj" "src\DSP2833x_PieCtrl.obj" "src\DSP2833x_PieVect.obj" "src\DSP2833x_SysCtrl.obj" "src\DSP2833x_usDelay.obj" "src\GPIO_configuration.obj" "src\PLL_Park_transformations.obj" "src\State_machine.obj" "src\calculations.obj" "src\dq_current_ctrl.obj" "src\dq_power_ctrl.obj" "src\dq_statcom_ctrl.obj" "src\dq_vsg_ctrl.obj" "src\eCAN_Configuration.obj" "src\ePWM_configuration.obj" "src\main.obj" 
+	-$(RM) "src\ADC_configuration.d" "src\AHF.d" "src\DMA_configuration.d" "src\DSP2833x_Adc.d" "src\DSP2833x_CpuTimers.d" "src\DSP2833x_DMA.d" "src\DSP2833x_DefaultIsr.d" "src\DSP2833x_ECan.d" "src\DSP2833x_GlobalVariableDefs.d" "src\DSP2833x_Gpio.d" "src\DSP2833x_PieCtrl.d" "src\DSP2833x_PieVect.d" "src\DSP2833x_SysCtrl.d" "src\GPIO_configuration.d" "src\PLL_Park_transformations.d" "src\State_machine.d" "src\calculations.d" "src\dq_current_ctrl.d" "src\dq_power_ctrl.d" "src\dq_statcom_ctrl.d" "src\dq_vsg_ctrl.d" "src\eCAN_Configuration.d" "src\ePWM_configuration.d" "src\main.d" 
 	-$(RM) "src\DSP2833x_ADC_cal.d" "src\DSP2833x_CodeStartBranch.d" "src\DSP2833x_usDelay.d" 
 	-@echo 'Finished clean'
 	-@echo ' '

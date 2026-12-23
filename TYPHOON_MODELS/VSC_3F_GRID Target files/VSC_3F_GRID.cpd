@@ -1,14 +1,14 @@
 
 <model_description>
-    <sw_version>2025.3</sw_version>
+    <sw_version>2025.2</sw_version>
     <hw_properties>
         <revision>3</revision>
         <product_id>HIL101</product_id>
-        <configuration_id>3</configuration_id>
+        <configuration_id>1</configuration_id>
         <device_ao_limit_enable>False</device_ao_limit_enable>
         <device_id>0</device_id>
         <spc_out_mem_size>512</spc_out_mem_size>
-        <fw_support_limit>132712216</fw_support_limit>
+        <fw_support_limit>132711434</fw_support_limit>
         <vhil_adio_loopback>False</vhil_adio_loopback>
     </hw_properties>
     <sim_setup>
@@ -20,21 +20,14 @@
             <type>regular_conv</type>
             <scm_comp_type>igbt_leg</scm_comp_type>
             <site>0</site>
-            <switches_override_settings>False</switches_override_settings>
             <switches>
                 <cell>
                     <name>S_top</name>
                     <weights>[1]</weights>
-                    <init_sw_override>False</init_sw_override>
-                    <init_sw_override_value>0</init_sw_override_value>
-
                 </cell>
                 <cell>
                     <name>S_bot</name>
                     <weights>[0]</weights>
-                    <init_sw_override>False</init_sw_override>
-                    <init_sw_override_value>0</init_sw_override_value>
-
                 </cell>
             </switches>
         </cell>
@@ -43,21 +36,14 @@
             <type>regular_conv</type>
             <scm_comp_type>igbt_leg</scm_comp_type>
             <site>0</site>
-            <switches_override_settings>False</switches_override_settings>
             <switches>
                 <cell>
                     <name>S_top</name>
                     <weights>[7]</weights>
-                    <init_sw_override>False</init_sw_override>
-                    <init_sw_override_value>0</init_sw_override_value>
-
                 </cell>
                 <cell>
                     <name>S_bot</name>
                     <weights>[6]</weights>
-                    <init_sw_override>False</init_sw_override>
-                    <init_sw_override_value>0</init_sw_override_value>
-
                 </cell>
             </switches>
         </cell>
@@ -66,101 +52,22 @@
             <type>regular_conv</type>
             <scm_comp_type>igbt_leg</scm_comp_type>
             <site>0</site>
-            <switches_override_settings>False</switches_override_settings>
             <switches>
                 <cell>
                     <name>S_top</name>
                     <weights>[13]</weights>
-                    <init_sw_override>False</init_sw_override>
-                    <init_sw_override_value>0</init_sw_override_value>
-
                 </cell>
                 <cell>
                     <name>S_bot</name>
                     <weights>[12]</weights>
-                    <init_sw_override>False</init_sw_override>
-                    <init_sw_override_value>0</init_sw_override_value>
-
                 </cell>
             </switches>
         </cell>
     </pesb>
     <analog_variables>
         <cell>
-            <name>Vt_a.Cf_Va</name>
-            <address>2</address>
-            <type>voltage</type>
-            <initial_condition>0.0</initial_condition>
-            <visible>False</visible>
-        </cell>
-        <cell>
-            <name>Vt_b</name>
-            <address>11</address>
-            <type>voltage</type>
-            <initial_condition>None</initial_condition>
-            <visible>True</visible>
-            <previous_names>
-            </previous_names>
-        </cell>
-        <cell>
-            <name>Vt_b.full_bandwidth</name>
-            <address>10</address>
-            <type>voltage</type>
-            <initial_condition>None</initial_condition>
-            <visible>True</visible>
-            <previous_names>
-                <previous_name>Vt_b_full_bandwidth</previous_name>
-            </previous_names>
-        </cell>
-        <cell>
-            <name>Vt_b_full_bandwidth</name>
-            <address>10</address>
-            <type>voltage</type>
-            <initial_condition>None</initial_condition>
-            <visible>True</visible>
-        </cell>
-        <cell>
-            <name>Vt_c.Cf_Va</name>
-            <address>4</address>
-            <type>voltage</type>
-            <initial_condition>0.0</initial_condition>
-            <visible>False</visible>
-        </cell>
-        <cell>
             <name>V_h</name>
             <address>7</address>
-            <type>voltage</type>
-            <initial_condition>None</initial_condition>
-            <visible>True</visible>
-            <previous_names>
-            </previous_names>
-        </cell>
-        <cell>
-            <name>Vt_c</name>
-            <address>13</address>
-            <type>voltage</type>
-            <initial_condition>None</initial_condition>
-            <visible>True</visible>
-            <previous_names>
-            </previous_names>
-        </cell>
-        <cell>
-            <name>Series RLC Branch2.L3</name>
-            <address>6</address>
-            <type>current</type>
-            <initial_condition>0.0</initial_condition>
-            <visible>True</visible>
-        </cell>
-        <cell>
-            <name>C5</name>
-            <address>1</address>
-            <type>voltage</type>
-            <initial_condition>0.0</initial_condition>
-            <visible>True</visible>
-        </cell>
-        <cell>
-            <name>Vt_a</name>
-            <address>9</address>
             <type>voltage</type>
             <initial_condition>None</initial_condition>
             <visible>True</visible>
@@ -185,43 +92,13 @@
             <visible>True</visible>
         </cell>
         <cell>
-            <name>C10</name>
-            <address>0</address>
+            <name>Vt_b</name>
+            <address>11</address>
             <type>voltage</type>
-            <initial_condition>0.0</initial_condition>
-            <visible>True</visible>
-        </cell>
-        <cell>
-            <name>Vt_b.Cf_Va</name>
-            <address>3</address>
-            <type>voltage</type>
-            <initial_condition>0.0</initial_condition>
-            <visible>False</visible>
-        </cell>
-        <cell>
-            <name>Core Coupling 3.cpl1.I_msr</name>
-            <address>452</address>
-            <type>current</type>
             <initial_condition>None</initial_condition>
             <visible>True</visible>
             <previous_names>
             </previous_names>
-        </cell>
-        <cell>
-            <name>Core Coupling 3.cpl2.I_msr</name>
-            <address>453</address>
-            <type>current</type>
-            <initial_condition>None</initial_condition>
-            <visible>True</visible>
-            <previous_names>
-            </previous_names>
-        </cell>
-        <cell>
-            <name>Series RLC Branch2.L2</name>
-            <address>5</address>
-            <type>current</type>
-            <initial_condition>0.0</initial_condition>
-            <visible>True</visible>
         </cell>
         <cell>
             <name>Vt_a.full_bandwidth</name>
@@ -241,15 +118,8 @@
             <visible>True</visible>
         </cell>
         <cell>
-            <name>Vdc</name>
-            <address>33280</address>
-            <type>voltage</type>
-            <initial_condition>None</initial_condition>
-            <visible>True</visible>
-        </cell>
-        <cell>
-            <name>Vm_a</name>
-            <address>520</address>
+            <name>Vt_c</name>
+            <address>13</address>
             <type>voltage</type>
             <initial_condition>None</initial_condition>
             <visible>True</visible>
@@ -257,8 +127,254 @@
             </previous_names>
         </cell>
         <cell>
+            <name>Vt_b.Cf_Va</name>
+            <address>3</address>
+            <type>voltage</type>
+            <initial_condition>0.0</initial_condition>
+            <visible>False</visible>
+        </cell>
+        <cell>
+            <name>Vt_c.Cf_Va</name>
+            <address>4</address>
+            <type>voltage</type>
+            <initial_condition>0.0</initial_condition>
+            <visible>False</visible>
+        </cell>
+        <cell>
+            <name>Series RLC Branch2.L3</name>
+            <address>6</address>
+            <type>current</type>
+            <initial_condition>0.0</initial_condition>
+            <visible>True</visible>
+        </cell>
+        <cell>
+            <name>C10</name>
+            <address>0</address>
+            <type>voltage</type>
+            <initial_condition>0.0</initial_condition>
+            <visible>True</visible>
+        </cell>
+        <cell>
+            <name>C5</name>
+            <address>1</address>
+            <type>voltage</type>
+            <initial_condition>0.0</initial_condition>
+            <visible>True</visible>
+        </cell>
+        <cell>
+            <name>Vt_a.Cf_Va</name>
+            <address>2</address>
+            <type>voltage</type>
+            <initial_condition>0.0</initial_condition>
+            <visible>False</visible>
+        </cell>
+        <cell>
+            <name>Core Coupling 3.cpl1.I_msr</name>
+            <address>452</address>
+            <type>current</type>
+            <initial_condition>None</initial_condition>
+            <visible>True</visible>
+            <previous_names>
+            </previous_names>
+        </cell>
+        <cell>
+            <name>Vt_a</name>
+            <address>9</address>
+            <type>voltage</type>
+            <initial_condition>None</initial_condition>
+            <visible>True</visible>
+            <previous_names>
+            </previous_names>
+        </cell>
+        <cell>
+            <name>Vt_b.full_bandwidth</name>
+            <address>10</address>
+            <type>voltage</type>
+            <initial_condition>None</initial_condition>
+            <visible>True</visible>
+            <previous_names>
+                <previous_name>Vt_b_full_bandwidth</previous_name>
+            </previous_names>
+        </cell>
+        <cell>
+            <name>Vt_b_full_bandwidth</name>
+            <address>10</address>
+            <type>voltage</type>
+            <initial_condition>None</initial_condition>
+            <visible>True</visible>
+        </cell>
+        <cell>
+            <name>Series RLC Branch2.L2</name>
+            <address>5</address>
+            <type>current</type>
+            <initial_condition>0.0</initial_condition>
+            <visible>True</visible>
+        </cell>
+        <cell>
+            <name>Core Coupling 3.cpl2.I_msr</name>
+            <address>453</address>
+            <type>current</type>
+            <initial_condition>None</initial_condition>
+            <visible>True</visible>
+            <previous_names>
+            </previous_names>
+        </cell>
+        <cell>
+            <name>Vdc</name>
+            <address>33280</address>
+            <type>voltage</type>
+            <initial_condition>None</initial_condition>
+            <visible>True</visible>
+        </cell>
+        <cell>
+            <name>Vs_a.full_bandwidth</name>
+            <address>533</address>
+            <type>voltage</type>
+            <initial_condition>None</initial_condition>
+            <visible>True</visible>
+            <previous_names>
+                <previous_name>Vs_a_full_bandwidth</previous_name>
+            </previous_names>
+        </cell>
+        <cell>
+            <name>Vs_a_full_bandwidth</name>
+            <address>533</address>
+            <type>voltage</type>
+            <initial_condition>None</initial_condition>
+            <visible>True</visible>
+        </cell>
+        <cell>
+            <name>It_a.Lf_Ia</name>
+            <address>521</address>
+            <type>current</type>
+            <initial_condition>0.0</initial_condition>
+            <visible>False</visible>
+        </cell>
+        <cell>
+            <name>Core Coupling 3.cpl1.V_msr</name>
+            <address>960</address>
+            <type>voltage</type>
+            <initial_condition>None</initial_condition>
+            <visible>True</visible>
+            <previous_names>
+            </previous_names>
+        </cell>
+        <cell>
+            <name>Vs_a.Cf_Va</name>
+            <address>515</address>
+            <type>voltage</type>
+            <initial_condition>0.0</initial_condition>
+            <visible>False</visible>
+        </cell>
+        <cell>
+            <name>Vs_b</name>
+            <address>536</address>
+            <type>voltage</type>
+            <initial_condition>None</initial_condition>
+            <visible>True</visible>
+            <previous_names>
+            </previous_names>
+        </cell>
+        <cell>
+            <name>It_a</name>
+            <address>546</address>
+            <type>current</type>
+            <initial_condition>None</initial_condition>
+            <visible>True</visible>
+            <previous_names>
+            </previous_names>
+        </cell>
+        <cell>
+            <name>Series RLC Branch1.C3</name>
+            <address>514</address>
+            <type>voltage</type>
+            <initial_condition>0.0</initial_condition>
+            <visible>True</visible>
+        </cell>
+        <cell>
+            <name>Vs_b.full_bandwidth</name>
+            <address>535</address>
+            <type>voltage</type>
+            <initial_condition>None</initial_condition>
+            <visible>True</visible>
+            <previous_names>
+                <previous_name>Vs_b_full_bandwidth</previous_name>
+            </previous_names>
+        </cell>
+        <cell>
+            <name>Vs_b_full_bandwidth</name>
+            <address>535</address>
+            <type>voltage</type>
+            <initial_condition>None</initial_condition>
+            <visible>True</visible>
+        </cell>
+        <cell>
             <name>Series RLC Branch3.L3</name>
-            <address>519</address>
+            <address>526</address>
+            <type>current</type>
+            <initial_condition>0.0</initial_condition>
+            <visible>True</visible>
+        </cell>
+        <cell>
+            <name>Is_b.full_bandwidth</name>
+            <address>541</address>
+            <type>current</type>
+            <initial_condition>None</initial_condition>
+            <visible>True</visible>
+            <previous_names>
+                <previous_name>Is_b_full_bandwidth</previous_name>
+            </previous_names>
+        </cell>
+        <cell>
+            <name>Is_b_full_bandwidth</name>
+            <address>541</address>
+            <type>current</type>
+            <initial_condition>None</initial_condition>
+            <visible>True</visible>
+        </cell>
+        <cell>
+            <name>Is_a.full_bandwidth</name>
+            <address>539</address>
+            <type>current</type>
+            <initial_condition>None</initial_condition>
+            <visible>True</visible>
+            <previous_names>
+                <previous_name>Is_a_full_bandwidth</previous_name>
+            </previous_names>
+        </cell>
+        <cell>
+            <name>Is_a_full_bandwidth</name>
+            <address>539</address>
+            <type>current</type>
+            <initial_condition>None</initial_condition>
+            <visible>True</visible>
+        </cell>
+        <cell>
+            <name>Is_a</name>
+            <address>540</address>
+            <type>current</type>
+            <initial_condition>None</initial_condition>
+            <visible>True</visible>
+            <previous_names>
+            </previous_names>
+        </cell>
+        <cell>
+            <name>Vs_b.Cf_Va</name>
+            <address>516</address>
+            <type>voltage</type>
+            <initial_condition>0.0</initial_condition>
+            <visible>False</visible>
+        </cell>
+        <cell>
+            <name>It_c.Lf_Ia</name>
+            <address>523</address>
+            <type>current</type>
+            <initial_condition>0.0</initial_condition>
+            <visible>False</visible>
+        </cell>
+        <cell>
+            <name>Series RLC Branch3.L2</name>
+            <address>525</address>
             <type>current</type>
             <initial_condition>0.0</initial_condition>
             <visible>True</visible>
@@ -273,101 +389,9 @@
             </previous_names>
         </cell>
         <cell>
-            <name>It_b.Lf_Ia</name>
-            <address>516</address>
-            <type>current</type>
-            <initial_condition>0.0</initial_condition>
-            <visible>False</visible>
-        </cell>
-        <cell>
-            <name>Series RLC Branch3.L2</name>
-            <address>518</address>
-            <type>current</type>
-            <initial_condition>0.0</initial_condition>
-            <visible>True</visible>
-        </cell>
-        <cell>
-            <name>Is_b</name>
+            <name>Series RLC Branch6.L1</name>
             <address>527</address>
             <type>current</type>
-            <initial_condition>None</initial_condition>
-            <visible>True</visible>
-            <previous_names>
-            </previous_names>
-        </cell>
-        <cell>
-            <name>Vs_b</name>
-            <address>524</address>
-            <type>voltage</type>
-            <initial_condition>None</initial_condition>
-            <visible>True</visible>
-            <previous_names>
-            </previous_names>
-        </cell>
-        <cell>
-            <name>It_b</name>
-            <address>532</address>
-            <type>current</type>
-            <initial_condition>None</initial_condition>
-            <visible>True</visible>
-            <previous_names>
-            </previous_names>
-        </cell>
-        <cell>
-            <name>Is_a</name>
-            <address>526</address>
-            <type>current</type>
-            <initial_condition>None</initial_condition>
-            <visible>True</visible>
-            <previous_names>
-            </previous_names>
-        </cell>
-        <cell>
-            <name>Vm_b</name>
-            <address>521</address>
-            <type>voltage</type>
-            <initial_condition>None</initial_condition>
-            <visible>True</visible>
-            <previous_names>
-            </previous_names>
-        </cell>
-        <cell>
-            <name>Vm_c</name>
-            <address>522</address>
-            <type>voltage</type>
-            <initial_condition>None</initial_condition>
-            <visible>True</visible>
-            <previous_names>
-            </previous_names>
-        </cell>
-        <cell>
-            <name>Series RLC Branch1.C1</name>
-            <address>512</address>
-            <type>voltage</type>
-            <initial_condition>0.0</initial_condition>
-            <visible>True</visible>
-        </cell>
-        <cell>
-            <name>It_a.full_bandwidth</name>
-            <address>529</address>
-            <type>current</type>
-            <initial_condition>None</initial_condition>
-            <visible>True</visible>
-            <previous_names>
-                <previous_name>It_a_full_bandwidth</previous_name>
-            </previous_names>
-        </cell>
-        <cell>
-            <name>It_a_full_bandwidth</name>
-            <address>529</address>
-            <type>current</type>
-            <initial_condition>None</initial_condition>
-            <visible>True</visible>
-        </cell>
-        <cell>
-            <name>Series RLC Branch1.C3</name>
-            <address>514</address>
-            <type>voltage</type>
             <initial_condition>0.0</initial_condition>
             <visible>True</visible>
         </cell>
@@ -379,26 +403,8 @@
             <visible>True</visible>
         </cell>
         <cell>
-            <name>It_c</name>
-            <address>534</address>
-            <type>current</type>
-            <initial_condition>None</initial_condition>
-            <visible>True</visible>
-            <previous_names>
-            </previous_names>
-        </cell>
-        <cell>
-            <name>Is_c</name>
-            <address>528</address>
-            <type>current</type>
-            <initial_condition>None</initial_condition>
-            <visible>True</visible>
-            <previous_names>
-            </previous_names>
-        </cell>
-        <cell>
-            <name>Vs_a</name>
-            <address>523</address>
+            <name>Vs_c</name>
+            <address>538</address>
             <type>voltage</type>
             <initial_condition>None</initial_condition>
             <visible>True</visible>
@@ -406,15 +412,89 @@
             </previous_names>
         </cell>
         <cell>
-            <name>It_c.Lf_Ia</name>
+            <name>Vs_c.Cf_Va</name>
             <address>517</address>
+            <type>voltage</type>
+            <initial_condition>0.0</initial_condition>
+            <visible>False</visible>
+        </cell>
+        <cell>
+            <name>It_b</name>
+            <address>548</address>
+            <type>current</type>
+            <initial_condition>None</initial_condition>
+            <visible>True</visible>
+            <previous_names>
+            </previous_names>
+        </cell>
+        <cell>
+            <name>Is_b</name>
+            <address>542</address>
+            <type>current</type>
+            <initial_condition>None</initial_condition>
+            <visible>True</visible>
+            <previous_names>
+            </previous_names>
+        </cell>
+        <cell>
+            <name>It_c</name>
+            <address>550</address>
+            <type>current</type>
+            <initial_condition>None</initial_condition>
+            <visible>True</visible>
+            <previous_names>
+            </previous_names>
+        </cell>
+        <cell>
+            <name>It_b.Lf_Ia</name>
+            <address>522</address>
             <type>current</type>
             <initial_condition>0.0</initial_condition>
             <visible>False</visible>
         </cell>
         <cell>
+            <name>Vs_c.full_bandwidth</name>
+            <address>537</address>
+            <type>voltage</type>
+            <initial_condition>None</initial_condition>
+            <visible>True</visible>
+            <previous_names>
+                <previous_name>Vs_c_full_bandwidth</previous_name>
+            </previous_names>
+        </cell>
+        <cell>
+            <name>Vs_c_full_bandwidth</name>
+            <address>537</address>
+            <type>voltage</type>
+            <initial_condition>None</initial_condition>
+            <visible>True</visible>
+        </cell>
+        <cell>
+            <name>Series RLC Branch6.L3</name>
+            <address>529</address>
+            <type>current</type>
+            <initial_condition>0.0</initial_condition>
+            <visible>True</visible>
+        </cell>
+        <cell>
+            <name>Series RLC Branch1.C1</name>
+            <address>512</address>
+            <type>voltage</type>
+            <initial_condition>0.0</initial_condition>
+            <visible>True</visible>
+        </cell>
+        <cell>
+            <name>Is_c</name>
+            <address>544</address>
+            <type>current</type>
+            <initial_condition>None</initial_condition>
+            <visible>True</visible>
+            <previous_names>
+            </previous_names>
+        </cell>
+        <cell>
             <name>It_b.full_bandwidth</name>
-            <address>531</address>
+            <address>547</address>
             <type>current</type>
             <initial_condition>None</initial_condition>
             <visible>True</visible>
@@ -424,14 +504,14 @@
         </cell>
         <cell>
             <name>It_b_full_bandwidth</name>
-            <address>531</address>
+            <address>547</address>
             <type>current</type>
             <initial_condition>None</initial_condition>
             <visible>True</visible>
         </cell>
         <cell>
             <name>It_c.full_bandwidth</name>
-            <address>533</address>
+            <address>549</address>
             <type>current</type>
             <initial_condition>None</initial_condition>
             <visible>True</visible>
@@ -441,14 +521,31 @@
         </cell>
         <cell>
             <name>It_c_full_bandwidth</name>
-            <address>533</address>
+            <address>549</address>
             <type>current</type>
             <initial_condition>None</initial_condition>
             <visible>True</visible>
         </cell>
         <cell>
-            <name>Core Coupling 3.cpl1.V_msr</name>
-            <address>960</address>
+            <name>Is_c.full_bandwidth</name>
+            <address>543</address>
+            <type>current</type>
+            <initial_condition>None</initial_condition>
+            <visible>True</visible>
+            <previous_names>
+                <previous_name>Is_c_full_bandwidth</previous_name>
+            </previous_names>
+        </cell>
+        <cell>
+            <name>Is_c_full_bandwidth</name>
+            <address>543</address>
+            <type>current</type>
+            <initial_condition>None</initial_condition>
+            <visible>True</visible>
+        </cell>
+        <cell>
+            <name>Vm_b</name>
+            <address>531</address>
             <type>voltage</type>
             <initial_condition>None</initial_condition>
             <visible>True</visible>
@@ -456,8 +553,8 @@
             </previous_names>
         </cell>
         <cell>
-            <name>Vs_c</name>
-            <address>525</address>
+            <name>Vs_a</name>
+            <address>534</address>
             <type>voltage</type>
             <initial_condition>None</initial_condition>
             <visible>True</visible>
@@ -465,16 +562,70 @@
             </previous_names>
         </cell>
         <cell>
-            <name>It_a.Lf_Ia</name>
-            <address>515</address>
+            <name>Is_a.Lf_Ia</name>
+            <address>518</address>
             <type>current</type>
             <initial_condition>0.0</initial_condition>
             <visible>False</visible>
         </cell>
         <cell>
-            <name>It_a</name>
-            <address>530</address>
+            <name>It_a.full_bandwidth</name>
+            <address>545</address>
             <type>current</type>
+            <initial_condition>None</initial_condition>
+            <visible>True</visible>
+            <previous_names>
+                <previous_name>It_a_full_bandwidth</previous_name>
+            </previous_names>
+        </cell>
+        <cell>
+            <name>It_a_full_bandwidth</name>
+            <address>545</address>
+            <type>current</type>
+            <initial_condition>None</initial_condition>
+            <visible>True</visible>
+        </cell>
+        <cell>
+            <name>Series RLC Branch3.L1</name>
+            <address>524</address>
+            <type>current</type>
+            <initial_condition>0.0</initial_condition>
+            <visible>True</visible>
+        </cell>
+        <cell>
+            <name>Series RLC Branch6.L2</name>
+            <address>528</address>
+            <type>current</type>
+            <initial_condition>0.0</initial_condition>
+            <visible>True</visible>
+        </cell>
+        <cell>
+            <name>Is_c.Lf_Ia</name>
+            <address>520</address>
+            <type>current</type>
+            <initial_condition>0.0</initial_condition>
+            <visible>False</visible>
+        </cell>
+        <cell>
+            <name>Vm_c</name>
+            <address>532</address>
+            <type>voltage</type>
+            <initial_condition>None</initial_condition>
+            <visible>True</visible>
+            <previous_names>
+            </previous_names>
+        </cell>
+        <cell>
+            <name>Is_b.Lf_Ia</name>
+            <address>519</address>
+            <type>current</type>
+            <initial_condition>0.0</initial_condition>
+            <visible>False</visible>
+        </cell>
+        <cell>
+            <name>Vm_a</name>
+            <address>530</address>
+            <type>voltage</type>
             <initial_condition>None</initial_condition>
             <visible>True</visible>
             <previous_names>
@@ -830,20 +981,20 @@
             <address>157</address>
             </cell>
         <cell>
-            <name>IGBT Leg5.S_top</name>
-            <address>156</address>
-            </cell>
-        <cell>
             <name>IGBT Leg5.S_bot</name>
             <address>150</address>
             </cell>
         <cell>
-            <name>IGBT Leg6.S_top</name>
-            <address>159</address>
+            <name>IGBT Leg5.S_top</name>
+            <address>156</address>
             </cell>
         <cell>
             <name>IGBT Leg6.S_bot</name>
             <address>153</address>
+            </cell>
+        <cell>
+            <name>IGBT Leg6.S_top</name>
+            <address>159</address>
             </cell>
         <cell>
             <name>IGBT Leg4.Sen</name>
@@ -864,11 +1015,8 @@
                     </previous_names>
             </cell>
         <cell>
-            <name>IGBT Leg5.S1</name>
-            <address>156</address>
-                <previous_names>
-                        <previous_name>IGBT Leg5.S_top</previous_name>
-                    </previous_names>
+            <name>IGBT Leg5.Sen</name>
+            <address>148</address>
             </cell>
         <cell>
             <name>IGBT Leg5.S2</name>
@@ -878,18 +1026,10 @@
                     </previous_names>
             </cell>
         <cell>
-            <name>IGBT Leg5.Sen</name>
-            <address>148</address>
-            </cell>
-        <cell>
-            <name>IGBT Leg6.Sen</name>
-            <address>148</address>
-            </cell>
-        <cell>
-            <name>IGBT Leg6.S1</name>
-            <address>159</address>
+            <name>IGBT Leg5.S1</name>
+            <address>156</address>
                 <previous_names>
-                        <previous_name>IGBT Leg6.S_top</previous_name>
+                        <previous_name>IGBT Leg5.S_top</previous_name>
                     </previous_names>
             </cell>
         <cell>
@@ -900,6 +1040,17 @@
                     </previous_names>
             </cell>
         <cell>
+            <name>IGBT Leg6.S1</name>
+            <address>159</address>
+                <previous_names>
+                        <previous_name>IGBT Leg6.S_top</previous_name>
+                    </previous_names>
+            </cell>
+        <cell>
+            <name>IGBT Leg6.Sen</name>
+            <address>148</address>
+            </cell>
+        <cell>
             <name>S1.Sa</name>
             <address>128</address>
                 <previous_names>
@@ -907,47 +1058,47 @@
             </cell>
         <cell>
             <name>IGBT Leg4.vout_cmp</name>
-            <address>568</address>
+            <address>560</address>
                 <previous_names>
                         <previous_name>IGBT Leg4_vout_cmp</previous_name>
                     </previous_names>
             </cell>
         <cell>
             <name>IGBT Leg4_vout_cmp</name>
-            <address>568</address>
+            <address>560</address>
             </cell>
         <cell>
             <name>IGBT Leg5.vout_cmp</name>
-            <address>569</address>
+            <address>561</address>
                 <previous_names>
                         <previous_name>IGBT Leg5_vout_cmp</previous_name>
                     </previous_names>
             </cell>
         <cell>
             <name>IGBT Leg5_vout_cmp</name>
-            <address>569</address>
+            <address>561</address>
             </cell>
         <cell>
             <name>IGBT Leg6.vout_cmp</name>
-            <address>570</address>
+            <address>562</address>
                 <previous_names>
                         <previous_name>IGBT Leg6_vout_cmp</previous_name>
                     </previous_names>
             </cell>
         <cell>
             <name>IGBT Leg6_vout_cmp</name>
-            <address>570</address>
+            <address>562</address>
             </cell>
         <cell>
             <name>S1.feedback</name>
-            <address>1048</address>
+            <address>1039</address>
                 <previous_names>
                         <previous_name>S1_fb</previous_name>
                     </previous_names>
             </cell>
         <cell>
             <name>S1_fb</name>
-            <address>1048</address>
+            <address>1039</address>
             </cell>
         <cell>
             <name>IGBT Leg4.stf</name>
@@ -1011,7 +1162,7 @@
         <type>ideal_contactor</type>
         <weight>[0]</weight>
         <site>[1]</site>
-        <scm_comp_type>tpdt_contactor</scm_comp_type>
+        <scm_comp_type>three_phase_breaker</scm_comp_type>
    </cell>
     </contactors>
     <dtsms>
@@ -1053,28 +1204,49 @@
         <cell>
             <name>Vrms</name>
             <type>generic</type>
-            <address>16384</address>
-            <initial_condition>None</initial_condition>
-            <visible>True</visible>
-        </cell>
-        <cell>
-            <name>q1</name>
-            <type>generic</type>
             <address>16387</address>
             <initial_condition>None</initial_condition>
             <visible>True</visible>
         </cell>
         <cell>
-            <name>f1</name>
+            <name>Vc_rms</name>
             <type>generic</type>
-            <address>16385</address>
+            <address>16386</address>
+            <initial_condition>None</initial_condition>
+            <visible>True</visible>
+        </cell>
+        <cell>
+            <name>q</name>
+            <type>generic</type>
+            <address>16390</address>
             <initial_condition>None</initial_condition>
             <visible>True</visible>
         </cell>
         <cell>
             <name>p</name>
             <type>generic</type>
-            <address>16386</address>
+            <address>16389</address>
+            <initial_condition>None</initial_condition>
+            <visible>True</visible>
+        </cell>
+        <cell>
+            <name>f1</name>
+            <type>generic</type>
+            <address>16388</address>
+            <initial_condition>None</initial_condition>
+            <visible>True</visible>
+        </cell>
+        <cell>
+            <name>Va_rms</name>
+            <type>generic</type>
+            <address>16384</address>
+            <initial_condition>None</initial_condition>
+            <visible>True</visible>
+        </cell>
+        <cell>
+            <name>Vb_rms</name>
+            <type>generic</type>
+            <address>16385</address>
             <initial_condition>None</initial_condition>
             <visible>True</visible>
         </cell>

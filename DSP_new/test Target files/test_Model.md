@@ -294,15 +294,16 @@ REM Setting the capture sample step...
 REM post SP Init calculation...
 rtds_write  
 rtds_write 0x00000041 0x000011C1
-rtds_write 0x00000005 0x00000000
+rtds_write 0x00000005 0x0000000A
 rtds_write 0x00000043 0x00002710
 rtds_write 0x00000042 0x000001F3
-rtds_write 0x0000000A 0x00000000
+rtds_write 0x0000000A 0x00000001
 glbl_write 0xFD1A0104 0x0000380E
 
 
 REM disable active eth interfaces previously used by host applications
 sys_command_custom "ifconfig eth1 down"
+glbl_file_write 0x38000000 user_sp_cpu_0_imem.bin
 
 
 REM configure system synchronization
@@ -312,11 +313,21 @@ hil_app_var_write 1 -1
 
 
 REM Communication peripherals reset and load sequence
+glbl_file_write 0x48000000 comm_cpu_0_imem.bin
+glbl_file_write 0xffe00000 comm_cpu_0_fsa.bin
 # Disable CAN interfaces from OS
 # CAN bare metal app enables the clocks directly
 # CANopen app enables them through ip link commands
 sys_command 0x2
-glbl_write 0xFD1A0104 0x380e
+
+
+REM reset R5 cores
+glbl_write 0xFF5E023C 0x00000A81
+
+
+REM unreset R5 cores
+glbl_write 0xFF5E023C 0x00000A80
+glbl_write 0xFD1A0104 0x280a
 
 
 REM Restart counter for collected Linux OS communication apps

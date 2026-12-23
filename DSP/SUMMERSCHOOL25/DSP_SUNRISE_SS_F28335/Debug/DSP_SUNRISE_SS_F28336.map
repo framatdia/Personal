@@ -1,7 +1,7 @@
 ******************************************************************************
              TMS320C2000 Linker PC v22.6.1                     
 ******************************************************************************
->> Linked Thu Jul  3 22:08:00 2025
+>> Linked Fri Jan  9 10:46:13 2026
 
 OUTPUT FILE NAME:   <DSP_SUNRISE_SS_F28336.out>
 ENTRY POINT SYMBOL: "_c_int00"  address: 00338ea6
@@ -439,7 +439,7 @@ MODULE SUMMARY
     +--+---------------------------------+------+------------------+--------------------+
        Total:                            8344   704                3071              
                                                                                      
-    C:\ti\ccs1260\ccs\tools\compiler\ti-cgt-c2000_22.6.1.LTS\lib\rts2800_fpu32.lib
+    C:\ti\ccs1281\ccs\tools\compiler\ti-cgt-c2000_22.6.1.LTS\lib\rts2800_fpu32.lib
        fs_div28.asm.obj                  136    0                  0                 
        s_sinf.c.obj                      102    0                  0                 
        s_cosf.c.obj                      99     0                  0                 

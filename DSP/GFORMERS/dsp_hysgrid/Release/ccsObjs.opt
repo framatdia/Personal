@@ -1,4 +1,5 @@
 "./src/ADC_configuration.obj"
+"./src/AHF.obj"
 "./src/CTRL1.obj"
 "./src/CTRL1_DCDC.obj"
 "./src/CTRL1_PQ.obj"
@@ -29,6 +30,7 @@
 "./src/calculations.obj"
 "./src/eCAN_Configuration.obj"
 "./src/ePWM_configuration.obj"
+"./src/external_loops.obj"
 "./src/main.obj"
 "./src/swing.obj"
 "../F28335.cmd"

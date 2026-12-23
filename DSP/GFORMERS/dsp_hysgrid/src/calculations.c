@@ -20,7 +20,7 @@ struct rms rms_calculation(struct ADC_conv ADC, unsigned int SCH)
         static double Sum[6]={0,0,0,0,0,0};    // Summatory of squares
         unsigned int n_meas = 6;            // Length of ADC measurements
         Vi[0]=ADC.V_a;
-        Vi[1]=ADC.V_b;
+        Vi[1]=ADC.V_l;
         Vi[2]=ADC.V_c;
         Vi[3]=ADC.I_a;
         Vi[4]=ADC.I_b;
@@ -128,7 +128,7 @@ struct rms rms_calculation(struct ADC_conv ADC, unsigned int SCH)
     #endif
 #else
         unsigned int j=0;
-        for(j=0;j<6;j++){
+        for(j=0;j<3;j++){
             if (i>=400){     // 400 -> Sample time 50e-6, f=50Hz, SCHEDULER_OFF
                 rms2[j] = Sum[j]*0.0025;    // Root mean
                 Sum[j] = 0.0;
@@ -278,3 +278,35 @@ struct powers power_computation (struct ADC_conv ADC, unsigned int SCH){
     return p;
 }
 #endif
+
+struct rms rms1_calculation(struct ADC_conv ADC, unsigned int SCH)
+{
+    static struct rms rms_out;     // RMS output struct
+
+    #if (wires == 3)
+        double Vi=0.0;            // ADC measurements
+        double Vi2=0.0;
+        static double rms2=0.0;           // RMS vector
+        static double rms0=0.0;         // Filtered RMS vector
+        static double Sum=0.0;    // Summatory of squares
+        unsigned int n_meas = 1;            // Length of ADC measurements
+        Vi=ADC.V_a;
+
+    static unsigned int i=0;
+
+
+        unsigned int j=0;
+
+            if (i>=400){     // 400 -> Sample time 50e-6, f=50Hz, SCHEDULER_OFF
+                rms2 = Sum*0.0025;    // Root mean
+                Sum = 0.0;i=0;
+            }
+            Vi2 = Vi*Vi;        // Square of the measurement
+            Sum = Vi2 + Sum;   // Summatory of squares
+            rms_out.va_rms = rms2;
+
+            i++;
+#endif
+    return rms_out;
+}
+

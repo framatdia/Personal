@@ -134,6 +134,7 @@ struct duty_cycle CTRL1_comp(struct ADC_conv ADC_p, struct PLL_output PLL_dq, do
 {
 	// Static variables
 	static double int2 = 0, int3=0;
+    static double K_i_p1 = 6.0, K_i_i1=320.0;
 
 	if (flag == 0){
 		int2 = 0.0;
@@ -144,13 +145,13 @@ struct duty_cycle CTRL1_comp(struct ADC_conv ADC_p, struct PLL_output PLL_dq, do
 	struct duty_cycle s, eta;
 
 	// Compute variables
-	s.eta_d = (2.0/ADC_p.V_h)*(-omega*(0.0025)*PLL_dq.I_q + PLL_dq.V_d + K_i_p*(etass - PLL_dq.I_d) + int2);
-	s.eta_q = (2.0/ADC_p.V_h)*( omega*(0.0025)*PLL_dq.I_d + PLL_dq.V_q + K_i_p*(i_q_ref - PLL_dq.I_q) + int3);
+	s.eta_d = (2.0/ADC_p.V_h)*(-omega*(0.0025)*PLL_dq.I_q + PLL_dq.V_d + K_i_p1*(etass - PLL_dq.I_d) + int2);
+	s.eta_q = (2.0/ADC_p.V_h)*( omega*(0.0025)*PLL_dq.I_d + PLL_dq.V_q + K_i_p1*(i_q_ref - PLL_dq.I_q) + int3);
 
 	// Refresh static variables
 	if (flag == 1){
-		int2 = int2 + K_i_i*(etass - PLL_dq.I_d)*Ts;
-		int3 = int3 + K_i_i*(i_q_ref - PLL_dq.I_q)*Ts;
+		int2 = int2 + K_i_i1*(etass - PLL_dq.I_d)*Ts;
+		int3 = int3 + K_i_i1*(i_q_ref - PLL_dq.I_q)*Ts;
 	}
 
 	eta = Park_inverse(PLL_dq, s);

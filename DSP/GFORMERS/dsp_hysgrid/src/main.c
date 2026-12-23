@@ -44,8 +44,12 @@ double rrl_boundary_comp(double v_l, double v_uc_ref);                          
 struct powers power_calc_ctrl3(struct ADC_conv ADC_p, struct powers p_calc, double p_pu_ref, int enable_P_ref, int enable_HFPS, double v_uc_ref);  // Powers calculation function
 struct powers power_computation (struct ADC_conv ADC, unsigned int SCH);
 struct rms rms_calculation(struct ADC_conv, unsigned int SCH);                                                              // RMS Calculation
+struct rms rms1_calculation(struct ADC_conv, unsigned int SCH);
 void reset_drivers(int reset);
 struct signal power2current(struct ADC_conv ADC, struct CAN_read CAN, unsigned int SCH, struct powers* Pow, struct powers* Pow_f, struct PLL_output PLL_dq);
+double primary_pf(double omega_in);
+double primary_qv(double v_rms);
+struct dq AHF_fun(struct PLL_output PLL_dq, double flag);
 
 // SCHEDULER
 unsigned int T_SCH = 0; /*0-10 -> Ts_sch = 5e-4 -> 40 samples/cicle*/
@@ -82,8 +86,9 @@ struct svpwm_ref svref = {0,0};
 int ADC_counter=0;
 struct rms rms_values;
 struct signal it_ref = {0,0,0,0,0,0,0,0};
-
-
+double p_pfr = 0.0;
+double q_pvc = 0.0;
+struct dq ih_dq = {0,0};
 // Interrupt variables: provisionally here
 struct ADC_conv ADC_processed;
 struct PLL_output PLL_Park= (const struct PLL_output){0};
@@ -103,6 +108,7 @@ extern unsigned int RamfuncsRunStart;
 void main(void)
 {
     // DSP Initialization
+
     InitSysCtrl();
 
     EALLOW;
@@ -250,6 +256,16 @@ interrupt void adc_SEQ2_isr(void)
 
     // Driver reset
     reset_drivers(state.Reset_Drivers);
+#if (AHF == 1)
+    ih_dq = AHF_fun(PLL_Park, consignas.AHF_on);
+#endif
+#if (PFR == 1)
+p_pfr = primary_pf(uvsg_out.omega);
+#endif
+
+#if (PVC == 1)
+q_pvc = primary_qv(rms_values.vb_rms);
+#endif
 
    #if (CTRL_Z == 1)
     eta_z = ctrl_z3(ADC_processed);
@@ -277,14 +293,14 @@ interrupt void adc_SEQ2_isr(void)
         p.Q3f=uvsg_out.q_s*20000;
 
     #elif (CTRL == 4)   // PI-CC: CTRL3 WHEN NOT OPERATING WITH DC/DC
-        uvsg_out = CTRL3_comp(consignas.enable_P_ref, consignas.P_pu_ref, consignas.Q_pu_ref, consignas.sync, ADC_processed, PLL_Park, state.PWM_enabled && consignas.start_AC);
+        uvsg_out = CTRL3_comp(consignas.enable_P_ref, consignas.P_pu_ref+p_pfr, consignas.Q_pu_ref+q_pvc, consignas.sync, ADC_processed, PLL_Park, state.PWM_enabled && consignas.start_AC);
         p.P3f=uvsg_out.p_s*20000;
         p.Q3f=uvsg_out.q_s*20000;
 
     #endif
 
     #if (CTRL == 16) // PI-OL
-        uvsg_out = CTRL3_comp(consignas.enable_P_ref, consignas.P_pu_ref, consignas.Q_pu_ref, consignas.sync, ADC_processed, PLL_Park, state.PWM_enabled && consignas.start_AC);
+        uvsg_out = CTRL3_comp(consignas.enable_P_ref, consignas.P_pu_ref+p_pfr, consignas.Q_pu_ref+q_pvc, consignas.sync, ADC_processed, PLL_Park, state.PWM_enabled && consignas.start_AC);
         p.P3f=uvsg_out.p_s*20000.0;
         p.Q3f=uvsg_out.q_s*20000.0;
         eta.eta_d = 2.0*uvsg_out.e_d/ADC_processed.V_h;
@@ -299,14 +315,14 @@ interrupt void adc_SEQ2_isr(void)
     #endif
 
     #if (CTRL == 15) // PI-VC
-        uvsg_out = CTRL3_comp(consignas.enable_P_ref, consignas.P_pu_ref, consignas.Q_pu_ref, consignas.sync, ADC_processed, PLL_Park, state.PWM_enabled && consignas.start_AC);
+        uvsg_out = CTRL3_comp(consignas.enable_P_ref, consignas.P_pu_ref+p_pfr, consignas.Q_pu_ref+q_pvc, consignas.sync, ADC_processed, PLL_Park, state.PWM_enabled && consignas.start_AC);
         p.P3f=uvsg_out.p_s*20000.0;
         p.Q3f=uvsg_out.q_s*20000.0;
         eta=CTRL2_comp(ADC_processed, PLL_Park, uvsg_out.theta, uvsg_out.omega, uvsg_out.v_d_ref, uvsg_out.v_q_ref, state.PWM_enabled && consignas.start_AC);
     #endif
 
     #if (CTRL == 12) // S-OL
-        uvsg_out = SWING(consignas.P_pu_ref*20000.0, consignas.Q_pu_ref*20000.0, consignas.sync, PLL_Park, state.PWM_enabled && consignas.start_AC);
+        uvsg_out = SWING((consignas.P_pu_ref+p_pfr)*20000.0, (consignas.Q_pu_ref+q_pvc)*20000.0, consignas.sync, PLL_Park, state.PWM_enabled && consignas.start_AC);
         p.P3f=uvsg_out.p_s;
         p.Q3f=uvsg_out.q_s;
         eta.eta_d = 2.0*uvsg_out.e_d/ADC_processed.V_h;
@@ -321,21 +337,21 @@ interrupt void adc_SEQ2_isr(void)
     #endif
 
     #if (CTRL == 13) // S-VC
-        uvsg_out = SWING(consignas.P_pu_ref*20000.0, consignas.Q_pu_ref*20000.0, consignas.sync, PLL_Park, state.PWM_enabled && consignas.start_AC);
+        uvsg_out = SWING((consignas.P_pu_ref+p_pfr)*20000.0, (consignas.Q_pu_ref+q_pvc)*20000.0, consignas.sync, PLL_Park, state.PWM_enabled && consignas.start_AC);
         p.P3f=uvsg_out.p_s;
         p.Q3f=uvsg_out.q_s;
         eta=CTRL2_comp(ADC_processed, PLL_Park, uvsg_out.theta, uvsg_out.omega, uvsg_out.v_d_ref, uvsg_out.v_q_ref, state.PWM_enabled && consignas.start_AC);
     #endif
 
     #if (CTRL == 14)   // S-CC
-        uvsg_out = SWING(consignas.P_pu_ref*20000.0, consignas.Q_pu_ref*20000.0, consignas.sync, PLL_Park, state.PWM_enabled && consignas.start_AC);
+        uvsg_out = SWING((consignas.P_pu_ref+p_pfr)*20000.0, (consignas.Q_pu_ref+q_pvc)*20000.0, consignas.sync, PLL_Park, state.PWM_enabled && consignas.start_AC);
         p.P3f=uvsg_out.p_s;
         p.Q3f=uvsg_out.q_s;
         eta=CTRL1_comp(ADC_processed, PLL_Park, uvsg_out.theta, uvsg_out.omega, uvsg_out.i_d_ref, uvsg_out.i_q_ref, state.PWM_enabled && consignas.start_AC);
     #endif
 
     #if (CTRL == 4 || CTRL == 7)    // CTRL1 WHEN OPERATING WITH CTRL3
-        eta=CTRL1_comp(ADC_processed, PLL_Park, uvsg_out.theta, uvsg_out.omega, uvsg_out.i_d_ref, uvsg_out.i_q_ref, state.PWM_enabled && consignas.start_AC);
+        eta=CTRL1_comp(ADC_processed, PLL_Park, uvsg_out.theta, uvsg_out.omega, uvsg_out.i_d_ref + ih_dq.d, uvsg_out.i_q_ref + ih_dq.q, state.PWM_enabled && consignas.start_AC);
 
     #elif (CTRL == 3)   // CTRL1 WHEN NOT OPERATING WITH CTRL3 OR DC/DC, WITH PQ REFERENCES
         eta=CTRL1_PQ_comp(ADC_processed, PLL_Park, PLL_Park.omega, consignas.P_pu_ref, consignas.Q_pu_ref, state.PWM_enabled && consignas.start_AC);

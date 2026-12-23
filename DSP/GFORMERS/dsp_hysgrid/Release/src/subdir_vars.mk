@@ -15,6 +15,7 @@ ASM_SRCS += \
 
 C_SRCS += \
 ../src/ADC_configuration.c \
+../src/AHF.c \
 ../src/CTRL1.c \
 ../src/CTRL1_DCDC.c \
 ../src/CTRL1_PQ.c \
@@ -42,11 +43,13 @@ C_SRCS += \
 ../src/calculations.c \
 ../src/eCAN_Configuration.c \
 ../src/ePWM_configuration.c \
+../src/external_loops.c \
 ../src/main.c \
 ../src/swing.c 
 
 C_DEPS += \
 ./src/ADC_configuration.d \
+./src/AHF.d \
 ./src/CTRL1.d \
 ./src/CTRL1_DCDC.d \
 ./src/CTRL1_PQ.d \
@@ -74,11 +77,13 @@ C_DEPS += \
 ./src/calculations.d \
 ./src/eCAN_Configuration.d \
 ./src/ePWM_configuration.d \
+./src/external_loops.d \
 ./src/main.d \
 ./src/swing.d 
 
 OBJS += \
 ./src/ADC_configuration.obj \
+./src/AHF.obj \
 ./src/CTRL1.obj \
 ./src/CTRL1_DCDC.obj \
 ./src/CTRL1_PQ.obj \
@@ -109,6 +114,7 @@ OBJS += \
 ./src/calculations.obj \
 ./src/eCAN_Configuration.obj \
 ./src/ePWM_configuration.obj \
+./src/external_loops.obj \
 ./src/main.obj \
 ./src/swing.obj 
 
@@ -119,6 +125,7 @@ ASM_DEPS += \
 
 OBJS__QUOTED += \
 "src\ADC_configuration.obj" \
+"src\AHF.obj" \
 "src\CTRL1.obj" \
 "src\CTRL1_DCDC.obj" \
 "src\CTRL1_PQ.obj" \
@@ -149,11 +156,13 @@ OBJS__QUOTED += \
 "src\calculations.obj" \
 "src\eCAN_Configuration.obj" \
 "src\ePWM_configuration.obj" \
+"src\external_loops.obj" \
 "src\main.obj" \
 "src\swing.obj" 
 
 C_DEPS__QUOTED += \
 "src\ADC_configuration.d" \
+"src\AHF.d" \
 "src\CTRL1.d" \
 "src\CTRL1_DCDC.d" \
 "src\CTRL1_PQ.d" \
@@ -181,6 +190,7 @@ C_DEPS__QUOTED += \
 "src\calculations.d" \
 "src\eCAN_Configuration.d" \
 "src\ePWM_configuration.d" \
+"src\external_loops.d" \
 "src\main.d" \
 "src\swing.d" 
 
@@ -191,6 +201,7 @@ ASM_DEPS__QUOTED += \
 
 C_SRCS__QUOTED += \
 "../src/ADC_configuration.c" \
+"../src/AHF.c" \
 "../src/CTRL1.c" \
 "../src/CTRL1_DCDC.c" \
 "../src/CTRL1_PQ.c" \
@@ -218,6 +229,7 @@ C_SRCS__QUOTED += \
 "../src/calculations.c" \
 "../src/eCAN_Configuration.c" \
 "../src/ePWM_configuration.c" \
+"../src/external_loops.c" \
 "../src/main.c" \
 "../src/swing.c" 
 

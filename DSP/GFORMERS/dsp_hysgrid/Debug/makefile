@@ -11,6 +11,7 @@ GEN_CMDS__FLAG :=
 
 ORDERED_OBJS += \
 "./src/ADC_configuration.obj" \
+"./src/AHF.obj" \
 "./src/CTRL1.obj" \
 "./src/CTRL1_DCDC.obj" \
 "./src/CTRL1_PQ.obj" \
@@ -41,6 +42,7 @@ ORDERED_OBJS += \
 "./src/calculations.obj" \
 "./src/eCAN_Configuration.obj" \
 "./src/ePWM_configuration.obj" \
+"./src/external_loops.obj" \
 "./src/main.obj" \
 "./src/swing.obj" \
 "../F28335.cmd" \
@@ -175,8 +177,8 @@ dsp_easyres_svpwm.out: $(OBJS) $(CMD_SRCS) $(GEN_CMDS)
 # Other Targets
 clean:
 	-$(RM) $(EXE_OUTPUTS__QUOTED)
-	-$(RM) "src\ADC_configuration.obj" "src\CTRL1.obj" "src\CTRL1_DCDC.obj" "src\CTRL1_PQ.obj" "src\CTRL1_alpha_beta.obj" "src\CTRL2.obj" "src\CTRL2_DCDC.obj" "src\CTRL3.obj" "src\CTRL3_DCDC.obj" "src\DMA_configuration.obj" "src\DSP2833x_ADC_cal.obj" "src\DSP2833x_Adc.obj" "src\DSP2833x_CodeStartBranch.obj" "src\DSP2833x_CpuTimers.obj" "src\DSP2833x_DMA.obj" "src\DSP2833x_DefaultIsr.obj" "src\DSP2833x_ECan.obj" "src\DSP2833x_GlobalVariableDefs.obj" "src\DSP2833x_Gpio.obj" "src\DSP2833x_PieCtrl.obj" "src\DSP2833x_PieVect.obj" "src\DSP2833x_SysCtrl.obj" "src\DSP2833x_usDelay.obj" "src\GPIO_configuration.obj" "src\OPEN_LOOP.obj" "src\PLL_Park_transformations.obj" "src\STATCOM.obj" "src\State_machine.obj" "src\calculations.obj" "src\eCAN_Configuration.obj" "src\ePWM_configuration.obj" "src\main.obj" "src\swing.obj" 
-	-$(RM) "src\ADC_configuration.d" "src\CTRL1.d" "src\CTRL1_DCDC.d" "src\CTRL1_PQ.d" "src\CTRL1_alpha_beta.d" "src\CTRL2.d" "src\CTRL2_DCDC.d" "src\CTRL3.d" "src\CTRL3_DCDC.d" "src\DMA_configuration.d" "src\DSP2833x_Adc.d" "src\DSP2833x_CpuTimers.d" "src\DSP2833x_DMA.d" "src\DSP2833x_DefaultIsr.d" "src\DSP2833x_ECan.d" "src\DSP2833x_GlobalVariableDefs.d" "src\DSP2833x_Gpio.d" "src\DSP2833x_PieCtrl.d" "src\DSP2833x_PieVect.d" "src\DSP2833x_SysCtrl.d" "src\GPIO_configuration.d" "src\OPEN_LOOP.d" "src\PLL_Park_transformations.d" "src\STATCOM.d" "src\State_machine.d" "src\calculations.d" "src\eCAN_Configuration.d" "src\ePWM_configuration.d" "src\main.d" "src\swing.d" 
+	-$(RM) "src\ADC_configuration.obj" "src\AHF.obj" "src\CTRL1.obj" "src\CTRL1_DCDC.obj" "src\CTRL1_PQ.obj" "src\CTRL1_alpha_beta.obj" "src\CTRL2.obj" "src\CTRL2_DCDC.obj" "src\CTRL3.obj" "src\CTRL3_DCDC.obj" "src\DMA_configuration.obj" "src\DSP2833x_ADC_cal.obj" "src\DSP2833x_Adc.obj" "src\DSP2833x_CodeStartBranch.obj" "src\DSP2833x_CpuTimers.obj" "src\DSP2833x_DMA.obj" "src\DSP2833x_DefaultIsr.obj" "src\DSP2833x_ECan.obj" "src\DSP2833x_GlobalVariableDefs.obj" "src\DSP2833x_Gpio.obj" "src\DSP2833x_PieCtrl.obj" "src\DSP2833x_PieVect.obj" "src\DSP2833x_SysCtrl.obj" "src\DSP2833x_usDelay.obj" "src\GPIO_configuration.obj" "src\OPEN_LOOP.obj" "src\PLL_Park_transformations.obj" "src\STATCOM.obj" "src\State_machine.obj" "src\calculations.obj" "src\eCAN_Configuration.obj" "src\ePWM_configuration.obj" "src\external_loops.obj" "src\main.obj" "src\swing.obj" 
+	-$(RM) "src\ADC_configuration.d" "src\AHF.d" "src\CTRL1.d" "src\CTRL1_DCDC.d" "src\CTRL1_PQ.d" "src\CTRL1_alpha_beta.d" "src\CTRL2.d" "src\CTRL2_DCDC.d" "src\CTRL3.d" "src\CTRL3_DCDC.d" "src\DMA_configuration.d" "src\DSP2833x_Adc.d" "src\DSP2833x_CpuTimers.d" "src\DSP2833x_DMA.d" "src\DSP2833x_DefaultIsr.d" "src\DSP2833x_ECan.d" "src\DSP2833x_GlobalVariableDefs.d" "src\DSP2833x_Gpio.d" "src\DSP2833x_PieCtrl.d" "src\DSP2833x_PieVect.d" "src\DSP2833x_SysCtrl.d" "src\GPIO_configuration.d" "src\OPEN_LOOP.d" "src\PLL_Park_transformations.d" "src\STATCOM.d" "src\State_machine.d" "src\calculations.d" "src\eCAN_Configuration.d" "src\ePWM_configuration.d" "src\external_loops.d" "src\main.d" "src\swing.d" 
 	-$(RM) "src\DSP2833x_ADC_cal.d" "src\DSP2833x_CodeStartBranch.d" "src\DSP2833x_usDelay.d" 
 	-@echo 'Finished clean'
 	-@echo ' '

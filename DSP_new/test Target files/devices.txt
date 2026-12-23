@@ -1,6 +1,6 @@
 uelKyXwCNmYPnKKn02QlFZV+3C+JiYtwdM8iBohgpjSBfRF/VjRi+svyL3JWWHDsbWxNyvPa3yBDfStFfqullA==
 {
-  "compilation_timestamp": "2025-12-12 10:07:43",
+  "compilation_timestamp": "2026-01-12 11:45:08",
   "sw_version": "2025.2",
   "devices": [
     {
@@ -94,5 +94,5 @@ uelKyXwCNmYPnKKn02QlFZV+3C+JiYtwdM8iBohgpjSBfRF/VjRi+svyL3JWWHDsbWxNyvPa3yBDfStF
   ]
 }
 -----BEGIN SIGNATURE-----
-bh4lNHzd4ZollU37eXxygt1Yvy71uV5EaJa6G22nFnuiS/WwgP2QFl/hOnz32LaAja7qOuFBiLAjBoFtK9LjTa3YsmDmrIdkPAPyp7D9buJMJXtU2yvDA1Mc9WnE79Az6+XCMj3p5Ee/yc2yVA+ECarE8VH8IGI1wjHTYW0v2j/K0dRAs+rLHJ4Kl7jgfqa30TnuSXf5lLSHmEj+kB2FU6h9t0jq70FB2OKvxeoaWutApVGU53QdJngtwW6Bv/53MOcmlzGO2KBHQ8o8tbsoBKtJTTQzR6G8Wg+5xNUaRdvJJ9dfuJ+BJnCdHBpY/9Ey/Q9yGbOwlwBdhoIVo/wsGg==
+C/LVfKk6ZXmnfQf199cDzN/FocT/YloKKY67Rfc87IMVkag5fiDbJwLOJQoNgVhgu353lNXAxUMdu0eZVnEIdLtB31UApHkqVjxTZLn28ybJrXClFX9N1aA8MBub7iHBzCA4UxLppX4yBUd0xL+0h9hKk98pxlIn4Ri46HAjUflfzWLgMclpo/H7t0RTq1OU48TG6B6PJpLx0NdXiDHIjYft7gJp2Ldkc7KaSCCZ6m+XV+mTnZP+SdolzeBX/C9dFz8hA7sNDAOE+gHLgeGUsOPc7nzo5rK3SYChFSdlrcB2wT65ztHuNMBbGxp7vrad4BkAEkWLuZEJBWhHIQTqiA==
 -----END SIGNATURE-----

@@ -54,7 +54,7 @@ void Setup_ADC(void)
 	AdcRegs.ADCTRL3.bit.SMODE_SEL = 0x0; // Setup sequential sampling mode
 	AdcRegs.ADCMAXCONV.all = 0x0037; // 12 conversiones en total (8 para el SEQ1 y 4 para el SEQ2)
 
-	AdcRegs.ADCCHSELSEQ1.bit.CONV00 = 0x2; // Setup conv from ADCINA2
+	//AdcRegs.ADCCHSELSEQ1.bit.CONV00 = 0x2; // Setup conv from ADCINA2
 	AdcRegs.ADCCHSELSEQ1.bit.CONV01 = 0x8; // Setup conv from ADCINB0
 	AdcRegs.ADCCHSELSEQ1.bit.CONV02 = 0x1; // Setup conv from ADCINA1
 	AdcRegs.ADCCHSELSEQ1.bit.CONV03 = 0x0; // Setup conv from ADCINA0
@@ -63,8 +63,8 @@ void Setup_ADC(void)
 	AdcRegs.ADCCHSELSEQ2.bit.CONV06 = 0xD; // Setup conv from ADCINB5
 	AdcRegs.ADCCHSELSEQ2.bit.CONV07 = 0xE; // Setup conv from ADCINB6
 	AdcRegs.ADCCHSELSEQ3.bit.CONV08 = 0xF; // Setup conv from ADCINB7
-	AdcRegs.ADCCHSELSEQ3.bit.CONV09 = 0x3; // Setup conv from ADCINA3
-	AdcRegs.ADCCHSELSEQ3.bit.CONV10 = 0x4; // Setup conv from ADCINA4
+	//AdcRegs.ADCCHSELSEQ3.bit.CONV09 = 0x3; // Setup conv from ADCINA3
+	//AdcRegs.ADCCHSELSEQ3.bit.CONV10 = 0x4; // Setup conv from ADCINA4
 	AdcRegs.ADCCHSELSEQ3.bit.CONV11 = 0x5; // Setup conv from ADCINA5
 
     AdcRegs.ADCTRL2.all = 0;
@@ -163,10 +163,10 @@ struct ADC_conv Conversion_ADC(Uint16 *ADC_read)
 
 #elif (DEVICE==4)			// TYPHOON Slot 1
 
-	s.I_h = (double) ((ADC_read[9]*0.000244140625 - 0.5)*10*10 + OFF_IH)*GAIN_IH;	// I_h
-    s.I_n = (double) ((ADC_read[10]*0.000244140625 - 0.5)*10*20 + OFF_IN)*GAIN_IN;  // I_n
-	s.I_l = (double) ((ADC_read[0]*0.000244140625 - 0.5)*10*10 + OFF_IL)*GAIN_IL;	// I_l
-	s.V_l = (double) ((ADC_read[2]*0.000244140625 - 0.5)*10*50 + OFF_VL)*GAIN_VL;	// V_l
+	//s.I_h = (double) ((ADC_read[9]*0.000244140625 - 0.5)*10*10 + OFF_IH)*GAIN_IH;	// I_h
+    //s.I_n = (double) ((ADC_read[10]*0.000244140625 - 0.5)*10*20 + OFF_IN)*GAIN_IN;  // I_n
+	//s.I_l = (double) ((ADC_read[0]*0.000244140625 - 0.5)*10*10 + OFF_IL)*GAIN_IL;	// I_l
+	s.V_l = (double) ((ADC_read[2]*0.000244140625 - 0.5)*10*100 + OFF_VL)*GAIN_VL;	// V_l
 	s.V_h = (double) ((ADC_read[1]*0.000244140625 - 0.5)*10*200 + OFF_VH)*GAIN_VH;	// V_h
 	s.I_c = (double) ((ADC_read[3]*0.000244140625 - 0.5)*10*20 + OFF_IC)*GAIN_IC;	// I_c
 	s.V_c = (double) ((ADC_read[4]*0.000244140625 - 0.5)*10*100 + OFF_VC)*GAIN_VC;	// V_c

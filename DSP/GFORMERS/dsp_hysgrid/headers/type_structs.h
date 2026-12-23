@@ -1,5 +1,5 @@
 #define PWM_TIMER_TBPRD 		3750 	// 20 kHz -> 50 us
-#define EPWM_MIN_DB             100  // Dead-band of 1us for ePWM (Table 3.15)
+//#define EPWM_MIN_DB             100  // Dead-band of 1us for ePWM (Table 3.15)
 #define EPWM_MIN_DB  			25 	// Dead-band of 1us for ePWM (Table 3.15)
 #define Ts						50e-6
 #define DEVICE          4	// Device number for ADC calibration parameters
@@ -17,13 +17,22 @@
     // DEVICE   11          TYPHOON Slot 3, CAN ALLT 5
     // DEVICE   12          BALANCE ALLT
 #define wires           3
-#define CTRL            16
+#define CTRL            15
         /*CTRL 8*/
         #define REF_TYPE        1 // Powers: 1, Currents: 0
 #define CTRL_Z          0
 #define CTRL_H          0
         /*CTRL 11*/
 #define CTRLVdc_2       0       // Square voltage control
+#define AHF             0
+#define PFR             0       // Primary frequency response
+    #define DB_pfr      0.0006  // Banda muerta PFR
+               //       3183.098861837906 // Droop (Ws/rad) 50 pu, 20 kW/Hz
+    #define K_pfr       1273.23954473516 // R =  0.05 pu, 20 kW/Hz
+#define PVC             1       // Primary voltage control
+    #define DB_pvc      0.02  // Banda muerta PVC
+    #define ST_pvc      10000  // Saturación PVC
+    #define K_pvc       330  // Droop (var/V) q_max/2 / 0.05 pu --> 330 / 495
 /*  1 -> OPEN LOOP
     2 -> CTRL1 (DQ CURRENT REFERENCE)
     3 -> CTRL1 (PQ in dq CURRENT REFERENCE)
@@ -388,7 +397,7 @@
     #define Xv              4.0
     #define Rv              0.0
     #define Kp_q            0.001626345596729
-    #define Ki_q            0.016263455967291
+    #define Ki_q            0.16263455967291
     // CTRL 2
     //#define K_v_p           0.1
     //#define K_v_i           0.1
@@ -399,19 +408,19 @@
     #define Xv              0.2
     #define Rv              0.0
     #define Kp_q            0.001626345596729
-    #define Ki_q            0.016263455967291
+    #define Ki_q            0.16263455967291
 #elif CTRL == 15
-    #define Xv              0.025
+    #define Xv              0.025//0.025
     #define Rv              0
     #define Kp_q            0.1
-    #define Ki_q            1
+    #define Ki_q            10
 #else
     // CTRL3 parameters
     //#define Xv				0.1
     #define Xv              0.5
     #define Rv				0
     #define Kp_q			0.1
-    #define Ki_q			1
+    #define Ki_q			10
     //voltage loop
     //#define K_v_p           0.1
     //#define K_v_i           16
@@ -425,7 +434,7 @@
     #define Kp_p            0.0159 // KP2
     #define Ki_p            0.1
     #define J_inv           2.03
-    #define D_p             47.36
+    #define D_p             12.15 // 12.15 // 4.05 //47.36
     #define omega_base_inv  0.003183098861838
     #define omega_base      314.1592653589793
     #define E_0             325.2691193458119
@@ -434,6 +443,8 @@
 
 #define K_i_p			3
 #define K_i_i			320
+//#define K_i_p           1.5
+//#define K_i_i           160
 
 // CTRL1 parameters alpha-beta
 
@@ -503,7 +514,7 @@ struct state_m{
 };
 
 struct CAN_read{
-    int start_FSM, start_AC, start_DC, start_Primary, sync, enable_P_ref, enable_HFPS, enable_AHF, enable_n;
+    int start_FSM, start_AC, start_DC, start_Primary, sync, enable_P_ref, enable_HFPS, enable_AHF, enable_n, AHF_on;
 	double  i_d_ref, i_q_ref, ida_ref, iqa_ref, idb_ref, iqb_ref, idc_ref, iqc_ref, P_pu_ref, Q_pu_ref, V_h_ref, V_uc_ref, I_l_ref, etas, eta_dc, H;
     double Pa_ref, Qa_ref, Pb_ref, Qb_ref, Pc_ref, Qc_ref;
     double M_a, sin_a, cos_a, M_b, sin_b, cos_b, M_c, sin_c, cos_c;

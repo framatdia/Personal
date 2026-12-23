@@ -5,8 +5,8 @@
     <hw_properties>
         <product_id>101</product_id>
         <hardware_id>3</hardware_id>
-        <configuration_id>3</configuration_id>
-        <fw_release_date>132712216</fw_release_date>
+        <configuration_id>1</configuration_id>
+        <fw_release_date>132711434</fw_release_date>
     </hw_properties>
     <components>
         <inputs>
@@ -36,22 +36,12 @@
                 <frequency>50.0</frequency>
                 <phase>0.0</phase>
                 <use_harmonics>False</use_harmonics>
-                <harmonics>[]</harmonics>
+                <harmonics>[(5, 0.057, 60.0), (7, 0.034, 120.0), (2, 0.017, 0.0), (4, 0.006, 90.0), (2, 0.0, 0.0), (2, 0.0, 0.0), (2, 0.0, 0.0), (2, 0.0, 0.0), (2, 0.0, 0.0), (2, 0.0, 0.0)]</harmonics>
                 <harmonics_type>per_rms_unit_harmonics</harmonics_type>
             </input></inputs>
         <pvs>
         </pvs>
         <contactors>
-            <contactor>
-                <name>S1</name>
-                <type>ideal_contactor</type>
-                <scm_comp_type>tpdt_contactor</scm_comp_type>
-                <device>0</device>
-                <weight>[0]</weight>
-                <site>[1]</site>
-                <is_enabled>True</is_enabled>
-                <is_closed>False</is_closed>
-            </contactor>
         </contactors>
         <machines>
         </machines>
@@ -60,7 +50,7 @@
                 <number>1</number>
                 <device>0</device>
                 <scale>20.0</scale>
-                <offset>0.0</offset>
+                <offset>-0.025</offset>
                 <locked>False</locked>
                 <ao_limiting_enabled>False</ao_limiting_enabled>
                 <ao_lower_limit>-10.0</ao_lower_limit>
@@ -126,7 +116,7 @@
                 <ao_lower_limit>-10.0</ao_lower_limit>
                 <ao_upper_limit>10.0</ao_upper_limit>
                 <analog_signal>
-                	<name>Vs_a</name>
+                	<name>Vm_a</name>
                 	<show>True</show>
                 	<device>0</device>
                 </analog_signal>
@@ -141,7 +131,7 @@
                 <ao_lower_limit>-10.0</ao_lower_limit>
                 <ao_upper_limit>10.0</ao_upper_limit>
                 <analog_signal>
-                	<name>Vs_b</name>
+                	<name>Vm_b</name>
                 	<show>True</show>
                 	<device>0</device>
                 </analog_signal>
@@ -156,7 +146,7 @@
                 <ao_lower_limit>-10.0</ao_lower_limit>
                 <ao_upper_limit>10.0</ao_upper_limit>
                 <analog_signal>
-                	<name>Vs_c</name>
+                	<name>Vm_c</name>
                 	<show>True</show>
                 	<device>0</device>
                 </analog_signal>
@@ -224,14 +214,14 @@
             <analog_channel>
                 <number>12</number>
                 <device>0</device>
-                <scale>100.0</scale>
+                <scale>100.28</scale>
                 <offset>0.0</offset>
                 <locked>False</locked>
                 <ao_limiting_enabled>False</ao_limiting_enabled>
                 <ao_lower_limit>-10.0</ao_lower_limit>
                 <ao_upper_limit>10.0</ao_upper_limit>
                 <analog_signal>
-                	<name>Vs_c</name>
+                	<name>Vm_c</name>
                 	<show>True</show>
                 	<device>0</device>
                 </analog_signal>
@@ -239,8 +229,8 @@
             <analog_channel>
                 <number>13</number>
                 <device>0</device>
-                <scale>20.0</scale>
-                <offset>0.0</offset>
+                <scale>20.05</scale>
+                <offset>-0.027</offset>
                 <locked>False</locked>
                 <ao_limiting_enabled>False</ao_limiting_enabled>
                 <ao_lower_limit>-10.0</ao_lower_limit>
@@ -254,14 +244,14 @@
             <analog_channel>
                 <number>14</number>
                 <device>0</device>
-                <scale>100.0</scale>
+                <scale>100.2</scale>
                 <offset>0.0</offset>
                 <locked>False</locked>
                 <ao_limiting_enabled>False</ao_limiting_enabled>
                 <ao_lower_limit>-10.0</ao_lower_limit>
                 <ao_upper_limit>10.0</ao_upper_limit>
                 <analog_signal>
-                	<name>Vs_b</name>
+                	<name>Vm_b</name>
                 	<show>True</show>
                 	<device>0</device>
                 </analog_signal>
@@ -269,8 +259,8 @@
             <analog_channel>
                 <number>15</number>
                 <device>0</device>
-                <scale>20.0</scale>
-                <offset>0.0</offset>
+                <scale>19.95</scale>
+                <offset>-0.003</offset>
                 <locked>False</locked>
                 <ao_limiting_enabled>False</ao_limiting_enabled>
                 <ao_lower_limit>-10.0</ao_lower_limit>
@@ -284,14 +274,14 @@
             <analog_channel>
                 <number>16</number>
                 <device>0</device>
-                <scale>100.0</scale>
+                <scale>99.0</scale>
                 <offset>0.0</offset>
                 <locked>False</locked>
                 <ao_limiting_enabled>False</ao_limiting_enabled>
                 <ao_lower_limit>-10.0</ao_lower_limit>
                 <ao_upper_limit>10.0</ao_upper_limit>
                 <analog_signal>
-                	<name>Vs_a</name>
+                	<name>Vm_a</name>
                 	<show>True</show>
                 	<device>0</device>
                 </analog_signal>

@@ -1,0 +1,6 @@
+para la PI-VC, las ganancias clave para minimizar segundo armónico son:
+
+Kp_v = 0.06 (afecta mucho)
+Ki_v = 0.1 (no afecta)
+Kp_i = 16 (afecta mucho)
+Ki_i = 0.1 (no afecta)

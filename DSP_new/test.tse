@@ -4,7 +4,7 @@ version = 4.2
 // Saved by sw version: 2025.2
 //
 
-model "New schematic 12-Dec-2025@10-04-52" {
+model "test" {
     configuration {
         hil_device = "HIL101"
         hil_configuration_id = 1
@@ -116,6 +116,7 @@ model "New schematic 12-Dec-2025@10-04-52" {
         ]
 
         component "core/Current Measurement" Ia {
+            sig_output = "True"
         }
         [
             position = 8744, 8132
@@ -123,6 +124,7 @@ model "New schematic 12-Dec-2025@10-04-52" {
         ]
 
         component "core/Current Measurement" Ib {
+            sig_output = "True"
         }
         [
             position = 8744, 8228
@@ -130,6 +132,7 @@ model "New schematic 12-Dec-2025@10-04-52" {
         ]
 
         component "core/Current Measurement" Ic {
+            sig_output = "True"
         }
         [
             position = 8744, 8324
@@ -140,6 +143,140 @@ model "New schematic 12-Dec-2025@10-04-52" {
         }
         [
             position = 8296, 8372
+        ]
+
+        component "core/CAN Bus Receive" "CAN Bus Receive2" {
+            data_length = "8"
+            execution_rate = "0.0001"
+            file_label = "Import DBC file"
+            identifier_type = "CAN 2.0 A (11 bit identifier)"
+            identifier_value = "10"
+            name = "Can message"
+            signals = "[{\'name\': \'p\', \'start_bit\': \'0\', \'length\': \'16\', \'byte_order\': \'Little Endian\', \'data_type\': \'int\', \'mux_type\': \'None\', \'mux_val\': \'\', \'scale\': \'\', \'offset\': \'\', \'min\': \'\', \'max\': \'\', \'unit\': \'\', \'name_old\': \'signal0\', \'name_changed\': \'True\'}, {\'name\': \'q\', \'start_bit\': \'16\', \'length\': \'16\', \'byte_order\': \'Little Endian\', \'data_type\': \'int\', \'mux_type\': \'None\', \'mux_val\': \'\', \'scale\': \'\', \'offset\': \'\', \'min\': \'\', \'max\': \'\', \'unit\': \'\', \'name_old\': \'signal1\', \'name_changed\': \'True\'}, {\'name\': \'v_h\', \'start_bit\': \'32\', \'length\': \'16\', \'byte_order\': \'Little Endian\', \'data_type\': \'int\', \'mux_type\': \'None\', \'mux_val\': \'\', \'scale\': \'\', \'offset\': \'\', \'min\': \'\', \'max\': \'\', \'unit\': \'\', \'name_old\': \'signal2\', \'name_changed\': \'True\'}, {\'name\': \'cte\', \'start_bit\': \'48\', \'length\': \'16\', \'byte_order\': \'Little Endian\', \'data_type\': \'int\', \'mux_type\': \'None\', \'mux_val\': \'\', \'scale\': \'\', \'offset\': \'\', \'min\': \'\', \'max\': \'\', \'unit\': \'\', \'name_old\': \'signal3\', \'name_changed\': \'True\'}]"
+        }
+        [
+            position = 9344, 8132
+            size = 216, 168
+        ]
+
+        component "core/CAN Bus Send" "CAN Bus Send2" {
+            data_length = "8"
+            file_label = "Import DBC file"
+            identifier_type = "CAN 2.0 A (11 bit identifier)"
+            identifier_value = "1"
+            name = "Can message"
+            signals = "[{\'name\': \'ia_rms\', \'start_bit\': \'0\', \'length\': \'16\', \'byte_order\': \'Little Endian\', \'data_type\': \'int\', \'mux_type\': \'None\', \'mux_val\': \'\', \'scale\': \'\', \'offset\': \'\', \'min\': \'\', \'max\': \'\', \'unit\': \'\', \'name_old\': \'va_rms\', \'name_changed\': \'True\'}, {\'name\': \'ib_rms\', \'start_bit\': \'16\', \'length\': \'16\', \'byte_order\': \'Little Endian\', \'data_type\': \'int\', \'mux_type\': \'None\', \'mux_val\': \'\', \'scale\': \'\', \'offset\': \'\', \'min\': \'\', \'max\': \'\', \'unit\': \'\', \'name_old\': \'vb_rms\', \'name_changed\': \'True\'}, {\'name\': \'ic_rms\', \'start_bit\': \'32\', \'length\': \'16\', \'byte_order\': \'Little Endian\', \'data_type\': \'int\', \'mux_type\': \'None\', \'mux_val\': \'\', \'scale\': \'\', \'offset\': \'\', \'min\': \'\', \'max\': \'\', \'unit\': \'\', \'name_old\': \'vc_rms\', \'name_changed\': \'True\'}, {\'name\': \'sc_in\', \'start_bit\': \'48\', \'length\': \'16\', \'byte_order\': \'Little Endian\', \'data_type\': \'int\', \'mux_type\': \'None\', \'mux_val\': \'\', \'scale\': \'\', \'offset\': \'\', \'min\': \'\', \'max\': \'\', \'unit\': \'\', \'name_old\': \'ia_rms\', \'name_changed\': \'True\'}]"
+            transmit_period = "250.0"
+            transmit_type = "{\'On event\': False, \'On timer\': True, \'On request\': False}"
+        }
+        [
+            position = 9040, 8132
+            size = 208, 160
+        ]
+
+        component "core/CAN Bus Setup" "CAN Setup" {
+            calc_values = "{\'CAN1\': {\'cd_calc\': \'1\', \'ts1_calc\': \'1\', \'ts2_calc\': \'1\', \'sjw_calc\': \'1\'}, \'CAN2\': {\'cd_calc\': \'1\', \'ts1_calc\': \'1\', \'ts2_calc\': \'1\', \'sjw_calc\': \'1\'}, 
+
+                                \'send_num\': 0,
+
+                                \'send_buff_len\': 0,
+
+                                \'receive_num\': 0,
+
+                                \'receive_buff_len\': 0,}"
+            calc_values_can_fd = "{
+                                \'CAN FD1\': {\'cd_calc\': \'1\', \'ts1_calc\': \'1\', \'ts2_calc\': \'1\', \'sjw_calc\': \'1\'}, 
+                                \'CAN FD2\': {\'cd_calc\': \'1\', \'ts1_calc\': \'1\', \'ts2_calc\': \'1\', \'sjw_calc\': \'1\'},  
+                                \'send_num\': 0,
+                                \'send_buff_len\': 0,
+                                \'receive_num\': 0,
+                                \'receive_buff_len\': 0,}"
+            can1_baud_rate = "1000000"
+            can1_cd = "1"
+            can1_ts1 = "1"
+            can1_ts2 = "1"
+            can2_baud_rate = "1000000"
+            can2_cd = "1"
+            can2_ts1 = "1"
+            can2_ts2 = "1"
+            saved_hil_device_config = "{\'11\': {\'CAN2\': {\'baud\': \'50000\', \'ts1_calc\': \'1\', \'cd\': \'1\', \'ts2_calc\': \'1\', \'er\': \'10e-3\', \'cd_calc\': \'1\', \'sjw\': \'1\', \'sjw_calc\': \'1\', \'ts2\': \'1\', \'method\': \'Automatic\', \'ts1\': \'1\'}, \'CAN1\': {\'baud\': \'50000\', \'ts1_calc\': \'1\', \'cd\': \'1\', \'ts2_calc\': \'1\', \'er\': \'10e-3\', \'cd_calc\': \'1\', \'sjw\': \'1\', \'sjw_calc\': \'1\', \'ts2\': \'1\', \'method\': \'Automatic\', \'ts1\': \'1\'}}, \'10\': {\'CAN2\': {\'baud\': \'50000\', \'ts1_calc\': \'1\', \'cd\': \'1\', \'ts2_calc\': \'1\', \'er\': \'10e-3\', \'cd_calc\': \'1\', \'sjw\': \'1\', \'sjw_calc\': \'1\', \'ts2\': \'1\', \'method\': \'Automatic\', \'ts1\': \'1\'}, \'CAN1\': {\'baud\': \'50000\', \'ts1_calc\': \'1\', \'cd\': \'1\', \'ts2_calc\': \'1\', \'er\': \'10e-3\', \'cd_calc\': \'1\', \'sjw\': \'1\', \'sjw_calc\': \'1\', \'ts2\': \'1\', \'method\': \'Automatic\', \'ts1\': \'1\'}}, \'13\': {\'CAN2\': {\'baud\': \'50000\', \'ts1_calc\': \'1\', \'cd\': \'1\', \'ts2_calc\': \'1\', \'er\': \'10e-3\', \'cd_calc\': \'1\', \'sjw\': \'1\', \'sjw_calc\': \'1\', \'ts2\': \'1\', \'method\': \'Automatic\', \'ts1\': \'1\'}, \'CAN1\': {\'baud\': \'50000\', \'ts1_calc\': \'1\', \'cd\': \'1\', \'ts2_calc\': \'1\', \'er\': \'10e-3\', \'cd_calc\': \'1\', \'sjw\': \'1\', \'sjw_calc\': \'1\', \'ts2\': \'1\', \'method\': \'Automatic\', \'ts1\': \'1\'}}, \'12\': {\'CAN2\': {\'baud\': \'50000\', \'ts1_calc\': \'1\', \'cd\': \'1\', \'ts2_calc\': \'1\', \'er\': \'10e-3\', \'cd_calc\': \'1\', \'sjw\': \'1\', \'sjw_calc\': \'1\', \'ts2\': \'1\', \'method\': \'Automatic\', \'ts1\': \'1\'}, \'CAN1\': {\'baud\': \'50000\', \'ts1_calc\': \'1\', \'cd\': \'1\', \'ts2_calc\': \'1\', \'er\': \'10e-3\', \'cd_calc\': \'1\', \'sjw\': \'1\', \'sjw_calc\': \'1\', \'ts2\': \'1\', \'method\': \'Automatic\', \'ts1\': \'1\'}}, \'15\': {\'CAN2\': {\'baud\': \'50000\', \'ts1_calc\': \'1\', \'cd\': \'1\', \'ts2_calc\': \'1\', \'er\': \'10e-3\', \'cd_calc\': \'1\', \'sjw\': \'1\', \'sjw_calc\': \'1\', \'ts2\': \'1\', \'method\': \'Automatic\', \'ts1\': \'1\'}, \'CAN1\': {\'baud\': \'50000\', \'ts1_calc\': \'1\', \'cd\': \'1\', \'ts2_calc\': \'1\', \'er\': \'10e-3\', \'cd_calc\': \'1\', \'sjw\': \'1\', \'sjw_calc\': \'1\', \'ts2\': \'1\', \'method\': \'Automatic\', \'ts1\': \'1\'}}, \'14\': {\'CAN2\': {\'baud\': \'50000\', \'ts1_calc\': \'1\', \'cd\': \'1\', \'ts2_calc\': \'1\', \'er\': \'10e-3\', \'cd_calc\': \'1\', \'sjw\': \'1\', \'sjw_calc\': \'1\', \'ts2\': \'1\', \'method\': \'Automatic\', \'ts1\': \'1\'}, \'CAN1\': {\'baud\': \'50000\', \'ts1_calc\': \'1\', \'cd\': \'1\', \'ts2_calc\': \'1\', \'er\': \'10e-3\', \'cd_calc\': \'1\', \'sjw\': \'1\', \'sjw_calc\': \'1\', \'ts2\': \'1\', \'method\': \'Automatic\', \'ts1\': \'1\'}}, \'1\': {\'CAN2\': {\'baud\': \'50000\', \'ts1_calc\': \'1\', \'cd\': \'1\', \'ts2_calc\': \'1\', \'er\': \'10e-3\', \'cd_calc\': \'1\', \'sjw\': \'1\', \'sjw_calc\': \'1\', \'ts2\': \'1\', \'method\': \'Automatic\', \'ts1\': \'1\'}, \'CAN1\': {\'baud\': \'50000\', \'ts1_calc\': \'1\', \'cd\': \'1\', \'ts2_calc\': \'1\', \'er\': \'10e-3\', \'cd_calc\': \'1\', \'sjw\': \'1\', \'sjw_calc\': \'1\', \'ts2\': \'1\', \'method\': \'Automatic\', \'ts1\': \'1\'}}, \'0\': {\'CAN2\': {\'baud\': \'50000\', \'ts1_calc\': \'1\', \'cd\': \'1\', \'ts2_calc\': \'1\', \'er\': \'10e-3\', \'cd_calc\': \'1\', \'sjw\': \'1\', \'sjw_calc\': \'1\', \'ts2\': \'1\', \'method\': \'Automatic\', \'ts1\': \'1\'}, \'CAN1\': {\'baud\': \'50000\', \'ts1_calc\': \'1\', \'cd\': \'1\', \'ts2_calc\': \'1\', \'er\': \'10e-3\', \'cd_calc\': \'1\', \'sjw\': \'1\', \'sjw_calc\': \'1\', \'ts2\': \'1\', \'method\': \'Automatic\', \'ts1\': \'1\'}}, \'3\': {\'CAN2\': {\'baud\': \'50000\', \'ts1_calc\': \'1\', \'cd\': \'1\', \'ts2_calc\': \'1\', \'er\': \'10e-3\', \'cd_calc\': \'1\', \'sjw\': \'1\', \'sjw_calc\': \'1\', \'ts2\': \'1\', \'method\': \'Automatic\', \'ts1\': \'1\'}, \'CAN1\': {\'baud\': \'50000\', \'ts1_calc\': \'1\', \'cd\': \'1\', \'ts2_calc\': \'1\', \'er\': \'10e-3\', \'cd_calc\': \'1\', \'sjw\': \'1\', \'sjw_calc\': \'1\', \'ts2\': \'1\', \'method\': \'Automatic\', \'ts1\': \'1\'}}, \'2\': {\'CAN2\': {\'baud\': \'50000\', \'ts1_calc\': \'1\', \'cd\': \'1\', \'ts2_calc\': \'1\', \'er\': \'10e-3\', \'cd_calc\': \'1\', \'sjw\': \'1\', \'sjw_calc\': \'1\', \'ts2\': \'1\', \'method\': \'Automatic\', \'ts1\': \'1\'}, \'CAN1\': {\'baud\': \'50000\', \'ts1_calc\': \'1\', \'cd\': \'1\', \'ts2_calc\': \'1\', \'er\': \'10e-3\', \'cd_calc\': \'1\', \'sjw\': \'1\', \'sjw_calc\': \'1\', \'ts2\': \'1\', \'method\': \'Automatic\', \'ts1\': \'1\'}}, \'5\': {\'CAN2\': {\'baud\': \'50000\', \'ts1_calc\': \'1\', \'cd\': \'1\', \'ts2_calc\': \'1\', \'er\': \'10e-3\', \'cd_calc\': \'1\', \'sjw\': \'1\', \'sjw_calc\': \'1\', \'ts2\': \'1\', \'method\': \'Automatic\', \'ts1\': \'1\'}, \'CAN1\': {\'baud\': \'50000\', \'ts1_calc\': \'1\', \'cd\': \'1\', \'ts2_calc\': \'1\', \'er\': \'10e-3\', \'cd_calc\': \'1\', \'sjw\': \'1\', \'sjw_calc\': \'1\', \'ts2\': \'1\', \'method\': \'Automatic\', \'ts1\': \'1\'}}, \'4\': {\'CAN2\': {\'baud\': \'50000\', \'ts1_calc\': \'1\', \'cd\': \'1\', \'ts2_calc\': \'1\', \'er\': \'10e-3\', \'cd_calc\': \'1\', \'sjw\': \'1\', \'sjw_calc\': \'1\', \'ts2\': \'1\', \'method\': \'Automatic\', \'ts1\': \'1\'}, \'CAN1\': {\'baud\': \'50000\', \'ts1_calc\': \'1\', \'cd\': \'1\', \'ts2_calc\': \'1\', \'er\': \'10e-3\', \'cd_calc\': \'1\', \'sjw\': \'1\', \'sjw_calc\': \'1\', \'ts2\': \'1\', \'method\': \'Automatic\', \'ts1\': \'1\'}}, \'7\': {\'CAN2\': {\'baud\': \'50000\', \'ts1_calc\': \'1\', \'cd\': \'1\', \'ts2_calc\': \'1\', \'er\': \'10e-3\', \'cd_calc\': \'1\', \'sjw\': \'1\', \'sjw_calc\': \'1\', \'ts2\': \'1\', \'method\': \'Automatic\', \'ts1\': \'1\'}, \'CAN1\': {\'baud\': \'50000\', \'ts1_calc\': \'1\', \'cd\': \'1\', \'ts2_calc\': \'1\', \'er\': \'10e-3\', \'cd_calc\': \'1\', \'sjw\': \'1\', \'sjw_calc\': \'1\', \'ts2\': \'1\', \'method\': \'Automatic\', \'ts1\': \'1\'}}, \'6\': {\'CAN2\': {\'baud\': \'50000\', \'ts1_calc\': \'1\', \'cd\': \'1\', \'ts2_calc\': \'1\', \'er\': \'10e-3\', \'cd_calc\': \'1\', \'sjw\': \'1\', \'sjw_calc\': \'1\', \'ts2\': \'1\', \'method\': \'Automatic\', \'ts1\': \'1\'}, \'CAN1\': {\'baud\': \'50000\', \'ts1_calc\': \'1\', \'cd\': \'1\', \'ts2_calc\': \'1\', \'er\': \'10e-3\', \'cd_calc\': \'1\', \'sjw\': \'1\', \'sjw_calc\': \'1\', \'ts2\': \'1\', \'method\': \'Automatic\', \'ts1\': \'1\'}}, \'9\': {\'CAN2\': {\'baud\': \'50000\', \'ts1_calc\': \'1\', \'cd\': \'1\', \'ts2_calc\': \'1\', \'er\': \'10e-3\', \'cd_calc\': \'1\', \'sjw\': \'1\', \'sjw_calc\': \'1\', \'ts2\': \'1\', \'method\': \'Automatic\', \'ts1\': \'1\'}, \'CAN1\': {\'baud\': \'50000\', \'ts1_calc\': \'1\', \'cd\': \'1\', \'ts2_calc\': \'1\', \'er\': \'10e-3\', \'cd_calc\': \'1\', \'sjw\': \'1\', \'sjw_calc\': \'1\', \'ts2\': \'1\', \'method\': \'Automatic\', \'ts1\': \'1\'}}, \'8\': {\'CAN2\': {\'baud\': \'50000\', \'ts1_calc\': \'1\', \'cd\': \'1\', \'ts2_calc\': \'1\', \'er\': \'10e-3\', \'cd_calc\': \'1\', \'sjw\': \'1\', \'sjw_calc\': \'1\', \'ts2\': \'1\', \'method\': \'Automatic\', \'ts1\': \'1\'}, \'CAN1\': {\'baud\': \'50000\', \'ts1_calc\': \'1\', \'cd\': \'1\', \'ts2_calc\': \'1\', \'er\': \'10e-3\', \'cd_calc\': \'1\', \'sjw\': \'1\', \'sjw_calc\': \'1\', \'ts2\': \'1\', \'method\': \'Automatic\', \'ts1\': \'1\'}}}"
+        }
+        [
+            position = 8996, 7868
+            size = 64, 64
+        ]
+
+        component "core/Probe" CAN1Status {
+        }
+        [
+            position = 9084, 7844
+        ]
+
+        component "core/Probe" CAN2Status {
+        }
+        [
+            position = 9084, 7892
+        ]
+
+        component "core/Termination" Termination1 {
+        }
+        [
+            position = 9400, 7996
+        ]
+
+        component "core/RMS value" "RMS value1" {
+            filter_en = "True"
+            lpf_cutoff = "1000"
+        }
+        [
+            position = 8852, 8072
+        ]
+
+        component "core/RMS value" "RMS value2" {
+            filter_en = "True"
+            lpf_cutoff = "1000"
+        }
+        [
+            position = 8852, 8188
+        ]
+
+        component "core/RMS value" "RMS value3" {
+            filter_en = "True"
+            lpf_cutoff = "1000"
+        }
+        [
+            position = 8856, 8288
+        ]
+
+        component "core/SCADA Input" "SCADA Input1" {
+            unit = ""
+        }
+        [
+            position = 8896, 8372
+        ]
+
+        component "core/Probe" p {
+        }
+        [
+            position = 9536, 8072
+        ]
+
+        component "core/Probe" q {
+        }
+        [
+            position = 9596, 8112
+        ]
+
+        component "core/Probe" v_h {
+        }
+        [
+            position = 9536, 8152
+        ]
+
+        component "core/Probe" cte {
+        }
+        [
+            position = 9596, 8192
         ]
 
         junction Junction1 pe
@@ -165,9 +302,69 @@ model "New schematic 12-Dec-2025@10-04-52" {
         connect Ia.n_node Junction2 as Connection11
         connect Ic.n_node Junction2 as Connection12
         connect gnd1.node Junction1 as Connection13
+        connect "CAN Setup.out1" CAN2Status.in as Connection14
+        connect "CAN Setup.out" CAN1Status.in as Connection15
+        connect Termination1.in "CAN Bus Receive2.rcv_cnt" as Connection16
+        connect "RMS value1.in" Ia.out as Connection17
+        connect "RMS value2.in" Ib.out as Connection18
+        connect Ic.out "RMS value3.in" as Connection19
+        connect "RMS value1.out" "CAN Bus Send2.ia_rms" as Connection20
+        connect "RMS value2.out" "CAN Bus Send2.ib_rms" as Connection21
+        [
+            breakpoints = 8892, 8188; 8892, 8112
+        ]
+        connect "RMS value3.out" "CAN Bus Send2.ic_rms" as Connection22
+        [
+            breakpoints = 8904, 8288; 8904, 8152
+        ]
+        connect "SCADA Input1.out" "CAN Bus Send2.sc_in" as Connection23
+        connect p.in "CAN Bus Receive2.p" as Connection24
+        connect q.in "CAN Bus Receive2.q" as Connection25
+        connect v_h.in "CAN Bus Receive2.v_h" as Connection26
+        connect "CAN Bus Receive2.cte" cte.in as Connection27
     }
 
     default {
+        "core/Probe" {
+            signal_access = "inherit"
+            addr = "0"
+            override_signal_name = "False"
+            signal_name = ""
+            signal_type = "generic"
+            streaming_en = "False"
+            streaming_er_idx = "0"
+            execution_rate = "inherit"
+        }
+
+        "core/RMS value" {
+            op_mode = "PLL based"
+            frequency = "50"
+            period_timeout = "0.5"
+            period_deadband = "0"
+            filter_en = "False"
+            lpf_cutoff = "500"
+            frequency_src = "Internal"
+            execution_rate = "inherit"
+        }
+
+        "core/SCADA Input" {
+            signal_access = "inherit"
+            addr = "0"
+            format = "real"
+            override_signal_name = "False"
+            signal_name = ""
+            signal_type = "real"
+            min = "-1e6"
+            max = "1e6"
+            def_value = "0"
+            unit = " "
+            execution_rate = "100e-6"
+        }
+
+        "core/Termination" {
+            execution_rate = "inherit"
+        }
+
         "core/Voltage Source" {
             sig_input = "False"
             type = "signal generator"
@@ -189,6 +386,98 @@ model "New schematic 12-Dec-2025@10-04-52" {
             init_rms_value = "0.0"
             init_frequency = "50.0"
             init_phase = "0.0"
+        }
+
+        "core/CAN Bus Receive" {
+            hil_id = "0"
+            db_messages = "[]"
+            name = "CAN message"
+            can_controller = "CAN1"
+            data_input = "Dialog window"
+            file_label = "Configuration file"
+            file_path = "Configuration file"
+            choose_message_values = "[]"
+            choose_message = ""
+            identifier_type = "11 bit"
+            identifier_value = "100"
+            data_length = "1"
+            signals = "[]"
+            signal_names_dict = "{}"
+            execution_rate = "100e-6"
+            _supported_platforms = "[\'hil\']"
+        }
+
+        "core/CAN Bus Send" {
+            hil_id = "0"
+            db_messages = "[]"
+            name = "CAN message"
+            can_controller = "CAN1"
+            data_input = "Dialog window"
+            file_label = "Configuration file"
+            file_path = "Configuration file"
+            choose_message_values = "[]"
+            choose_message = ""
+            identifier_type = "11 bit"
+            identifier_value = "100"
+            data_length = "1"
+            transmit_type = "{\'On event\': True, \'On timer\': False}"
+            transmit_period = "100"
+            signals = "[]"
+            signal_names_dict = "{}"
+            _supported_platforms = "[\'hil\']"
+        }
+
+        "core/CAN Bus Setup" {
+            can1_cofig_method = "Automatic"
+            can1_baud_rate = "500000"
+            can1_cd = "0"
+            can1_ts1 = "0"
+            can1_ts2 = "0"
+            can1_sjw = "1"
+            can1_er = "10e-3"
+            can2_cofig_method = "Automatic"
+            can2_baud_rate = "500000"
+            can2_cd = "0"
+            can2_ts1 = "0"
+            can2_ts2 = "0"
+            can2_sjw = "1"
+            can2_er = "10e-3"
+            hil_id = "0"
+            calc_values = "{\'CAN1\': {\'cd_calc\': \'1\', \'ts1_calc\': \'1\', \'ts2_calc\': \'1\', \'sjw_calc\': \'1\'}, \'CAN2\': {\'cd_calc\': \'1\', \'ts1_calc\': \'1\', \'ts2_calc\': \'1\', \'sjw_calc\': \'1\'},
+                                \'CAN FD1\': {\'cd_calc\': \'1\', \'ts1_calc\': \'1\', \'ts2_calc\': \'1\', \'sjw_calc\': \'1\'},
+                                \'CAN FD2\': {\'cd_calc\': \'1\', \'ts1_calc\': \'1\', \'ts2_calc\': \'1\', \'sjw_calc\': \'1\'},
+                                \'send_num\': 0,
+                                \'send_buff_len\': 0,
+                                \'receive_num\': 0,
+                                \'receive_buff_len\': 0,
+                                \'j1939_send_num\': 0,
+                                \'j1939_send_buff_len\': 0,
+                                \'j1939_receive_num\': 0,
+                                \'j1939_receive_buff_len\': 0,}"
+            calc_values_can_fd = "{
+                                \'CAN FD1\': {\'cd_calc\': \'1\', \'ts1_calc\': \'1\', \'ts2_calc\': \'1\', \'sjw_calc\': \'1\'},
+                                \'CAN FD2\': {\'cd_calc\': \'1\', \'ts1_calc\': \'1\', \'ts2_calc\': \'1\', \'sjw_calc\': \'1\'},
+                                \'send_num\': 0,
+                                \'send_buff_len\': 0,
+                                \'receive_num\': 0,
+                                \'receive_buff_len\': 0,}"
+            execution_rate = "100e-6"
+            can_fd1_config_method = "Automatic"
+            can_fd1_baud_rate = "50000"
+            can_fd1_cd = "0"
+            can_fd1_ts1 = "0"
+            can_fd1_ts2 = "0"
+            can_fd1_sjw = "1"
+            can_fd1_er = "10e-3"
+            can_fd2_config_method = "Automatic"
+            can_fd2_baud_rate = "50000"
+            can_fd2_cd = "0"
+            can_fd2_ts1 = "0"
+            can_fd2_ts2 = "0"
+            can_fd2_sjw = "1"
+            can_fd2_er = "10e-3"
+            hil_device_id_combo_values = "[]"
+            saved_hil_device_config = ""
         }
 
         "core/Current Measurement" {

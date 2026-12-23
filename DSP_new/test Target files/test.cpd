@@ -18,8 +18,8 @@
     </pesb>
     <analog_variables>
         <cell>
-            <name>Ic</name>
-            <address>4</address>
+            <name>Ia</name>
+            <address>2</address>
             <type>current</type>
             <initial_condition>None</initial_condition>
             <visible>True</visible>
@@ -36,8 +36,8 @@
             </previous_names>
         </cell>
         <cell>
-            <name>Ia</name>
-            <address>2</address>
+            <name>Ic</name>
+            <address>4</address>
             <type>current</type>
             <initial_condition>None</initial_condition>
             <visible>True</visible>
@@ -447,22 +447,110 @@
 <!-- ******* SP DATA ******** -->
 
     <model_properties>
-        <execution_rates>[[[], [], []]]</execution_rates>
+        <execution_rates>[[[0.0001], [], []]]</execution_rates>
         <sys_real_type_precision>double</sys_real_type_precision>
         <user_real_type_precision>double</user_real_type_precision>
         <sig_stim>off</sig_stim>
         <update_device_time>True</update_device_time>
     </model_properties>
 
+    <analog_variables>
+        <cell>
+            <name>q</name>
+            <type>generic</type>
+            <address>16388</address>
+            <initial_condition>None</initial_condition>
+            <visible>True</visible>
+        </cell>
+        <cell>
+            <name>v_h</name>
+            <type>generic</type>
+            <address>16389</address>
+            <initial_condition>None</initial_condition>
+            <visible>True</visible>
+        </cell>
+        <cell>
+            <name>p</name>
+            <type>generic</type>
+            <address>16387</address>
+            <initial_condition>None</initial_condition>
+            <visible>True</visible>
+        </cell>
+        <cell>
+            <name>cte</name>
+            <type>generic</type>
+            <address>16386</address>
+            <initial_condition>None</initial_condition>
+            <visible>True</visible>
+        </cell>
+        <cell>
+            <name>CAN2Status</name>
+            <type>generic</type>
+            <address>16385</address>
+            <initial_condition>None</initial_condition>
+            <visible>True</visible>
+        </cell>
+        <cell>
+            <name>CAN1Status</name>
+            <type>generic</type>
+            <address>16384</address>
+            <initial_condition>None</initial_condition>
+            <visible>True</visible>
+        </cell>
+    </analog_variables>
 
 <digital_variables>
     </digital_variables>
 
+    <tunable_params>
+        <tunable_param>
+            <name>SCADA Input1</name>
+            <addr>[796917760]</addr>
+            <min>-1000000.0</min>
+            <max>1000000.0</max>
+            <def_value>0.0</def_value>
+            <unit></unit>
+            <widget_type>float</widget_type>
+            <format>real</format>
+            <size>1</size>
+            <param_type>scada input</param_type>
+            <cpu_type>user_sp_cpu</cpu_type>
+            <cpu_idx>0</cpu_idx>
+            <execution_rate>0.0001</execution_rate>
+            <visible>True</visible>
+        </tunable_param>
+    </tunable_params>
 
 
+    <dsp_monitors>
+        <monitor>
+            <type>user</type>
+            <cpu_idx>0</cpu_idx>
+            <execution_rates>[0.0001]</execution_rates>
+            <execution_rate_labels>['ER0 (0.0001)']</execution_rate_labels>
+            <timer_counters>[21999]</timer_counters>
+
+            
+        </monitor>
+        <monitor>
+            <type>comm</type>
+            <cpu_idx>0</cpu_idx>
+            <execution_rates>[0.01, 0.01]</execution_rates>
+            <execution_rate_labels>['CAN Bus1 Sample Time (0.01)', None]</execution_rate_labels>
+            <timer_counters>[2199999, 2199999]</timer_counters>
+
+            <protocol_type>can_bus</protocol_type>
+            <comm_type>['comm_all', None]</comm_type>
+        </monitor>
+    </dsp_monitors>
 
     <sp_compiler_type>gcc</sp_compiler_type>
 
+    <streaming>
+
+
+
+     </streaming>
 
 
 </model_description>

@@ -134,7 +134,7 @@ struct duty_cycle CTRL2_comp(struct ADC_conv ADC_p, struct PLL_output PLL_dq, do
 {
 	// Static variables
 	static double int2 = 0.0, int3=0.0, int4=0.0, int5=0.0, i_d_ref=0.0, i_q_ref=0.0, i_t_d=0.0, i_t_q=0.0;
-	static double K_v_p = 0.1, K_v_i = 0.1, K_c_p = 15.1, K_c_i = 0.1;
+	static double K_v_p = 0.06, K_v_i = 0.1, K_c_p = 16.0, K_c_i = 0.1;
 	//static double y_aux_d2 = 0, y_aux_q2 = 0, y_aux_1_d2 = 0, y_aux_1_q2 = 0, u_aux_1_d2 = 0, u_aux_1_q2 = 0, y_aux_2_d2 = 0, y_aux_2_q2 = 0;
     //static double y_aux_d6 = 0, y_aux_q6 = 0, y_aux_1_d6 = 0, y_aux_1_q6 = 0, u_aux_1_d6 = 0, u_aux_1_q6 = 0, y_aux_2_d6 = 0, y_aux_2_q6 = 0;
 	//static double v_d_ref1 = 0.0, v_q_ref1 = 0.0;

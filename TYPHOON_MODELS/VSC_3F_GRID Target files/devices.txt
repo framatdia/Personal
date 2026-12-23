@@ -1,7 +1,7 @@
 G4MKZeo/LImIdZesjC9gtmKCikPBIe3Xn+YDuBux/lYTDS6obx/4xaA7Add8/hPQr38IyKTGoGaLK7i3veWIWA==
 {
-  "compilation_timestamp": "2025-11-19 20:04:46",
-  "sw_version": "2025.3",
+  "compilation_timestamp": "2026-01-08 11:18:32",
+  "sw_version": "2025.2",
   "devices": [
     {
       "device_type": "HIL402",
@@ -94,5 +94,5 @@ G4MKZeo/LImIdZesjC9gtmKCikPBIe3Xn+YDuBux/lYTDS6obx/4xaA7Add8/hPQr38IyKTGoGaLK7i3
   ]
 }
 -----BEGIN SIGNATURE-----
-WtYKuQ1W5uosFkkFr6Fs5txC86f1gJByXNBKQSdrYBF/MlXLeeFc4oSoQjhVhieAf+HYjwHLl0z79pj2tiRGmQQX2+d9jU1h16+Sr4YImcJ1K1AONBHGumNCJaWlSi/8Zn0UC3zls2RIy0Hf59HW7SgO7vM6tOeMRwOsCEYZeOqRATd/H8w4+7TMcRTHsT7735cg5OsFp4drspPSOlQlqlpR+bj7Xu8a30SHVV61FAEAYimqzmP4XFwcGOugc3MpYS/SFwG2BwRytZIjomvr3PyFIWrRU80dl4Kizb/4jjkxT3yLlzY7IJJB+caKVb5NuZf53hidtkk8O0epeCcqEg==
+QaiiAGOC87evrW0JGv/TFoAjlnbe7Id8d/JOctlq8pzqiN8zKxQaznUNze/CQw9rH36l1SX+X6+0t20ZW8I6JXu1HIJioiUN4KK1/mwgKgXCflD8S6F7jfwDbrwd5Am0fV7qNNjVwB87xjvAkqHPnoa2S6kqKvebmHN6yrxFmUeQohNafb4lp4iGXvLPIPmm4+rSok3v0A7E34SElickGLmVvpjlzKee89FIpByJ0D9bDqlEjf2SNZupSg6Vw3QXJUxBuDECZD3kkd2xnEDLnuyh9PbT4Q71gvS34XwgBa/2paBjQRcgZLNSaTa5mgnZMF72F+OW3Jz1PCDgcKfOog==
 -----END SIGNATURE-----
