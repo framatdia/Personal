@@ -6,7 +6,7 @@ Condiciones: modo 1       eta de 0.5 a 0.8, bus a 730 V
              modo 10      vq* de -60 a -100 V, con el bus a 200 V
              modos 12-16  bstart_en = 1 (rampa de arranque) y, en 15 y 16, pfr_en = 1
 Salida:    t06_isla_c<conv>.json; t06_c<conv>_m<modo>_{arr,esc,onda}.npz
-Paso a paso a mano: docs/guia_ensayos.pdf.
+Paso a paso a mano: tests/docs/guia_ensayos.pdf.
 """
 from rig import *
 from dsp import Dsp

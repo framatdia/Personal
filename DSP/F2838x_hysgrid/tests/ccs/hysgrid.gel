@@ -4,7 +4,7 @@
  *  Uso: depurar con tests/ccs/hysgrid_sin_gel.ccxml, conectar SOLO CPU1, cargar
  *  los símbolos de build/out/cpu1/cpu1.out y abrir este archivo desde
  *  Tools > GEL Files > (botón derecho) Load GEL. Las órdenes salen en
- *  Scripts > Hysgrid. Se explican en docs/guia_ensayos.pdf.
+ *  Scripts > Hysgrid. Se explican en tests/docs/guia_ensayos.pdf.
  *===========================================================================*/
 menuitem "Hysgrid";
 
@@ -56,7 +56,7 @@ hotmenu Registrador_disparar()
     g_log.active = 0;  g_log.done = 0;  g_log.trig = 0;  g_log.arm = 1;
 }
 
-/* ---- Órdenes para ensayos concretos (docs/guia_ensayos.pdf) ------------- */
+/* ---- Órdenes para ensayos concretos (tests/docs/guia_ensayos.pdf) ------------- */
 
 /* T04: saca una tensión por el DAC-B, que comparte pin con ADCINA1.
  * Se quita reiniciando el DSP.                                              */

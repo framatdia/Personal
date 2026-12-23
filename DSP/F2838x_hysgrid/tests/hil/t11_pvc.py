@@ -6,7 +6,7 @@ con la consigna: fuera del +-2 % de tensión, el lazo Q-V suma la suya.
 Uso:       thpy t11_pvc.py
 Necesita:  HIL101 en configuración 3; modelo planta_red_1. P = 0.4 pu y Q = 0.2 pu.
 Salida:    t11_pvc.json
-Paso a paso a mano: docs/guia_ensayos.pdf.
+Paso a paso a mano: tests/docs/guia_ensayos.pdf.
 """
 from rig import *
 from dsp import Dsp

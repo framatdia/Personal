@@ -4,7 +4,7 @@ Uso:       thpy t03_matriz.py
 Necesita:  HIL101 en configuración 1; modelo io_a.
 Correcto:  cada AO mueve sólo su canal (+1 V al pasar de 1.5 a 2.5 V); AO2, ninguno.
 Salida:    t03_matriz.json (16 AO x 24 canales, en el orden de adc_ch_t de calib.h)
-Paso a paso a mano: docs/guia_ensayos.pdf.
+Paso a paso a mano: tests/docs/guia_ensayos.pdf.
 """
 from rig import *
 from dsp import Dsp

@@ -11,7 +11,7 @@ Partes:
   pwm   frecuencia, ciclo y tiempo muerto de las 8 ramas (io_a: 1-4; io_b: 5-8) y
         desfase entre núcleos y con la salida de sincronismo (io_c).
 Salida:    t02_io.json (o t02_io_<partes>.json)
-Paso a paso a mano: docs/guia_ensayos.pdf.
+Paso a paso a mano: tests/docs/guia_ensayos.pdf.
 """
 from rig import *
 from dsp import Dsp

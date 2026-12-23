@@ -8,7 +8,7 @@ Escalones: modo 2      iq a -15 A y después id a 10 A
            los demás   P a 0.3 pu y después Q a 0.1 pu
 Salida:    t05_c<conv>_<modos>.json; t05_c<conv>_m<modo>_<variable>.npz (transitorio, del
            registrador del DSP) y _onda.npz (corrientes y tensiones, del HIL)
-Paso a paso a mano: docs/guia_ensayos.pdf.
+Paso a paso a mano: tests/docs/guia_ensayos.pdf.
 """
 from rig import *
 from dsp import Dsp

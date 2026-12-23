@@ -4,7 +4,7 @@ Uso:       thpy t01_dsp.py [segundos de cuenta, por defecto 40]
 Necesita:  sólo la controlCARD (no usa el HIL).
 Correcto:  10 de 10 arranques; CLKSRCCTL1 = 0 (INTOSC2); ISR a 20 kHz +-1 %.
 Salida:    t01_dsp.json
-Paso a paso a mano: docs/guia_ensayos.pdf.
+Paso a paso a mano: tests/docs/guia_ensayos.pdf.
 """
 import sys, os, time, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

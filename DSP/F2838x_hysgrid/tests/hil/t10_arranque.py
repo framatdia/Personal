@@ -8,7 +8,7 @@ Uso:       thpy t10_arranque.py
 Necesita:  HIL101 en configuración 1; modelo io_a.
 Correcto:  el latido avanza sin depurador y el armario llega a READY por CAN.
 Salida:    t10_arranque.json
-Paso a paso a mano: docs/guia_ensayos.pdf.
+Paso a paso a mano: tests/docs/guia_ensayos.pdf.
 """
 from rig import *
 from dsp import Dsp

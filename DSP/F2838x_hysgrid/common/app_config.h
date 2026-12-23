@@ -129,7 +129,7 @@
  * Misma numeración que el antiguo CTRL (5, 6 y 7 eran del DC/DC y no se
  * portan: esta placa no tiene convertidor DC/DC).                           */
 /* Números libres para controladores nuevos: 9 y de 17 en adelante (por CAN el modo
- * viaja en un byte). Los pasos para añadir uno están en docs/manual_uso.pdf   */
+ * viaja en un byte). Los pasos para añadir uno están en tests/docs/manual_uso.pdf   */
 #define CTRL_NONE           0U   /* sin controlador: índice 0 en todas las ramas */
 #define CTRL_OPEN_LOOP      1U   /* senoidal en lazo abierto (eta_ol)          */
 #define CTRL_CC_DQ          2U   /* CTRL1: lazo de corriente dq, refs id/iq    */

@@ -12,7 +12,7 @@ Partes:
   4. Pérdida de consignas: fallo 10 a los 500 ms.
   5. CPU2 en reset: CPU1 lo detecta (fallo 11) y quita los enables del convertidor 2.
 Salida:    t07_prot.json; t07_{hw,sw}_<canal>.npz (primer disparo de cada canal)
-Paso a paso a mano: docs/guia_ensayos.pdf.
+Paso a paso a mano: tests/docs/guia_ensayos.pdf.
 """
 from rig import *
 from dsp import Dsp

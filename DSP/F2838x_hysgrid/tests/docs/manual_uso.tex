@@ -19,7 +19,7 @@ dar marcha sin maestro de comunicaciones & \cod{g\_local} (sección~\ref{s:local
 saber por qué no arranca o ha disparado & códigos de fallo (sección~\ref{s:fallos})\\
 añadir un controlador & sección~\ref{s:nuevoctrl}\\
 añadir un armario u otra placa & sección~\ref{s:nuevodev}\\
-repetir un ensayo del banco & \cod{docs/guia\_ensayos.pdf}\\\bottomrule\end{tabular}\end{center}
+repetir un ensayo del banco & \cod{tests/docs/guia\_ensayos.pdf}\\\bottomrule\end{tabular}\end{center}
 
 \apar{Primera marcha en el banco, en cinco pasos}
 \begin{enumerate}
@@ -98,7 +98,7 @@ Un ciclo son 10\,000 ciclos de reloj. En los ensayos CPU1 no pasó de 3867. La t
 \cod{ti\_support/} & \cod{device.c/.h} de TI, cambiados para usar el oscilador interno\\
 \cod{build/build.sh} & Compilación por línea de comandos\\
 \cod{ccs/*.projectspec} & Proyectos de Code Composer Studio\\
-\cod{docs/} & Este manual, la guía de ensayos y \cod{ejemplos/}\\
+\cod{tests/docs/} & Este manual, la guía de ensayos y \cod{ejemplos/}\\
 \cod{tests/} & Banco HIL: modelos, paneles, \emph{scripts}, resultados e informe\\
 \end{longtable*}\endgroup
 
@@ -401,10 +401,10 @@ Un controlador es una función que se llama cada 50~µs y calcula el índice de 
 \end{enumerate}
 
 \subsection{Ejemplo completo: control por estatismo (\emph{droop})}
-\cod{docs/ejemplos/controlador\_droop.patch} añade el modo 17, \cod{CTRL\_DROOP\_VC}. No está aplicado en el firmware. Para ponerlo y quitarlo, desde la raíz del repositorio:
+\cod{tests/docs/ejemplos/controlador\_droop.patch} añade el modo 17, \cod{CTRL\_DROOP\_VC}. No está aplicado en el firmware. Para ponerlo y quitarlo, desde la raíz del repositorio:
 \begin{lstlisting}
-git apply --directory=DSP/F2838x_hysgrid DSP/F2838x_hysgrid/docs/ejemplos/controlador_droop.patch
-git apply -R --directory=DSP/F2838x_hysgrid DSP/F2838x_hysgrid/docs/ejemplos/controlador_droop.patch
+git apply --directory=DSP/F2838x_hysgrid DSP/F2838x_hysgrid/tests/docs/ejemplos/controlador_droop.patch
+git apply -R --directory=DSP/F2838x_hysgrid DSP/F2838x_hysgrid/tests/docs/ejemplos/controlador_droop.patch
 \end{lstlisting}
 La ley es $\omega=\omega_b\,(1+m_p(P^*-P_f))$ y $E=1+n_q(Q^*-Q_f)$, con P y Q filtradas. Reutiliza el lazo de tensión de los modos \cod{\_VC}. Los cambios, en el orden de los pasos:
 \begin{lstlisting}

@@ -6,8 +6,8 @@ Typhoon HIL (controlCARD F28388D). La arquitectura se explica en
 
 | Documento | Para qué |
 |---|---|
-| [docs/manual_uso.pdf](docs/manual_uso.pdf) | **Manual de uso**: todos los parámetros y archivos, y cómo añadir un controlador o un equipo |
-| [docs/guia_ensayos.pdf](docs/guia_ensayos.pdf) | **Guía de los ensayos**: cómo repetirlos a mano con Typhoon y CCS |
+| [tests/docs/manual_uso.pdf](tests/docs/manual_uso.pdf) | **Manual de uso**: todos los parámetros y archivos, y cómo añadir un controlador o un equipo |
+| [tests/docs/guia_ensayos.pdf](tests/docs/guia_ensayos.pdf) | **Guía de los ensayos**: cómo repetirlos a mano con Typhoon y CCS |
 | [tests/informe/informe.pdf](tests/informe/informe.pdf) | Resultados de los ensayos en el HIL |
 
 Este README es un resumen del manual.
@@ -45,7 +45,7 @@ cpu1/ cpu2/ cm/  Programa de cada núcleo
 cmd/           Enlazado en flash de cada núcleo
 ti_support/    device.c/.h propios: reloj interno INTOSC2
 tests/         Modelos y paneles de Typhoon, ensayos, resultados e informe
-docs/          Manual de uso, guía de ensayos y ejemplo de controlador nuevo
+tests/docs/    Manual de uso, guía de ensayos y ejemplo de controlador nuevo
 ccs/           Proyectos de CCS (.projectspec)
 build/build.sh Compilación por línea de comandos (sin CCS)
 ```
@@ -198,7 +198,7 @@ CAN; si el CAN calla 500 ms, toma el relevo Ethernet.
 ## Ensayos
 
 A mano, con los paneles de `tests/scada/` y el menú de CCS de `tests/ccs/hysgrid.gel`:
-[docs/guia_ensayos.pdf](docs/guia_ensayos.pdf). Con los scripts (Git Bash):
+[tests/docs/guia_ensayos.pdf](tests/docs/guia_ensayos.pdf). Con los scripts (Git Bash):
 
 ```
 tests/build_flash.sh          # compila para el Typhoon y graba los tres núcleos

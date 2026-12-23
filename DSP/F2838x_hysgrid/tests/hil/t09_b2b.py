@@ -8,7 +8,7 @@ Casos:     A STATCOM + CC_PQ     B STATCOM + PI_VSG_VC
            C CC_PQ + STATCOM     D PI_VSG_VC + STATCOM     (convertidor 1 + convertidor 2)
 Entre A y B, 60 s invirtiendo la potencia cada 3 s con CAN y Ethernet a la vez.
 Salida:    t09_b2b.json; t09_<caso>_<paso>.npz
-Paso a paso a mano: docs/guia_ensayos.pdf.
+Paso a paso a mano: tests/docs/guia_ensayos.pdf.
 """
 from rig import *
 from dsp import Dsp

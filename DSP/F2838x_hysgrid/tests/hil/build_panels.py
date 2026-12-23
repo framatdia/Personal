@@ -9,7 +9,7 @@ Los ajustes necesitan el HIL101 conectado, con la configuración del modelo (1 o
 regeneran los de los modelos que corresponden a la que tenga puesta.
 
 Los paneles se pueden retocar en HIL SCADA, pero los cambios se pierden al volver a ejecutar
-este script. Cómo se usan: docs/guia_ensayos.pdf.
+este script. Cómo se usan: tests/docs/guia_ensayos.pdf.
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

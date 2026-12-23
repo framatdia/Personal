@@ -10,7 +10,7 @@
  *  de arranque antes de la orden de marcha. Con run = 0 los integradores se
  *  mantienen en su valor inicial.
  *
- *  PARA AÑADIR UN CONTROLADOR (detalle y ejemplo en docs/manual_uso.pdf):
+ *  PARA AÑADIR UN CONTROLADOR (detalle y ejemplo en tests/docs/manual_uso.pdf):
  *    1. app_config.h   #define CTRL_XXX con un número libre; ganancias nuevas en
  *                      ctrl_gains_t y su valor en app_config.c
  *    2. ctrl_types.h   estados nuevos en conv_ctx_t

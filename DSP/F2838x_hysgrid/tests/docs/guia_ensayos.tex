@@ -34,6 +34,7 @@ Archivo (en \cod{tests/}) & Para qué sirve\\\midrule\endhead\bottomrule\endfoot
 \cod{build\_flash.sh}, \cod{dss/flash.js} & Compilar y grabar los tres núcleos\\
 \multicolumn{2}{@{}l}{\textbf{Resultados}}\\
 \cod{results/} & Cifras (\cod{.json}) y formas de onda (\cod{.npz}) de cada ensayo\\
+\cod{docs/} & Esta guía y el manual de uso, con sus fuentes en LaTeX\\
 \cod{informe/} & Informe de resultados y el script que dibuja sus figuras\\
 \end{longtable*}}
 
@@ -61,7 +62,7 @@ En Git Bash, desde \cod{F2838x\_hysgrid}:
 \begin{lstlisting}
 tests/build_flash.sh        # compila para el Typhoon y graba los tres núcleos
 \end{lstlisting}
-También se puede hacer desde CCS (sección 3.3 de \cod{docs/manual\_uso.pdf}).
+También se puede hacer desde CCS (sección 3.3 de \cod{tests/docs/manual\_uso.pdf}).
 
 \subsection{Compilar los modelos}\label{s:compilar}
 Solo hace falta si no existe la carpeta \cod{<modelo> Target files}, o si se cambia un modelo.
@@ -442,7 +443,7 @@ La batería completa, en Git Bash: \cod{tests/hil/todo.sh}. \cod{todo.sh seguir}
 \begin{ojo}
 Los scripts sobrescriben \cod{tests/results}, de donde salen las tablas del informe. Copiar antes la carpeta si se quieren conservar.
 \end{ojo}
-\cod{tests/informe/figuras.py} vuelve a dibujar las figuras y las tablas del informe con los resultados nuevos. Para un modo o un ensayo nuevo, ver la sección 11 de \cod{docs/manual\_uso.pdf}. Los paneles se regeneran con \cod{build\_panels.py panel}.
+\cod{tests/informe/figuras.py} vuelve a dibujar las figuras y las tablas del informe con los resultados nuevos. Para un modo o un ensayo nuevo, ver la sección 11 de \cod{tests/docs/manual\_uso.pdf}. Los paneles se regeneran con \cod{build\_panels.py panel}.
 
 \section{Problemas frecuentes}
 {\small\begin{longtable*}{@{}L{0.38\linewidth}L{0.57\linewidth}@{}}\toprule

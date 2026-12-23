@@ -10,7 +10,7 @@ Partes:
   4h     red con un 2 % de 3er armónico homopolar, modo 8: neutro con 3 y 4 hilos.
   svpwm  modo 3 con las dos modulaciones: el índice máximo baja con la secuencia cero.
 Salida:    t08_c<conv>_<partes>.json; t08_*.npz
-Paso a paso a mano: docs/guia_ensayos.pdf.
+Paso a paso a mano: tests/docs/guia_ensayos.pdf.
 """
 from rig import *
 from dsp import Dsp

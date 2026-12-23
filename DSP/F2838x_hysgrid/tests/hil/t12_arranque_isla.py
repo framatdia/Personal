@@ -9,7 +9,7 @@ Partes (cada una dura en torno a un minuto):
           y qué pasa sin rampa (arranque directo).
   red     con red presente el permiso no cambia nada.
 Salida:    t12_c<conv>_<parte>.json; t12_c<conv>_*.npz
-Paso a paso a mano: docs/guia_ensayos.pdf.
+Paso a paso a mano: tests/docs/guia_ensayos.pdf.
 """
 from rig import *
 from dsp import Dsp

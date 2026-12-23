@@ -6,7 +6,7 @@ analógica del HIL aparece. En este banco sale por AI2: el puente está en esa p
 Uso:       thpy t04_ao2.py
 Necesita:  HIL101 en configuración 1; modelo io_a. Usa registros del DSP a mano.
 Salida:    t04_ao2.json
-Paso a paso a mano: docs/guia_ensayos.pdf.
+Paso a paso a mano: tests/docs/guia_ensayos.pdf.
 """
 from rig import *
 from dsp import Dsp
