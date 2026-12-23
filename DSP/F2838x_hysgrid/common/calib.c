@@ -12,6 +12,13 @@
  *  Typhoon: escalar las salidas analógicas del HIL (HIL SCADA, AO scaling)
  *  para que den la MISMA tensión en el pin que la placa real; así la fila del
  *  Typhoon tiene gain = 1 y off = 0 y el control ve las mismas magnitudes.
+ *
+ *  Orden de los canales en cada fila (el de adc_ch_t, calib.h):
+ *    IM_1..8, MV_1..8, VM_DC_1, VM_DC_2, IM_DC_1, IM_DC_2, IM_DC_3, SENS_1..3
+ *
+ *  EQUIPO NUEVO: añadir su DEV_xxx en app_config.h (y subir DEV_COUNT) y una fila
+ *  al final de g_calib_table, en el mismo orden que los DEV_xxx. Empezar con
+ *  CALIB_NOMINAL y sustituir cada canal por { sens, v_off, off, gain }.
  *===========================================================================*/
 #include "calib.h"
 
@@ -50,8 +57,12 @@ const ch_calib_t g_calib_table[DEV_COUNT][CH_COUNT] =
     CALIB_NOMINAL,
 };
 
+/* Copia en RAM de la fila del equipo: es la que se usa y se puede retocar desde CCS
+ * (los umbrales de protección por hardware se calculan sólo al arrancar)    */
 ch_calib_t g_calib[CH_COUNT];
 
+/* Qué canal del ADC es cada medida de cada convertidor: ia, ib, ic, in, va, vb, vc,
+ * v4, vdc, vdc2. CH_NONE = no se mide (vale 0)                              */
 const conv_ch_map_t g_conv_ch_map[2] =
 {
 #if (BOARD == BOARD_TYPHOON)
@@ -74,6 +85,7 @@ const conv_ch_map_t g_conv_ch_map[2] =
 #endif
 };
 
+/* Elige la fila del equipo. Sólo al arrancar */
 void calib_init(uint32_t device)
 {
     uint16_t k;
@@ -87,6 +99,7 @@ void calib_init(uint32_t device)
     }
 }
 
+/* Inversa de la calibración: valor físico -> cuentas. Para los umbrales de trip */
 uint16_t calib_to_counts(const ch_calib_t *c, float phys)
 {
     float v, n;

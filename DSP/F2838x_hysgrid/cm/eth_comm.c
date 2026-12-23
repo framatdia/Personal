@@ -195,6 +195,8 @@ static void phy_service(void)
 }
 
 /*--- UDP ----------------------------------------------------------------------*/
+/* Orden recibida por UDP. Sólo se acepta con el tamaño y el magic correctos, y si
+ * el CAN no está mandando                                                   */
 static void udp_rx(void *arg, struct udp_pcb *pcb, struct pbuf *p,
                    const ip_addr_t *addr, u16_t port)
 {
@@ -240,6 +242,7 @@ static void udp_rx(void *arg, struct udp_pcb *pcb, struct pbuf *p,
     o->seq++;                   /* lo último: CPU1 ve la consigna completa */
 }
 
+/* Paquete de estado, cada ETH_TX_PERIOD_MS, a ETH_REMOTE_IP */
 static void send_status(void)
 {
     const volatile ipc_c1_cm_t *s = &g_ipc_c1_cm;
@@ -286,6 +289,7 @@ static void send_status(void)
 }
 
 /*--- Interfaz -----------------------------------------------------------------*/
+/* IP fija de app_config.h, PHY y puerto de escucha */
 void eth_comm_init(void)
 {
     g_eth_phy_addr = 0xFFU;
@@ -305,6 +309,7 @@ void eth_comm_init(void)
     (void)Interrupt_enableInProcessor();
 }
 
+/* Vacía las colas de la EMAC. En cada vuelta del bucle principal */
 void eth_comm_poll(void)
 {
     if (s_rx_flag != 0U)
@@ -323,6 +328,7 @@ void eth_comm_poll(void)
     }
 }
 
+/* Temporizadores de lwIP, vigilancia del enlace (100 ms) y envío del estado */
 void eth_comm_tick_1ms(uint32_t ms)
 {
     lwIPTimer(1U);

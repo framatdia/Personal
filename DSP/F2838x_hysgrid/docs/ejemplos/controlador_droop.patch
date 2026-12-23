@@ -1,0 +1,196 @@
+--- a/ccs/hysgrid_cpu1.projectspec
++++ b/ccs/hysgrid_cpu1.projectspec
+@@ -27,6 +27,7 @@
+     <file action="link" path="../ctrl_lib/ctrl_sync.c" targetDirectory="ctrl_lib" />
+     <file action="link" path="../ctrl_lib/ctrl_current.c" targetDirectory="ctrl_lib" />
+     <file action="link" path="../ctrl_lib/ctrl_vsg.c" targetDirectory="ctrl_lib" />
++    <file action="link" path="../ctrl_lib/ctrl_droop.c" targetDirectory="ctrl_lib" />
+     <file action="link" path="../ctrl_lib/ctrl_aux.c" targetDirectory="ctrl_lib" />
+     <file action="link" path="../ctrl_lib/ctrl.h" targetDirectory="ctrl_lib" />
+     <file action="link" path="../ctrl_lib/ctrl_types.h" targetDirectory="ctrl_lib" />
+--- a/ccs/hysgrid_cpu2.projectspec
++++ b/ccs/hysgrid_cpu2.projectspec
+@@ -27,6 +27,7 @@
+     <file action="link" path="../ctrl_lib/ctrl_sync.c" targetDirectory="ctrl_lib" />
+     <file action="link" path="../ctrl_lib/ctrl_current.c" targetDirectory="ctrl_lib" />
+     <file action="link" path="../ctrl_lib/ctrl_vsg.c" targetDirectory="ctrl_lib" />
++    <file action="link" path="../ctrl_lib/ctrl_droop.c" targetDirectory="ctrl_lib" />
+     <file action="link" path="../ctrl_lib/ctrl_aux.c" targetDirectory="ctrl_lib" />
+     <file action="link" path="../ctrl_lib/ctrl.h" targetDirectory="ctrl_lib" />
+     <file action="link" path="../ctrl_lib/ctrl_types.h" targetDirectory="ctrl_lib" />
+--- a/common/app_config.c
++++ b/common/app_config.c
+@@ -70,6 +70,11 @@
+     g->sw_j_inv      = 2.03f;
+     g->sw_d_p        = 12.15f;
+ 
++    /* Droop */
++    g->dr_mp         = 0.01f;       /* 1 % de frecuencia por pu de P          */
++    g->dr_nq         = 0.05f;       /* 5 % de tensión por pu de Q             */
++    g->dr_wf         = 60.0f;
++
+     /* STATCOM */
+     g->st_kp_dc      = 0.15f;
+     g->st_ki_dc      = 1.5f;
+@@ -117,6 +122,7 @@
+         g->vsg_kp_q = 0.001626345597f;  g->vsg_ki_q = 0.1626345597f;
+         break;
+     case CTRL_PI_VSG_VC:
++    case CTRL_DROOP_VC:
+         g->vsg_xv = 0.025f; g->vsg_rv = 0.0f;
+         g->vsg_kp_q = 0.1f; g->vsg_ki_q = 10.0f;
+         break;
+--- a/common/app_config.h
++++ b/common/app_config.h
+@@ -143,6 +143,7 @@
+ #define CTRL_S_CC           14U  /* swing + corriente virtual + CTRL1          */
+ #define CTRL_PI_VSG_VC      15U  /* PI-VSG + CTRL2                             */
+ #define CTRL_PI_VSG_OL      16U  /* PI-VSG en lazo abierto                     */
++#define CTRL_DROOP_VC       17U  /* droop P-f y Q-V + CTRL2                    */
+ 
+ #define CONV1_CTRL_DEFAULT  CTRL_PI_VSG_VC
+ #define CONV2_CTRL_DEFAULT  CTRL_PI_VSG_VC
+@@ -228,6 +229,11 @@
+     float sw_j_inv;         /* 1/(kg m^2)      inversa de la inercia (swing)  */
+     float sw_d_p;           /* N m s/rad       amortiguamiento (swing)        */
+ 
++    /* Droop [17] */
++    float dr_mp;            /* pu w/pu P    estatismo P-f                     */
++    float dr_nq;            /* pu V/pu Q    estatismo Q-V                     */
++    float dr_wf;            /* rad/s        filtro de la potencia medida      */
++
+     /* STATCOM: PI de la tensión de bus, da la iq de referencia [11] */
+     float st_kp_dc;         /* A/V                                            */
+     float st_ki_dc;         /* A/(V s)                                        */
+--- a/ctrl_lib/ctrl.c
++++ b/ctrl_lib/ctrl.c
+@@ -29,7 +29,8 @@
+ {
+     return (uint16_t)((m == CTRL_PI_VSG_CC) || (m == CTRL_PI_VSG_VC) ||
+                       (m == CTRL_PI_VSG_OL) || (m == CTRL_S_OL) ||
+-                      (m == CTRL_S_VC)      || (m == CTRL_S_CC));
++                      (m == CTRL_S_VC)      || (m == CTRL_S_CC) ||
++                      (m == CTRL_DROOP_VC));
+ }
+ 
+ /* Lista de modos implementados. Uno que no esté aquí no se puede pedir por CAN ni
+@@ -42,7 +43,7 @@
+     case CTRL_CC_PQ:     case CTRL_PI_VSG_CC: case CTRL_CC_AB:
+     case CTRL_VC_DQ:     case CTRL_STATCOM:   case CTRL_S_OL:
+     case CTRL_S_VC:      case CTRL_S_CC:      case CTRL_PI_VSG_VC:
+-    case CTRL_PI_VSG_OL:
++    case CTRL_PI_VSG_OL: case CTRL_DROOP_VC:
+         return 1U;
+     default:            /* 5, 6, 7: DC/DC, no existe en esta placa */
+         return 0U;
+@@ -81,6 +82,8 @@
+     memset(&x->pr3_be, 0, sizeof(res_state_t));
+     memset(&x->pr3_n,  0, sizeof(res_state_t));
+ 
++    x->dr_pf   = 0.0f;
++    x->dr_qf   = 0.0f;
+     x->st_int  = 0.0f;
+     x->p_ref_r = 0.0f;
+     x->q_ref_r = 0.0f;
+@@ -163,7 +166,8 @@
+     /* 4 y 14 no: su corriente virtual es inestable en isla con carga resistiva */
+     const uint32_t mode = x->cfg.ctrl_mode;
+     const uint16_t vform = (uint16_t)((mode == CTRL_S_OL) || (mode == CTRL_S_VC) ||
+-                                      (mode == CTRL_PI_VSG_VC) || (mode == CTRL_PI_VSG_OL));
++                                      (mode == CTRL_PI_VSG_VC) || (mode == CTRL_PI_VSG_OL) ||
++                                      (mode == CTRL_DROOP_VC));
+     const float vpk = BS_V_DEAD_PU * V_BASE_PK, vrms = 0.707106781f * vpk;
+ 
+     if (run == 0U)
+@@ -324,6 +328,11 @@
+         }
+         break;
+ 
++    case CTRL_DROOP_VC:         /* 17: droop + lazo de tensión */
++        droop_step(x, p_tot, q_tot, run, &vo);
++        vc_dq_step(x, vo.vd_ref, vo.vq_ref, vo.omega, run, &eta_d, &eta_q);
++        break;
++
+     case CTRL_NONE:
+     default:
+         use_dq = 0U;
+--- a/ctrl_lib/ctrl.h
++++ b/ctrl_lib/ctrl.h
+@@ -67,6 +67,9 @@
+ void  swing_step(conv_ctx_t *x, float p_ref_w, float q_ref_var,
+                  uint16_t run, vsg_out_t *o);
+ 
++void  droop_step(conv_ctx_t *x, float p_ref_pu, float q_ref_pu,
++                 uint16_t run, vsg_out_t *o);
++
+ float statcom_iq_ref(conv_ctx_t *x, float vdc_ref, float vdc, uint16_t run);
+ void  open_loop_step(conv_ctx_t *x, float amp, conv_duty_t *out);
+ float pfr_step(const conv_ctx_t *x, float omega);
+--- a/ctrl_lib/ctrl_droop.c
++++ b/ctrl_lib/ctrl_droop.c
+@@ -0,0 +1,53 @@
++/*============================================================================
++ *  ctrl_droop.c  -  Formación de red por estatismo (droop), modo 17
++ *
++ *  omega = omega_b (1 + mp (P* - Pf))      E = E0 (bs_k + nq (Q* - Qf))
++ *  Pf y Qf son la potencia medida con un filtro de primer orden (dr_wf). La
++ *  tensión interna, menos la caída en la impedancia virtual, es la consigna del
++ *  lazo de tensión CTRL2. Potencias, ganancias e impedancia en pu.
++ *===========================================================================*/
++#include "ctrl.h"
++#include "ctrl_math.h"
++
++CTRL_RAMFUNC
++void droop_step(conv_ctx_t *x, float p_ref_pu, float q_ref_pu,
++                uint16_t run, vsg_out_t *o)
++{
++    const ctrl_gains_t *g = &x->cfg.g;
++    const float kv = 1.0f / V_BASE_PK, ki = 1.0f / x->i_base;
++    const float vd = x->vd * kv, vq = x->vq * kv;
++    const float id = x->id * ki, iq = x->iq * ki;
++    const float rv = g->vsg_rv, xv = g->vsg_xv, e0 = g->vsg_e0;
++    const float k = g->dr_wf * x->ts;
++    float omega, e_q;
++
++    /* Potencia filtrada */
++    x->dr_pf += k * ((vd * id + vq * iq) - x->dr_pf);
++    x->dr_qf += k * ((vq * id - vd * iq) - x->dr_qf);
++    o->p_pu = x->dr_pf;
++    o->q_pu = x->dr_qf;
++
++    /* Parado: sigue a la red. En marcha: estatismo P-f y Q-V */
++    omega = (run != 0U) ? (x->omega_b * (1.0f + g->dr_mp * (p_ref_pu - x->dr_pf)))
++                        : x->pll_omega;
++    e_q = x->bs_k;                  /* rampa del arranque en isla; 1 si no la hay */
++    if ((run != 0U) && (x->bs_active == 0U))
++    {
++        e_q += g->dr_nq * (q_ref_pu - x->dr_qf);
++    }
++
++    /* Ángulo: el de este ciclo se usa en la Park del siguiente */
++    x->vsg_theta = wrap_2pi(x->vsg_theta);
++    x->vsg_sin   = sinf(x->vsg_theta);
++    x->vsg_cos   = cosf(x->vsg_theta);
++    o->theta     = x->vsg_theta;
++    x->vsg_theta += omega * x->ts;
++    x->vsg_omega = omega;
++    o->omega     = omega;
++    vsg_omega_filter(x);            /* la frecuencia que mira la protección */
++
++    /* Consigna de tensión del condensador (tensión en el eje -q) */
++    o->e_q    = -e_q * e0;
++    o->vd_ref = (       -rv * id + xv * iq) * e0;
++    o->vq_ref = (-e_q  + rv * iq - xv * id) * e0;
++}
+--- a/ctrl_lib/ctrl_types.h
++++ b/ctrl_lib/ctrl_types.h
+@@ -139,6 +139,9 @@
+     float bs_k;             /* tensión interna, 0..1 de vsg_e0              */
+     float bs_t;             /* s desde que acabó la rampa                   */
+ 
++    /* Droop */
++    float dr_pf, dr_qf;     /* pu, potencia filtrada                         */
++
+     /* Alfa-beta PR */
+     res_state_t pr_al, pr_be, pr_n, pr3_al, pr3_be, pr3_n;
+     float pr_c1, pr_tc1;    /* 2cos(wTs), Ts*cos(wTs), fundamental          */

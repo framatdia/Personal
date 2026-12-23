@@ -1,0 +1,89 @@
+/*============================================================================
+ *  hysgrid.gel  -  Menú "Hysgrid" de CCS para los ensayos a mano
+ *
+ *  Uso: depurar con tests/ccs/hysgrid_sin_gel.ccxml, conectar SOLO CPU1, cargar
+ *  los símbolos de build/out/cpu1/cpu1.out y abrir este archivo desde
+ *  Tools > GEL Files > (botón derecho) Load GEL. Las órdenes salen en
+ *  Scripts > Hysgrid. Se explican en docs/guia_ensayos.pdf.
+ *===========================================================================*/
+menuitem "Hysgrid";
+
+/* Reinicia el DSP y arranca los tres núcleos desde la flash, sin depender del
+ * interruptor de boot de la controlCARD (usa el arranque de emulación).      */
+hotmenu Arrancar_desde_flash()
+{
+    GEL_Halt();
+    GEL_Reset();
+    *(unsigned long *)0xD00 = 0x5AFFFFFF;       /* EMU-BOOTPIN-CONFIG: clave   */
+    *(unsigned long *)0xD04 = 0x00000003;       /* EMU-BOOTDEF: flash          */
+    GEL_Run();
+}
+
+/* CPU1 parada en reset: CPU2 y CM también quedan en reset y no se transmite
+ * nada. Hacerlo SIEMPRE antes de cargar un modelo en el HIL101.              */
+hotmenu Parar_en_reset()
+{
+    GEL_Halt();
+    GEL_Reset();
+}
+
+/* Lleva a los dos convertidores lo que se haya cambiado en g_cfg */
+hotmenu Aplicar_configuracion()
+{
+    g_cfg.seq = g_cfg.seq + 1;
+}
+
+/* Registrador interno: 8 variables x 1000 muestras de 50 us x g_log.dec */
+hotmenu Registrador_conv1()
+{
+    g_log.arm = 0;
+    g_log.src[0] = &g_ctx1.mon.id;     g_log.src[1] = &g_ctx1.mon.iq;
+    g_log.src[2] = &g_ctx1.mon.vd;     g_log.src[3] = &g_ctx1.mon.vq;
+    g_log.src[4] = &g_ctx1.mon.p;      g_log.src[5] = &g_ctx1.mon.q;
+    g_log.src[6] = &g_ctx1.mon.omega;  g_log.src[7] = &g_meas1.vdc;
+}
+hotmenu Registrador_conv2()
+{
+    g_log.arm = 0;
+    g_log.src[0] = &g_ipc_c2_c1.mon.id;     g_log.src[1] = &g_ipc_c2_c1.mon.iq;
+    g_log.src[2] = &g_ipc_c2_c1.mon.vd;     g_log.src[3] = &g_ipc_c2_c1.mon.vq;
+    g_log.src[4] = &g_ipc_c2_c1.mon.p;      g_log.src[5] = &g_ipc_c2_c1.mon.q;
+    g_log.src[6] = &g_ipc_c2_c1.mon.omega;  g_log.src[7] = &g_meas1.vdc;
+}
+/* Registra ya (trig = 0). Para esperar un evento, poner g_log.trig a mano */
+hotmenu Registrador_disparar()
+{
+    g_log.active = 0;  g_log.done = 0;  g_log.trig = 0;  g_log.arm = 1;
+}
+
+/* ---- Órdenes para ensayos concretos (docs/guia_ensayos.pdf) ------------- */
+
+/* T04: saca una tensión por el DAC-B, que comparte pin con ADCINA1.
+ * Se quita reiniciando el DSP.                                              */
+dialog DAC_en_ADCINA1(mv "Tension en mV (0 a 3000)")
+{
+    GEL_Halt();
+    ST1 = ST1 | 0x40;                                                   /* EALLOW */
+    *(unsigned long *)0x5D342 = *(unsigned long *)0x5D342 | 0x70000;    /* PCLKCR16: reloj de los DAC */
+    *(unsigned int *)0x5C11 = 1;                                        /* DACCTL: referencia VREFHI  */
+    *(unsigned int *)0x5C14 = 1;                                        /* DACOUTEN                   */
+    *(unsigned int *)0x5C13 = ((long)mv * 512L) / 375L;                 /* DACVALS: 4096 = 3 V        */
+    GEL_Run();
+}
+
+/* T07: deja CPU2 en reset. CPU1 tiene que detectarlo (fallo 11) */
+hotmenu Parar_CPU2()
+{
+    *(unsigned long *)0x5D122 = 0xA5A50001;                             /* CPU2RESCTL */
+}
+
+/* T10: reinicia el dispositivo entero, como al dar tensión, con arranque
+ * desde flash. Después hay que desconectar CPU1 para que siga sola.         */
+hotmenu Reiniciar_dispositivo()
+{
+    GEL_Halt();
+    *(unsigned long *)0xD00 = 0x5AFFFFFF;
+    *(unsigned long *)0xD04 = 0x00000003;
+    ST1 = ST1 | 0x40;                                                   /* EALLOW */
+    *(unsigned long *)0x5D370 = 0xA5A50002;                             /* SIMRESET.XRSn */
+}

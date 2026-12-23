@@ -1,0 +1,471 @@
+\documentclass[10pt,a4paper]{article}
+\input{estilo}
+\newcommand{\ens}[1]{\cod{#1}}
+% Ficha de cada ensayo: modelo, configuración del HIL, panel, script
+\newcommand{\ficha}[4]{\par\smallskip{\small\begin{tabular}{@{}>{\bfseries}l@{\ \ }l@{\qquad}>{\bfseries}l@{\ \ }l@{}}\toprule Modelo & #1 & Configuración & #2\\ Panel & #3 & Script & \cod{#4}\\\bottomrule\end{tabular}}\par\smallskip}
+\newcommand{\res}{\par\smallskip\textbf{Resultado esperado.}\ }
+\title{\textbf{Guía de los ensayos en el HIL}\\[3pt]\large Cómo repetir a mano cada ensayo del firmware \cod{F2838x\_hysgrid}\\ con Typhoon HIL Control Center y Code Composer Studio}
+\author{}\date{Diciembre de 2026}
+\begin{document}
+\maketitle
+\tableofcontents
+\clearpage
+
+\section{Qué hay en la carpeta de ensayos}
+Cada ensayo es un script de Python (\cod{tests/hil/tNN\_*.py}). Esta guía explica cómo hacer lo mismo a mano: Typhoon hace de planta y de maestro CAN y Ethernet, y Code Composer Studio (CCS) sirve para arrancar el DSP y ver o cambiar variables. Los resultados que se citan son los medidos en diciembre de 2026 y están completos en \cod{tests/informe/informe.pdf}.
+
+\subsection{Archivos}
+{\small\begin{longtable*}{@{}L{0.31\linewidth}L{0.65\linewidth}@{}}\toprule
+Archivo (en \cod{tests/}) & Para qué sirve\\\midrule\endhead\bottomrule\endfoot
+\multicolumn{2}{@{}l}{\textbf{Para ensayar a mano}}\\
+\cod{models/*.tse} & Modelos de Typhoon. Se abren con el Schematic Editor\\
+\cod{models/* Target files/} & Modelos compilados (\cod{.cpd}), los que carga HIL SCADA. No están en git: hay que compilarlos una vez (sección~\ref{s:compilar})\\
+\cod{scada/<modelo>.runx} & Ajustes del HIL para cada modelo: salidas analógicas y digitales\\
+\cod{scada/io.cus}, \cod{red.cus}, \cod{isla.cus} & Paneles de HIL SCADA con todos los mandos\\
+\cod{ccs/hysgrid\_sin\_gel.ccxml} & Conexión de CCS con la controlCARD\\
+\cod{ccs/hysgrid.gel} & Menú \men{Hysgrid} de CCS: arrancar, parar, aplicar configuración, registrador\\
+\multicolumn{2}{@{}l}{\textbf{Ensayos automáticos}}\\
+\cod{hil/t01\_dsp.py} \ldots{} \cod{t12\_*.py} & Un script por ensayo. La cabecera dice qué hace, qué necesita y qué guarda\\
+\cod{hil/todo.sh} & Todos los ensayos seguidos, unos 35 minutos\\
+\cod{hil/rig.py} & Lo común: conexionado, carga de modelos, órdenes y capturas\\
+\cod{hil/dsp.py}, \cod{dss/dbg\_server.js} & Acceso a las variables del DSP por el depurador\\
+\cod{hil/hil\_config.py} & Cambia la configuración del HIL101 (1 o 3)\\
+\cod{hil/build\_models.py}, \cod{build\_panels.py} & Generan los modelos, los paneles y los ajustes\\
+\cod{build\_flash.sh}, \cod{dss/flash.js} & Compilar y grabar los tres núcleos\\
+\multicolumn{2}{@{}l}{\textbf{Resultados}}\\
+\cod{results/} & Cifras (\cod{.json}) y formas de onda (\cod{.npz}) de cada ensayo\\
+\cod{informe/} & Informe de resultados y el script que dibuja sus figuras\\
+\end{longtable*}}
+
+\subsection{Modelos}\label{s:modelos}
+{\small\begin{longtable*}{@{}L{0.20\linewidth}L{0.15\linewidth}L{0.10\linewidth}L{0.47\linewidth}@{}}\toprule
+Modelo & Configuración & Panel & Contenido\\\midrule\endhead\bottomrule\endfoot
+\cod{io\_a} & Pro 1 & \cod{io} & Sin planta. Señales de prueba y analizadores de PWM de las ramas 1 a 4\\
+\cod{io\_b} & Pro 1 & \cod{io} & Igual, con las ramas 5 a 8\\
+\cod{io\_c} & Pro 1 & \cod{io} & Igual, con el desfase entre ramas y con el sincronismo\\
+\cod{planta\_red\_1}, \cod{\_2} & Pro 3 & \cod{red} & Los dos convertidores conectados a red\\
+\cod{planta\_isla\_1}, \cod{\_2} & Pro 3 & \cod{isla} & Los dos convertidores con carga de 15~$\Omega$ por fase\\
+\end{longtable*}}
+El número final de las plantas es el convertidor que tiene modelada la cuarta rama (la del neutro). Planta: filtro de 1,25~mH + 4~µF con 10~$\Omega$ + 1,25~mH, bobina de neutro de 3~mH, red de 230~V y 50~Hz con 0,1~$\Omega$ + 0,97~mH, y bus de 2$\times$2200~µF alimentado por una fuente con 1~$\Omega$ y límite de 60~A. Los valores se cambian en el Schematic Editor, en \men{Model\sig Model initialization}.
+
+\section{Preparar el banco (una vez)}
+\subsection{Material}
+\begin{itemize}
+\item HIL101 con la interfaz HIL DSP 180 y la controlCARD TMDSCNCD28388D, los dos por USB al ordenador.
+\item CAN y Ethernet del HIL conectados a los de la interfaz.
+\item Typhoon HIL Control Center 2026.4 y CCS 12.8.1.
+\end{itemize}
+
+\subsection{Compilar y grabar el firmware}
+En Git Bash, desde \cod{F2838x\_hysgrid}:
+\begin{lstlisting}
+tests/build_flash.sh        # compila para el Typhoon y graba los tres núcleos
+\end{lstlisting}
+También se puede hacer desde CCS (sección 3.3 de \cod{docs/manual\_uso.pdf}).
+
+\subsection{Compilar los modelos}\label{s:compilar}
+Solo hace falta si no existe la carpeta \cod{<modelo> Target files}, o si se cambia un modelo.
+\begin{enumerate}
+\item En el Control Center, abrir \men{Schematic Editor} y después \men{File\sig Open}, con \cod{tests/models/<modelo>.tse}.
+\item \men{Model\sig Compile model} (F5). El resultado sale en la pestaña \men{Output}.
+\end{enumerate}
+
+\subsection{Configuración del HIL101}\label{s:config}
+Los modelos \cod{io\_*} necesitan la configuración \men{Pro 1}, y las plantas, la \men{Pro 3}. Si no coincide, al cargar sale \emph{Compatibility problem: HIL with the required configuration cannot be found}.
+\begin{enumerate}
+\item Parar el DSP en reset (sección~\ref{s:ccs}) y cerrar HIL SCADA. Mientras esté abierto, el Device Manager no detecta el HIL.
+\item En el Control Center, abrir \men{Device Manager} y seleccionar la fila del HIL101 en \men{Detected devices}.
+\item Pulsar el cuarto icono de la barra (un chip con una rueda dentada).
+\item Elegir la configuración (figura~\ref{f:config}) y pulsar \men{Change Configuration}. Tarda entre uno y varios minutos. No desconectar el HIL mientras tanto.
+\end{enumerate}
+\begin{figure}[h]\centering\includegraphics[width=0.5\linewidth]{config_hil}\caption{Cambio de configuración del HIL101.}\label{f:config}\end{figure}
+
+\subsection{Conectar CCS}\label{s:ccs}
+\begin{enumerate}
+\item Abrir la vista \men{Target Configurations}, importar \cod{tests/ccs/hysgrid\_sin\_gel.ccxml} y lanzarla.
+\item Conectar \textbf{solo CPU1} (\men{Connect Target}).
+\item Cargar los símbolos, sin grabar: \men{Run\sig Load\sig Load Symbols}, con \cod{build/out/cpu1/cpu1.out}.
+\item \men{Tools\sig GEL Files}, botón derecho, \men{Load GEL}, con \cod{tests/ccs/hysgrid.gel}. Aparece el menú \men{Scripts\sig Hysgrid}:
+\end{enumerate}
+{\small\begin{longtable*}{@{}L{0.27\linewidth}L{0.68\linewidth}@{}}\toprule
+Orden & Qué hace\\\midrule\endhead\bottomrule\endfoot
+\men{Arrancar\_desde\_flash} & Reinicia el DSP y arranca los tres núcleos\\
+\men{Parar\_en\_reset} & Deja el DSP callado. Hacerlo antes de cargar un modelo\\
+\men{Aplicar\_configuracion} & Aplica lo que se haya cambiado en \cod{g\_cfg}\\
+\men{Registrador\_conv1}, \men{\_conv2} & Elige las ocho variables que se registran\\
+\men{Registrador\_disparar} & Registra en ese momento\\
+\men{DAC\_en\_ADCINA1} & Solo T04: saca una tensión por el DAC-B\\
+\men{Parar\_CPU2} & Solo T07: deja CPU2 en reset\\
+\men{Reiniciar\_dispositivo} & Solo T10: reinicio completo, como al dar tensión\\
+\end{longtable*}}
+\begin{ojo}
+Al conectar CCS, CPU1 se para. Si un convertidor está en marcha, acaba en fallo~9. Por eso se conecta \textbf{antes} de dar marcha y se deja conectado hasta el final. Tampoco se deben usar puntos de parada en marcha.
+\end{ojo}
+CCS y los scripts de Python usan el mismo depurador: hay que desconectar uno antes de usar el otro.
+
+\section{Procedimiento común}\label{s:comun}
+Todos los ensayos empiezan y acaban igual.
+
+\subsection{Puesta en marcha}
+\begin{enumerate}
+\item \textbf{CCS:} \men{Scripts\sig Hysgrid\sig Parar\_en\_reset}. Si el HIL101 recibe tramas mientras carga un modelo, puede reiniciarse.
+\item \textbf{HIL SCADA:} \men{Load Model}, con \cod{tests/models/<modelo> Target files/<modelo>.cpd}.
+\item Cargar los ajustes: \men{Model\sig Load Model settings}, con \cod{tests/scada/<modelo>.runx}. Sin ellos el DSP no recibe medidas.
+\item Abrir el panel: \men{Panel\sig Open Panel}, con \cod{io.cus}, \cod{red.cus} o \cod{isla.cus}. Arriba a la derecha tiene que poner \men{ACTIVE}.
+\item Arrancar la simulación con el triángulo verde.
+\item \textbf{CCS:} \men{Scripts\sig Hysgrid\sig Arrancar\_desde\_flash}. En el panel, \men{latido} empieza a contar cuando se activa \men{can\_en}.
+\item \textbf{Panel:} \men{Preparar (READY)}. Activa el CAN, pone las consignas a 0, rearma y habilita. Los dos convertidores quedan en \textbf{READY}.
+\end{enumerate}
+
+\subsection{Dar marcha}
+\begin{enumerate}
+\item Elegir \men{modo1} o \men{modo2} con el convertidor parado. \men{0 (no cambiar)} deja el que tuviera.
+\item Si el ensayo cambia algo en \cod{g\_cfg}, hacerlo \textbf{después} de elegir el modo, porque pedir otro modo recarga límites y ganancias. Terminar con \men{Aplicar\_configuracion}.
+\item \men{Marcha 1}, \men{Marcha 2} o \men{Marcha 1 y 2}. El estado pasa a \textbf{RUN}.
+\item Escribir las consignas y validar cada una con \textbf{Intro}. Mientras no se valida, el número se ve en rojo.
+\end{enumerate}
+Si no arranca, el motivo sale en \men{No listo}. Si dispara, sale en \men{Fallo}. Para rearmar, \men{Preparar}.
+
+\subsection{Terminar}
+\men{Parar}, \men{OFF}, \men{Parar\_en\_reset} en CCS y cuadrado rojo en HIL SCADA. Al cerrar pregunta si se guarda el panel: contestar que no.
+
+\subsection{Los paneles}
+\begin{figure}[h]\centering\includegraphics[width=\linewidth]{panel_red}\caption{Panel \cod{red.cus} con el convertidor 1 en CC\_PQ, 0,4~pu de P y 0,2~pu de Q. El de isla es igual, sin las redes.}\label{f:red}\end{figure}
+\begin{figure}[h]\centering\includegraphics[width=\linewidth]{panel_io}\caption{Panel \cod{io.cus} con los dos convertidores en lazo abierto (ensayo T02).}\label{f:io}\end{figure}
+
+Signos y unidades: \cod{p} y \cod{q} en pu de 20~kVA, positivas hacia la red. \cod{iq} negativa entrega P e \cod{id} negativa entrega Q. \cod{id}, \cod{iq} en A y tensiones en V de pico, salvo donde pone rms.
+
+\begin{itemize}
+\item \men{Bus de continua}: \cod{Vdc\_fuente} es la tensión de la fuente; \cod{Vdc\_on} a 0 la desconecta.
+\item \men{Red 1}, \men{Red 2}: escribir V, f y rampa y pulsar \men{Aplicar}. \men{Red nominal} vuelve a 230~V y 50~Hz.
+\item \men{Protecciones}: elegir \men{Canal} aunque ya ponga el que se quiere, porque es al elegirlo cuando se conecta la señal.
+\end{itemize}
+
+\subsection{Ver formas de onda en HIL SCADA}\label{s:captura}
+Doble clic en el icono del osciloscopio. En el desplegable:
+\begin{itemize}
+\item \men{Scope}: imagen continua. Para régimen permanente.
+\item \men{Capture}: una captura larga. \men{T} espera al disparo, \men{F} captura ya y \men{S} para. \men{Time interval} es la duración. El disparo se define en el icono de al lado (figura~\ref{f:cap}, izquierda). Las señales ya están puestas.
+\end{itemize}
+\begin{figure}[h]\centering\raisebox{2.2cm}{\includegraphics[width=0.27\linewidth]{disparo}}\hfill\includegraphics[width=0.66\linewidth]{captura}\caption{Disparo a 35~A con la señal \cod{sa} y captura de una sobrecorriente en I1a (ensayo T07): la PWM se apaga al cruzar el umbral.}\label{f:cap}\end{figure}
+
+\subsection{Ver y cambiar variables en CCS}\label{s:vars}
+En la vista \men{Expressions}, con \men{Continuous Refresh}. Las variables son de CPU1; las del convertidor 2 llegan en \cod{g\_ipc\_c2\_c1}.
+{\small\begin{longtable*}{@{}L{0.25\linewidth}L{0.33\linewidth}L{0.35\linewidth}@{}}\toprule
+Qué & Convertidor 1 & Convertidor 2\\\midrule\endhead\bottomrule\endfoot
+Estado, fallo, motivo & \cod{g\_fsm1} & \cod{g\_ipc\_c2\_c1.state}, \cod{.fault}, \cod{.not\_ready}\\
+Medidas y potencias & \cod{g\_ctx1.mon} & \cod{g\_ipc\_c2\_c1.mon}\\
+Configuración & \cod{g\_cfg.conv[0]} & \cod{g\_cfg.conv[1]}\\
+Consignas recibidas & \cod{g\_ipc\_cm\_c1.xxx[0]} & \cod{g\_ipc\_cm\_c1.xxx[1]}\\
+\end{longtable*}}
+
+\apar{Registrador del DSP} Guarda ocho variables con 1000 muestras. Es lo mejor para los escalones, porque enseña lo que ve el control.
+\begin{enumerate}
+\item \men{Registrador\_conv1} o \men{\_conv2}: \cod{id}, \cod{iq}, \cod{vd}, \cod{vq}, P, Q, $\omega$ y $V_{dc}$, en ese orden.
+\item \cod{g\_log.dec}: muestras de control entre datos. Con 4 dura 0,2~s; con 12, 0,6~s; con 60, 3~s.
+\item Para un escalón: \men{Registrador\_disparar} y enseguida validar la consigna. Con prisa es más fácil usar un \cod{dec} mayor.\\
+Para un arranque: \cod{g\_log.trig} = 1 (convertidor 1) o 2 (convertidor 2), \cod{g\_log.done} = 0, \cod{g\_log.arm} = 1, y dar marcha.
+\item Con \cod{g\_log.done} = 1: \men{Tools\sig Graph\sig Single Time}, dirección \cod{\&g\_log\_data[0][k]} (k = variable, de 0 a 7), tamaño 1000, \men{Index Increment} 8, \men{32 bit floating point} y frecuencia 20000/\cod{dec}.
+\end{enumerate}
+
+\section{Ensayos sin planta (Pro 1)}
+
+\subsection{T01. Arranque y reloj}
+\ficha{ninguno}{cualquiera}{ninguno}{t01\_dsp.py}
+Comprueba que los tres núcleos arrancan siempre y que la interrupción de control va a 20~kHz. No usa el HIL.
+\begin{enumerate}
+\item \men{Arrancar\_desde\_flash}, diez veces. En cada una mirar \cod{g\_cpu2\_boot\_ok}, \cod{g\_cpu2\_dead} y que \cod{g\_ipc\_c2\_c1.seq\_done} sube.
+\item Reloj: en \men{Memory Browser}, ver las direcciones \cod{0x5D208} (CLKSRCCTL1), \cod{0x5D216} (SYSPLLSTS) y \cod{0x5D220} (AUXPLLSTS).
+\item Frecuencia: anotar \cod{g\_isr\_count}, esperar 40~s con cronómetro y volver a anotar. Dividir la diferencia entre el tiempo.
+\end{enumerate}
+\res \cod{g\_cpu2\_boot\_ok} = 1 y \cod{g\_cpu2\_dead} = 0 en los 10 arranques. CLKSRCCTL1 = 0 (oscilador interno). 20\,002~Hz; a mano, el error del cronómetro es de un 1~\%. \cod{g\_adc\_ovf} y \cod{g\_dma\_late} siguen a 0.
+
+\subsection{T02. Periféricos}
+\ficha{\cod{io\_a} (PWM: también \cod{io\_b}, \cod{io\_c})}{Pro 1}{\cod{io.cus}}{t02\_io.py}
+
+\apar{CAN}
+\begin{enumerate}
+\item \men{OFF}, para que no arranque nada. Con \men{can\_en} marcado, escribir en \men{Consignas}: p1 0,123; q1 $-$0,456; id1 12,34; iq1 $-$23,45; p2 $-$0,789; q2 0,321; id2 $-$5,67; iq2 6,78; vdc\_ref 712,3; eta 0,625; vd\_ref $-$101,5; vq\_ref $-$325,2.
+\item En CCS, comparar con \cod{g\_ipc\_cm\_c1}: \cod{p\_ref\_pu}, \cod{q\_ref\_pu}, \cod{id\_ref}, \cod{iq\_ref}, \cod{vdc\_ref}, \cod{eta\_ol}, \cod{vd\_ref}, \cod{vq\_ref}.
+\item Tramas: ver cuánto sube \cod{g\_ipc\_cm\_c1.rx\_count} en 20~s.
+\item Pérdida: \men{Preparar} y, en READY, desmarcar \men{can\_en}.
+\end{enumerate}
+\res Los valores coinciden. 8000 tramas en 20~s. Al quitar el CAN, los dos pasan a OFF y \cod{g\_comm\_timeout} = 1.
+
+\apar{Ethernet}
+\begin{enumerate}
+\item Desmarcar \men{can\_en} y marcar \men{eth\_en}. Escribir otras consignas y compararlas igual.
+\item Ver cuánto sube \cod{g\_ipc\_cm\_c1.eth\_rx\_count} en 20~s, y \cod{g\_ipc\_cm\_c1.src}.
+\item Prioridad: marcar \men{can\_en} sin quitar \men{eth\_en}; después desmarcarlo.
+\end{enumerate}
+\res 2001 tramas en 20~s, \cod{src} = 2. Con el CAN activo, \cod{src} = 1 y \cod{eth\_rx\_ignored} sube unas 100 por segundo. Al quitarlo vuelve a 2. El grupo \men{Estado} del panel llega por CAN: sin CAN no se actualiza.
+
+\apar{Entradas y salidas digitales}
+\begin{enumerate}
+\item En \men{Entradas digitales}, marcar y desmarcar cada fallo de rama y mirar \cod{g\_drv\_faults}.
+\item \men{Preparar} y ver \cod{HIL0 digital input 19} y \cod{20} (habilitación de cada convertidor) en el osciloscopio, añadiéndolas en \men{Signals}. Repetir en \men{OFF}.
+\item En READY, marcar \men{Seta}.
+\end{enumerate}
+\res La rama $n$ activa el bit $n-1$. Habilitaciones a 1 en READY y a 0 en OFF. Con la seta, los dos en OFF, \men{No listo} = 12 y \cod{g\_estop} = 1. Los LED 1 y 2 parpadean; el 3 y el 4 están apagados.
+
+\apar{ADC}
+\begin{enumerate}
+\item \men{OFF}. En \men{Tensión en los pines del ADC}, \men{Todas a 1,5 V}.
+\item Elegir una AO, escribir 0,1; 0,5; 1; 1,5; 2; 2,5 y 2,9~V y leer su canal en \cod{g\_raw}: V = cuentas $\cdot$ 3/4096. La correspondencia está en la tabla~\ref{t:ao}.
+\end{enumerate}
+\res Error de ganancia entre $-$1,04 y 0,46~\% y desviación de cero entre $-$2,8 y $-$0,4~mV. En magnitudes físicas (\cod{g\_phys}), 1~V son 25~A o 234~V.
+
+\begin{table}[h]\centering\small
+\caption{Salidas analógicas del HIL y canal del DSP (índice de \cod{g\_raw} y \cod{g\_phys}).}\label{t:ao}
+\begin{tabular}{@{}lrrrrrrrrrrrrrrrr@{}}\toprule
+AO & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12 & 13 & 14 & 15 & 16\\\midrule
+Señal & I1c & -- & I2a & I2b & I2c & I2n & I1a & I1b & V1a & V1b & V1c & V2a & V2b & V2c & Vdc & I1n\\
+Índice & 2 & -- & 4 & 5 & 6 & 7 & 0 & 1 & 8 & 9 & 10 & 11 & 12 & 13 & 18 & 19\\\bottomrule
+\end{tabular}\end{table}
+
+\apar{PWM}
+\begin{enumerate}
+\item Volver a cargar el \cod{.runx} si se ha hecho la parte del ADC. \men{Preparar}, los dos modos en \men{1 OPEN\_LOOP}, \men{Marcha 1 y 2}, con eta = 0.
+\item Leer \men{Analizadores de PWM}. Con eta = 0,8 el ciclo pasa a variar.
+\item Neutro (r4 en \cod{io\_a}, r8 en \cod{io\_b}): \men{Parar}, \cod{g\_cfg.conv[0].wires} y \cod{[1].wires} = 4, \men{Aplicar\_configuracion} y marcha.
+\item Repetir con \cod{io\_b} y con \cod{io\_c}. Hay que hacer otra vez toda la puesta en marcha.
+\item Sincronismo del ADC: \cod{g\_sync\_min[0]} = 65535 y \cod{g\_sync\_max[0]} = 0 (y lo mismo con \cod{[1]}); esperar 5~s y leerlos.
+\end{enumerate}
+\res 10\,001~Hz, ciclo de 0,490 y tiempo muerto de 0,99 a 1,01~µs en las ocho ramas. Entre los dos convertidores, 0,07° de desfase (20~ns). Sincronismo entre 204 y 207 cuentas (2,04 a 2,07~µs). Las ramas de neutro marcan 0 con 3 hilos.
+
+\subsection{T03. Conexionado de las medidas}
+\ficha{\cod{io\_a}}{Pro 1}{\cod{io.cus}}{t03\_matriz.py}
+\begin{enumerate}
+\item \men{Todas a 1,5 V}. Anotar los 24 valores de \cod{g\_raw}.
+\item Para cada AO: ponerla a 2,5~V, ver qué canal cambia y devolverla a 1,5~V.
+\end{enumerate}
+\res Cada AO mueve solo el canal de la tabla~\ref{t:ao}, unas 1365 cuentas (1~V). La AO2 no mueve ninguno.
+
+\subsection{T04. Por qué la AO2 no llega al ADC}
+\ficha{\cod{io\_a}}{Pro 1}{\cod{io.cus}}{t04\_ao2.py}
+El pin ADCINA1 también es la salida del DAC-B del DSP. Si se saca tensión por él y aparece en una entrada del HIL, el pin está conectado a esa entrada y no a la AO2.
+\begin{enumerate}
+\item \men{OFF} y \men{Todas a 1,5 V}.
+\item En CCS, \men{Scripts\sig Hysgrid\sig DAC\_en\_ADCINA1}, con 500, 1000, 2000 y 2500~mV.
+\item En cada valor, ver \cod{HIL0 analog input 2} en HIL SCADA (hay que añadirla en \men{Signals}) y \cod{g\_raw[3]} en CCS.
+\end{enumerate}
+\res La entrada analógica 2 del HIL sigue al DAC (0,499; 0,998; 1,998 y 2,497~V). El puente R26 de la interfaz conecta el pin a AI2, así que el neutro del convertidor 1 va por la AO16. Reiniciar el DSP al acabar.
+
+\subsection{T07. Protecciones}
+\ficha{\cod{io\_a}}{Pro 1}{\cod{io.cus}}{t07\_prot.py}
+Los dos convertidores funcionan en lazo abierto con eta = 0 y la «corriente» es una senoidal de prueba.
+
+\apar{Por hardware}
+\begin{enumerate}
+\item \men{Preparar}, los dos modos en \men{1 OPEN\_LOOP}.
+\item Para que solo pueda actuar el hardware, en \cod{g\_cfg.conv[0]} y \cod{[1]}: \cod{g.lim\_ipk\_max} = 1000, \cod{g.lim\_vdc\_max} = 2000, \cod{wires} = 4. \men{Aplicar\_configuracion}.
+\item En \men{Protecciones}, elegir \men{Canal}, y dar \men{Marcha 1 y 2}.
+\item Para medir el tiempo: \men{Capture}, disparo con \cod{sa}, flanco de subida, umbral 35, y pulsar \men{T}.
+\item \men{37,5 A a 1 kHz}. Después, \men{0 A} y \men{Preparar} antes del siguiente canal.
+\item Bus: \men{Bus a 880 V}, y volver con \men{Bus a 750 V}.
+\end{enumerate}
+\res Fallo 9 solo en el convertidor del canal; con el bus, en los dos. Los canales con comparador (I1a, I2a, I2c y Vdc) disparan en menos de 10~µs. Los demás (I1b, I1c, I1n, I2b, I2n) suelen tardar hasta 52~µs. En I1c e I1n una medida de cada serie llegó a unos 0,4~ms, porque el pico cayó entre dos muestras. Las capturas del panel solo llevan las ramas 1 a 4; para el convertidor 2 hay que añadir las entradas digitales 5, 11, 6, 12, 14 y 16 en \men{Signals}.
+
+\apar{Por software}
+\begin{enumerate}
+\item \cod{g.lim\_ipk\_max} = 34 y \cod{g.lim\_vdc\_max} = 770 en los dos, dejando \cod{wires} = 4. \men{Aplicar\_configuracion}.
+\item Igual que antes, con \men{34,6 A a 50 Hz} y \men{Bus a 780 V}.
+\end{enumerate}
+\res Fallo 1 con la corriente, solo en su convertidor, y fallo 8 en los dos con el bus.
+
+\apar{Drivers, seta y rearme}
+\begin{enumerate}
+\item Con los dos en marcha, marcar un fallo de rama. Desmarcarlo, \men{Preparar}, marcha y seguir con el siguiente. Acabar con la seta.
+\item Rearme: tras un fallo, desmarcar la causa y esperar. Después pulsar \men{Marcha 1}: no debe hacer nada. Por último, \men{Preparar}.
+\end{enumerate}
+\res Las ramas 1 a 4 paran solo el convertidor 1, y las 5 a 8, el 2 (fallo 9). La seta en marcha para los dos con fallo 9. El fallo no se borra solo ni con la marcha puesta.
+
+\apar{Pérdida de comunicaciones} Con los dos en marcha, desmarcar \men{can\_en}. Como el panel lee el estado por CAN, hay que verlo en CCS.
+\res FAULT con fallo 10 a los 0,6~s.
+
+\apar{CPU2 parada} Con los dos en marcha, \men{Scripts\sig Hysgrid\sig Parar\_CPU2}.
+\res \cod{g\_cpu2\_dead} = 1, convertidor 2 en fallo 11 y sin habilitación. El convertidor 1 sigue en marcha. Hay que reiniciar el DSP para recuperar CPU2.
+
+\subsection{T10. Arranque sin depurador}
+\ficha{\cod{io\_a}}{Pro 1}{\cod{io.cus}}{t10\_arranque.py}
+\begin{enumerate}
+\item Puesta en marcha completa.
+\item En CCS, \men{Scripts\sig Hysgrid\sig Reiniciar\_dispositivo}, \men{Resume} y desconectar CPU1. Un error de conexión en este punto es normal.
+\item A los 4~s, mirar \men{latido} en el panel y pulsar \men{Preparar}.
+\end{enumerate}
+\res \men{latido} vuelve a contar desde cero y los dos llegan a READY, 3 de 3 veces. Con el interruptor de la controlCARD en flash (GPIO72 y GPIO84 a 1) debería bastar con dar tensión, pero esa posición no se ha probado.
+
+\section{Ensayos con red (Pro 3)}
+
+\subsection{T05. Controladores}
+\ficha{\cod{planta\_red\_1} o \cod{\_2}}{Pro 3}{\cod{red.cus}}{t05\_ctrl.py <conv> [modos]}
+Arranque, régimen permanente y escalón de cada controlador, con \cod{Vdc\_fuente} = 730~V. Se ensaya un convertidor cada vez; aquí se escribe el 1.
+\begin{enumerate}
+\item \men{Preparar}, elegir el modo y \men{Marcha 1}. Esperar 2~s.
+\item Dar los escalones de la tabla~\ref{t:esc}, uno después de otro. Para ver el transitorio, el registrador con el \cod{dec} indicado.
+\item Leer P y Q en \men{Medidas del DSP}. \men{Parar} antes de cambiar de modo.
+\end{enumerate}
+\begin{table}[h]\centering\small\caption{Escalones y resultado. P y Q medidas en la planta (convertidor 1 / 2).}\label{t:esc}
+\begin{tabular}{@{}llrrr@{}}\toprule
+Modo & Escalones & \cod{dec} & P (W) & Q (var)\\\midrule
+2 CC\_DQ & iq1 = $-$15; id1 = 10 & 4 & \multicolumn{2}{r}{$-$15,00 A y 10,00 A}\\
+3 CC\_PQ & p1 = 0,4; q1 = 0,2 & 12 & 7969 / 7831 & 3981 / 3684\\
+8 CC\_AB & p1 = 0,4; q1 = 0,2 & 12 & 7972 / 7832 & 3984 / 3688\\
+4 PI\_VSG\_CC & p1 = 0,3; q1 = 0,1 & 60 & 5975 / 5859 & 1989 / 1967\\
+15 PI\_VSG\_VC & p1 = 0,3; q1 = 0,1 & 60 & 5972 / 5872 & 1988 / 1967\\
+16 PI\_VSG\_OL & p1 = 0,3; q1 = 0,1 & 60 & 5981 / 5868 & 1988 / 1967\\
+12 S\_OL & p1 = 0,3; q1 = 0,1 & 60 & 6118 / 6069 & 1987 / 1968\\
+13 S\_VC & p1 = 0,3; q1 = 0,1 & 60 & 6037 / 6052 & 1988 / 1968\\
+14 S\_CC & p1 = 0,3; q1 = 0,1 & 60 & 6043 / 6019 & 1989 / 1968\\
+11 STATCOM & ver abajo & 20 & \multicolumn{2}{r}{bus a 755,0 V}\\\bottomrule
+\end{tabular}\end{table}
+
+\apar{STATCOM (modo 11)} La consigna del bus tiene que llegar antes que la marcha:
+\begin{enumerate}
+\item \men{Preparar}, modo 11, vdc\_ref = 730 y después \men{Marcha 1}.
+\item \cod{Vdc\_on} = 0: el bus queda solo a cargo del convertidor. Esperar 1~s.
+\item vdc\_ref = 755 y después id1 = 10.
+\item \cod{Vdc\_on} = 1 \textbf{antes} de \men{Parar}, para no dejar el bus sin nadie que lo sujete.
+\end{enumerate}
+\res Los modos de corriente no sobrepasan la consigna y tardan unos 0,4~s, que es su rampa. El 4 la sobrepasa un 18~\%. El STATCOM, un 26~\% del escalón (unos 6~V), y tarda 265~ms. La Q del convertidor 2 sale más baja en CC\_PQ y CC\_AB por la regulación Q-V (ensayo T11).
+
+\subsection{T08. Lazos externos, perturbaciones y neutro}
+\ficha{\cod{planta\_red\_1} o \cod{\_2}}{Pro 3}{\cod{red.cus}}{t08\_ext.py <conv> [partes]}
+Se escribe para el convertidor 1. Para el 2 cambian \cod{g\_cfg.conv[1]}, \men{Red 2} y las consignas.
+
+\apar{Regulación P-f (\cod{pfr})} \cod{g\_cfg.conv[0].pvc\_en} = 0, \cod{pfr\_en} = 1, \men{Aplicar\_configuracion}. Modo 3, \men{Marcha 1}, consignas a 0. En \men{Red 1}, poner cada frecuencia de la tabla, \men{Aplicar} y esperar 1,5~s. Al acabar, \men{Red nominal} y \cod{pfr\_en} = 0.
+\apar{Regulación Q-V (\cod{pvc})} Igual, con \cod{pvc\_en} = 1 y \cod{pfr\_en} = 0, cambiando la tensión.
+\begin{center}\small\begin{tabular}{@{}rrr@{\qquad\qquad}rrr@{}}\toprule
+f (Hz) & P esperada & P medida, conv. 1 / 2 & V red & Q medida, conv. 1 & Q medida, conv. 2\\\midrule
+50,00 & 0 & 4 / 12 W & 230 & 0 & 1 var\\
+49,98 & 0 & 167 / 163 W & 222 & 628 & 316 var\\
+49,80 & 1600 & 1620 / 1580 W & 215 & 2540 & 2219 var\\
+49,60 & 3200 & 3238 / 3157 W & 240 & $-$1908 & $-$2313 var\\
+50,30 & $-$2400 & $-$2357 / $-$2340 W & & &\\\bottomrule
+\end{tabular}\end{center}
+A 49,98~Hz se está dentro de la banda muerta, pero el error de medida de la frecuencia la supera.
+
+\apar{Cambio de frecuencia (\cod{frec})} \cod{pvc\_en} = 0, modo a ensayar, marcha y p1 = 0,3. En \men{Red 1}, f = 49,5 con la rampa indicada y \men{Aplicar}. Volver con \men{Red nominal}.
+\begin{center}\small\begin{tabular}{@{}llll@{}}\toprule Modo & Rampa & Convertidor 1 & Convertidor 2\\\midrule
+3 CC\_PQ & 0 & Sigue, 6 kW & Sigue\\
+4 PI\_VSG\_CC, 15 PI\_VSG\_VC & 0,5 s & Sigue, 6 kW & Sigue\\
+13 S\_VC & 0,5 s & Dispara, fallo 1 & Dispara\\
+15 PI\_VSG\_VC & 0 & Dispara, fallo 1 & Aguanta\\\bottomrule
+\end{tabular}\end{center}
+
+\apar{Hueco de tensión (\cod{hueco})} Modo 3, marcha y p1 = 0,3. V = 200, \men{Aplicar}. \men{Red nominal}, \men{Preparar} y repetir con V = 100.
+\res A 200~V sigue en marcha (unos 14~A). A 100~V dispara con fallo 2 y unos 28~A de pico.
+
+\apar{Neutro (\cod{4h})} En \men{Red 1}, \men{3er armónico 2 \%}. Modo 8 y \cod{pvc\_en} = 0. Medir la corriente de neutro (\cod{I1n}, hay que añadirla en \men{Signals}) con p1 = 0,3 en tres casos, parando entre ellos:
+\begin{center}\small\begin{tabular}{@{}rrr@{}}\toprule \cod{wires} & \cod{g.pr\_ki3} & $I_n$ (A rms)\\\midrule 3 & 0 & 0,053\\4 & 0 & 0,747\\4 & 640 & 0,079\\\bottomrule\end{tabular}\end{center}
+Con 4 hilos hay que usar la planta que acaba en el número del convertidor. Al acabar, \cod{wires} = 3, \cod{pr\_ki3} = 0 y \men{Red nominal}.
+
+\apar{Modulación (\cod{svpwm})} Solo en el convertidor 1, porque el índice del 2 no se registra. Modo 3, p1 = 0,4 y \cod{pvc\_en} = 0. Con \cod{g\_cfg.conv[0].modulation} = 0 y = 1, registrar el índice: \cod{g\_log.src[6]} = \cod{\&g\_duty1.a}, \cod{g\_log.dec} = 1.
+\res El máximo baja de 0,944 a 0,816 y la potencia no cambia.
+
+\subsection{T09. Los dos convertidores a la vez}
+\ficha{\cod{planta\_red\_1}}{Pro 3}{\cod{red.cus}}{t09\_b2b.py}
+Uno regula el bus y el otro manda la potencia, sin fuente de continua: lo que entra por uno sale por el otro.
+\begin{enumerate}
+\item \cod{Vdc\_on} = 1. \men{Preparar}, modo1 = 11, modo2 = 3, vdc\_ref = 730.
+\item \men{Marcha 1}. Cuando esté en RUN, esperar 1~s y poner \cod{Vdc\_on} = 0.
+\item \men{Marcha 1 y 2}. Esperar 1,5~s.
+\item p2 = 0,4; p2 = $-$0,4; q2 = 0,2; id1 = 8.
+\item Resistencia: marcar \men{eth\_en} y alternar p2 entre 0,4 y $-$0,4 cada 3~s durante un minuto.
+\item \cod{Vdc\_on} = 1 y \men{Parar}. Repetir con las otras parejas de la tabla. En C y D es el convertidor 2 el que regula el bus: primero \men{Marcha 2}, y las consignas van a p1 y q1.
+\end{enumerate}
+\begin{center}\small\begin{tabular}{@{}lllrrr@{}}\toprule
+Caso & Conv. 1 & Conv. 2 & P1 / P2 con +0,4 pu (W) & P1 / P2 con $-$0,4 pu (W) & Bus (V)\\\midrule
+A & 11 STATCOM & 3 CC\_PQ & $-$8228 / 7824 & 7460 / $-$7866 & 700--756\\
+B & 11 STATCOM & 15 PI\_VSG\_VC & $-$8237 / 7827 & 7456 / $-$7886 & 699--760\\
+C & 3 CC\_PQ & 11 STATCOM & 7954 / $-$8359 & $-$7992 / 7585 & 699--756\\
+D & 15 PI\_VSG\_VC & 11 STATCOM & 7913 / $-$8313 & $-$8003 / 7576 & 699--761\\\bottomrule
+\end{tabular}\end{center}
+\res El bus vuelve siempre a unos 727,5~V, con 730 de consigna. En el minuto de resistencia los dos siguen en RUN, y \cod{g\_adc\_ovf} y \cod{g\_dma\_late} no suben.
+
+\subsection{T11. Efecto de la regulación Q-V}
+\ficha{\cod{planta\_red\_1}}{Pro 3}{\cod{red.cus}}{t11\_pvc.py}
+Explica por qué Q puede no coincidir con la consigna: \cod{pvc\_en} viene activado.
+\begin{enumerate}
+\item Modo 3 en el convertidor 2, \men{Marcha 2}, p2 = 0,4 y q2 = 0,2. Leer \men{Q2}.
+\item Sin parar, \cod{g\_cfg.conv[1].pvc\_en} = 0 y \men{Aplicar\_configuracion}. Volver a leer.
+\end{enumerate}
+\res Q2 pasa de 3,75 a 4,00~kvar. En el convertidor 1 no cambia (4,00), porque su medida de tensión queda dentro de la banda muerta del 2~\%.
+
+\section{Ensayos en isla (Pro 3)}
+
+\subsection{T06. Controladores en isla}
+\ficha{\cod{planta\_isla\_1} o \cod{\_2}}{Pro 3}{\cod{isla.cus}}{t06\_isla.py <conv> [modos]}
+\begin{enumerate}
+\item \textbf{Modo 1:} eta = 0,5, \men{Marcha 1}, y después eta = 0,8.
+\item \textbf{Modo 10:} \cod{Vdc\_fuente} = 200, vq\_ref = $-$60, \men{Marcha 1}, y después vq\_ref = $-$100. Al acabar, \cod{Vdc\_fuente} = 730.
+\item \textbf{Modos 12, 13, 15 y 16:} elegir el modo y, en \cod{g\_cfg.conv[0]}, \cod{bstart\_en} = 1. En 15 y 16, además \cod{pfr\_en} = 1. \men{Aplicar\_configuracion} y \men{Marcha 1}. La tensión sube en 0,9~s; leer tras 3~s. Para el convertidor 2, \cod{g\_cfg.conv[1]}.
+\end{enumerate}
+\begin{center}\small\begin{tabular}{@{}lrrr@{}}\toprule
+Modo & f (Hz) & V (V rms), conv. 1 / 2 & P (W), conv. 1 / 2\\\midrule
+1 OPEN\_LOOP, eta 0,8 & 50,01 & 195,8 / 195,8 & 7670 / 7670\\
+10 VC\_DQ, vq $-$100 & 50,00 & 70,4 / 69,9 & 993 / 977\\
+12 S\_OL & 49,56 & 230,6 / 227,1 & 10\,640 / 10\,320\\
+13 S\_VC & 49,55 & 234,4 / 230,8 & 10\,989 / 10\,658\\
+15 PI\_VSG\_VC & 48,64 & 234,5 / 230,9 & 10\,998 / 10\,666\\
+16 PI\_VSG\_OL & 48,68 & 230,6 / 227,1 & 10\,637 / 10\,320\\\bottomrule
+\end{tabular}\end{center}
+La carga pide 10,6~kW con consigna 0; por eso baja la frecuencia.
+
+\subsection{T12. Arranque suave en isla}
+\ficha{\cod{planta\_isla\_1} o \cod{\_2}}{Pro 3}{\cod{isla.cus}}{t12\_arranque\_isla.py <conv> <parte>}
+Entre un caso y otro, \men{Preparar}. Los campos son de \cod{g\_cfg.conv[0]}, se cambian después de elegir el modo y se aplican con \men{Aplicar\_configuracion}.
+{\small\begin{longtable*}{@{}L{0.11\linewidth}L{0.45\linewidth}L{0.38\linewidth}@{}}\toprule
+Modo & Configuración & Al dar marcha\\\midrule\endhead\bottomrule\endfoot
+15 & \cod{bstart\_en} = 0 & Sigue en READY, no listo 2\\
+15 & \cod{bstart\_en} = 1, \cod{pfr\_en} = 0 & Sigue en READY, no listo 13\\
+4, 14 & \cod{bstart\_en} = 1 & Sigue en READY, no listo 2\\
+12, 13, 15, 16 & \cod{bstart\_en} = 1 (\cod{pfr\_en} = 1 en 15 y 16) & Rampa de 0,9~s hasta 224--230~V, 22~A de pico\\
+15 & Lo mismo, cinco arranques seguidos con \men{Parar} & Arranca las cinco veces\\
+15 & Lo mismo y \cod{g.lim\_vrms\_min} = 245 & Fallo 2 al acabar la rampa\\
+12, 13, 15, 16 & \cod{bstart\_en} = 0, \cod{g.lim\_vrms\_min} = 0 & Sin rampa: 260~V y fallo 3\\
+\end{longtable*}}
+Para ver la rampa: registrador con \cod{dec} = 60 y \cod{trig} = 1. Al terminar, devolver \cod{lim\_vrms\_min} a 180, o reiniciar el DSP.
+
+\apar{Con red presente (\cod{red})} Con \cod{planta\_red\_1} y \cod{red.cus}, \cod{bstart\_en} = 1 y \cod{pfr\_en} = 0, dar marcha en los modos 12, 13, 15 y 16.
+\res Arranca sin rampa, con picos de 3,6 a 7,6~A.
+
+\section{Lanzar los ensayos con los scripts}\label{s:auto}
+Antes hay que cerrar HIL SCADA y el Control Center, y desconectar CCS. En PowerShell, desde \cod{F2838x\_hysgrid}:
+\begin{lstlisting}
+$py = "C:\Program Files\Typhoon HIL Control Center 2026.4\python3_portable\python.exe"
+& $py tests\hil\hil_config.py 3            # configuración Pro 3 (1 para la Pro 1)
+& $py tests\hil\t05_ctrl.py 1 3 15         # convertidor 1, modos 3 y 15
+& $py tests\hil\t12_arranque_isla.py 2 modos
+\end{lstlisting}
+La batería completa, en Git Bash: \cod{tests/hil/todo.sh}. \cod{todo.sh seguir} hace solo la parte de Pro 3.
+\begin{ojo}
+Los scripts sobrescriben \cod{tests/results}, de donde salen las tablas del informe. Copiar antes la carpeta si se quieren conservar.
+\end{ojo}
+\cod{tests/informe/figuras.py} vuelve a dibujar las figuras y las tablas del informe con los resultados nuevos. Para un modo o un ensayo nuevo, ver la sección 11 de \cod{docs/manual\_uso.pdf}. Los paneles se regeneran con \cod{build\_panels.py panel}.
+
+\section{Problemas frecuentes}
+{\small\begin{longtable*}{@{}L{0.38\linewidth}L{0.57\linewidth}@{}}\toprule
+Síntoma & Qué hacer\\\midrule\endhead\bottomrule\endfoot
+\emph{Compatibility problem} al cargar & Cambiar la configuración del HIL (sección~\ref{s:config}). Es Pro 1 o Pro 3; \men{Base 1} no vale\\
+El Device Manager no detecta el HIL & Cerrar HIL SCADA y volver a abrir el Device Manager\\
+El panel pone \men{INACTIVE} o avisa de señales que no existen & El panel no es el del modelo cargado (sección~\ref{s:modelos})\\
+El HIL101 desaparece al cargar & Se cargó con el DSP transmitiendo. Esperar 40~s, \men{Parar\_en\_reset} y repetir\\
+\men{latido} no avanza & \men{can\_en} sin marcar, DSP sin arrancar o CPU1 parada en CCS\\
+Todas las medidas a cero o absurdas & Falta cargar el \cod{.runx}\\
+Una consigna no hace nada & Falta validarla con Intro\\
+No listo 2 & No hay tensión: revisar \men{Red}, o \cod{bstart\_en} si es isla\\
+No listo 7 & \cod{Vdc\_on} a 0 o \cod{Vdc\_fuente} baja\\
+Fallo 9 al conectar CCS & Es lo esperado: conectar antes de dar marcha\\
+El cambio en \cod{g\_cfg} no se nota & Falta \men{Aplicar\_configuracion}, o se eligió el modo después\\
+\cod{fallo en load\_model} en un script & Hay una ventana de Typhoon abierta o el HIL se está reiniciando\\
+\end{longtable*}}
+
+\section{Qué se ha comprobado de esta guía}
+Los resultados de todos los ensayos se midieron con los scripts. De los pasos manuales:
+\begin{itemize}
+\item \textbf{Hechos en las ventanas de Typhoon con el HIL real:} compilar un modelo, cambiar la configuración, cargar modelo, ajustes y panel, y ensayar T05 (CC\_PQ), T02 (PWM), T07 (I1a por hardware, rearme) y la seta, con la captura de la figura~\ref{f:cap}.
+\item \textbf{Mandos de los tres paneles:} probados con el HIL real desde un programa que ejecuta su mismo código.
+\item \textbf{CCS:} las órdenes de \cod{hysgrid.gel} y las escrituras en variables y registros se han ejecutado con el depurador de CCS por línea de comandos. Los nombres de los menús de CCS no se han comprobado en su ventana.
+\end{itemize}
+\end{document}

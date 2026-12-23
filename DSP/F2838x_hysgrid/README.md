@@ -2,8 +2,15 @@
 
 Firmware para la nueva placa de control (F28384D) y para el banco de pruebas de
 Typhoon HIL (controlCARD F28388D). La arquitectura se explica en
-[../ARQUITECTURA_F2838x.md](../ARQUITECTURA_F2838x.md); este documento explica
-cómo usar el código.
+[../ARQUITECTURA_F2838x.md](../ARQUITECTURA_F2838x.md).
+
+| Documento | Para qué |
+|---|---|
+| [docs/manual_uso.pdf](docs/manual_uso.pdf) | **Manual de uso**: todos los parámetros y archivos, y cómo añadir un controlador o un equipo |
+| [docs/guia_ensayos.pdf](docs/guia_ensayos.pdf) | **Guía de los ensayos**: cómo repetirlos a mano con Typhoon y CCS |
+| [tests/informe/informe.pdf](tests/informe/informe.pdf) | Resultados de los ensayos en el HIL |
+
+Este README es un resumen del manual.
 
 ## Reparto entre núcleos
 
@@ -37,7 +44,8 @@ c28x_common/   Driver de PWM de un convertidor y su máquina de estados
 cpu1/ cpu2/ cm/  Programa de cada núcleo
 cmd/           Enlazado en flash de cada núcleo
 ti_support/    device.c/.h propios: reloj interno INTOSC2
-tests/         Modelos de Typhoon, ensayos automáticos, resultados e informe
+tests/         Modelos y paneles de Typhoon, ensayos, resultados e informe
+docs/          Manual de uso, guía de ensayos y ejemplo de controlador nuevo
 ccs/           Proyectos de CCS (.projectspec)
 build/build.sh Compilación por línea de comandos (sin CCS)
 ```
@@ -118,6 +126,9 @@ subtensión; las demás, sí. Si al dar marcha hay red, el arranque es el de sie
 
 ## Operar sin maestro CAN (depuración)
 
+**Conectar CCS antes de dar marcha**: al conectar, CPU1 se para, y un convertidor
+en marcha acaba en fallo 9.
+
 En CPU1, desde Expressions:
 
 ```
@@ -186,7 +197,8 @@ CAN; si el CAN calla 500 ms, toma el relevo Ethernet.
 
 ## Ensayos
 
-El informe está en [tests/informe/informe.pdf](tests/informe/informe.pdf). Para repetirlos (Git Bash):
+A mano, con los paneles de `tests/scada/` y el menú de CCS de `tests/ccs/hysgrid.gel`:
+[docs/guia_ensayos.pdf](docs/guia_ensayos.pdf). Con los scripts (Git Bash):
 
 ```
 tests/build_flash.sh          # compila para el Typhoon y graba los tres núcleos
@@ -194,8 +206,9 @@ python tests/hil/thcc.py start    # con el Python de Typhoon: servidor de la API
 tests/hil/todo.sh             # batería completa, unos 35 min
 ```
 
-- `tests/hil/build_models.py` genera y compila los modelos (`tests/models/*.tse`).
-- Los modelos `io_*` usan la configuración 1 del HIL101 y las plantas, la 3
+- `tests/hil/build_models.py` genera y compila los modelos (`tests/models/*.tse`) y
+  `build_panels.py`, los paneles y ajustes (`tests/scada/`).
+- Los modelos `io_*` usan la configuración 1 del HIL101 («Pro 1») y las plantas, la 3 («Pro 3»)
   (`tests/hil/hil_config.py <id>` la cambia).
 - El HIL101 se reinicia a veces si se le carga un modelo mientras recibe tráfico;
   por eso los ensayos dejan antes el DSP en reset.

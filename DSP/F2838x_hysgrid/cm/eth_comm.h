@@ -19,6 +19,8 @@
 #define ETH_MAGIC_STATUS        0x48595354UL    /* "HYST" */
 #define ETH_CAN_PRIORITY_MS     500U
 
+/* Los dos extremos tienen que coincidir byte a byte: si se añade un campo, cambiarlo
+ * también en el maestro (y en tests/hil/build_models.py). Sólo tipos de 32 bits */
 typedef struct
 {
     uint32_t magic, seq, flags, mode[2];
@@ -26,6 +28,7 @@ typedef struct
     float    vdc_ref, eta_ol, vd_ref, vq_ref;
 } eth_cmd_t;
 
+/* vrms e irms: conv.1 a, b, c y conv.2 a, b, c. freq en Hz, p en W, q en var */
 typedef struct
 {
     uint32_t magic, count, heartbeat, cmd_seq, src;

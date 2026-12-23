@@ -7,6 +7,16 @@
  *     nunca se actualizaba y valía siempre ~omega_b, así que la protección
  *     de frecuencia no actuaba en estos modos. Aquí es un filtro real.
  *  Unidades de Rv y Xv: pu en PI-VSG, ohmios en swing (como en el antiguo).
+ *
+ *  Las dos leyes hacen lo mismo en cuatro pasos y dejan el resultado en vsg_out_t:
+ *    1. Lazo de P -> omega, e integrada, el ángulo interno.
+ *    2. Lazo de Q -> tensión interna e_q (en el eje -q: siempre negativa).
+ *    3. Impedancia virtual Rv + jXv -> tensión de referencia del condensador
+ *       (vd_ref, vq_ref), que usan los modos *_VC.
+ *    4. La misma impedancia resuelta en corriente (id_ref, iq_ref), que usan los
+ *       modos *_CC. Los *_OL aplican e_q sin más.
+ *  Con run = 0 el ángulo sigue al de la red (omega de la PLL): al dar marcha no
+ *  hay salto de fase.
  *===========================================================================*/
 #include "ctrl.h"
 #include "ctrl_math.h"
@@ -14,6 +24,7 @@
 #define VIRT_I_LPF_NEW   0.02f      /* filtro de la corriente virtual (2.4 ms) */
 #define VIRT_I_LPF_OLD   0.98f
 
+/* Guarda el ángulo de este ciclo para la Park del siguiente e integra omega */
 static void vsg_theta_update(conv_ctx_t *x, float omega, vsg_out_t *o)
 {
     x->vsg_omega = omega;
@@ -41,6 +52,7 @@ void pi_vsg_step(conv_ctx_t *x, float p_ref_pu, float q_ref_pu,
     const float rv = g->vsg_rv, xv = g->vsg_xv, e0 = g->vsg_e0;
     float omega_o, p_s, q_s, dv, e_q, den, idr, iqr;
 
+    /* En parado, la frecuencia de la red: el ángulo va enganchado a ella */
     omega_o = (run != 0U) ? 1.0f : (x->pll_omega / x->omega_b);
 
     p_s = id * vd + iq * vq;
@@ -48,17 +60,19 @@ void pi_vsg_step(conv_ctx_t *x, float p_ref_pu, float q_ref_pu,
     o->p_pu = p_s;
     o->q_pu = q_s;
 
+    /* 1. omega (pu) = omega_o + Kp (P* - P) + Ki int(P* - P) */
     vsg_theta_update(x, (omega_o + g->vsg_kp_p * (p_ref_pu - p_s) + x->vsg_int1) * x->omega_b, o);
 
+    /* 2. E (pu) = 1 + Kp (Q* - Q) + Ki int(Q* - Q). Sin lazo de Q en la rampa de isla */
     dv  = (x->bs_active == 0U) ? (g->vsg_kp_q * (q_ref_pu - q_s) + x->vsg_int3) : 0.0f;
     e_q = x->bs_k + dv;             /* bs_k: rampa del arranque en isla */
     o->e_q = -e_q * e0;
 
-    /* PI-VC: referencia de tensión del condensador */
+    /* 3. PI-VC: referencia de tensión del condensador */
     o->vd_ref = (       -rv * id + xv * iq) * e0;
     o->vq_ref = (-e_q  + rv * iq - xv * id) * e0;
 
-    /* PI-CC: corriente virtual (portado tal cual del antiguo CTRL 4) */
+    /* 4. PI-CC: corriente virtual (portado tal cual del antiguo CTRL 4) */
     den = rv * rv + xv * xv;
     if (den > 1.0e-9f)
     {
@@ -75,6 +89,7 @@ void pi_vsg_step(conv_ctx_t *x, float p_ref_pu, float q_ref_pu,
     o->id_ref = x->vsg_id_ref_f * x->i_base;
     o->iq_ref = x->vsg_iq_ref_f * x->i_base;
 
+    /* Integradores de P y de Q */
     if (run != 0U)
     {
         x->vsg_int1 += g->vsg_ki_p * (p_ref_pu - p_s) * x->ts;
@@ -123,11 +138,11 @@ void swing_step(conv_ctx_t *x, float p_ref_w, float q_ref_var,
 
     o->e_q = -g->vsg_e0 * x->bs_k - dv;
 
-    /* S-VC */
+    /* 3. S-VC */
     o->vd_ref =          -rv * x->id + xv * x->iq;
     o->vq_ref = o->e_q + (rv * x->iq - xv * x->id);
 
-    /* S-CC: corriente virtual */
+    /* 4. S-CC: corriente virtual */
     den = rv * rv + xv * xv;
     if (den > 1.0e-9f)
     {

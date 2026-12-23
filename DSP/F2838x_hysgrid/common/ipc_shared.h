@@ -67,19 +67,24 @@ typedef struct
 /*--------------------------------------------------------------------------
  *  CM -> CPU1: órdenes y consignas recibidas por CAN / Ethernet
  *------------------------------------------------------------------------*/
+/* Bits de la palabra de órdenes (flags). Son los mismos por CAN, por Ethernet y en
+ * g_local.flags. Para dar marcha al conv.1 con consigna de P: 0x01|0x02|0x10 */
 #define CMF_START_FSM       0x0001UL    /* habilita el armario (drivers)    */
 #define CMF_START_AC1       0x0002UL    /* marcha del conv.1                */
 #define CMF_START_AC2       0x0004UL    /* marcha del conv.2                */
-#define CMF_SYNC            0x0008UL
-#define CMF_ENABLE_P_REF    0x0010UL
-#define CMF_START_PRIMARY   0x0020UL    /* activa PFR/PVC                   */
+#define CMF_SYNC            0x0008UL    /* reservado, sin efecto            */
+#define CMF_ENABLE_P_REF    0x0010UL    /* 0: la consigna de P vale 0       */
+#define CMF_START_PRIMARY   0x0020UL    /* reservado, sin efecto: P-f y Q-V se
+                                           activan con pfr_en y pvc_en      */
 #define CMF_RESET           0x0040UL    /* rearme tras fallo                */
 
+/* Una consigna nueva se añade aquí (32 bits), la rellena el CM en can_proto.c o
+ * eth_comm.c y la reparte build_orders() en cpu1_supervisor.c               */
 typedef struct
 {
     uint32_t seq;               /* +1 con cada consigna nueva               */
     uint32_t flags;             /* CMF_xxx                                  */
-    uint32_t mode_req[2];       /* 0: no cambiar; si no, CTRL_xxx (en OFF)  */
+    uint32_t mode_req[2];       /* 0: no cambiar; si no, CTRL_xxx (no en RUN)*/
     float    p_ref_pu[2];
     float    q_ref_pu[2];
     float    id_ref[2];

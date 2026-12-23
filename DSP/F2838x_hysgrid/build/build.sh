@@ -7,6 +7,14 @@
 #        DEVICE: DEV_TYPHOON (por defecto), DEV_ARMARIO_1, DEV_ARMARIO_2...
 #  Salida: build/out/<núcleo>/<núcleo>.out (+ .map)
 #
+#  Ejemplos:
+#     build/build.sh                       los tres, para el banco de Typhoon
+#     build/build.sh all DEV_ARMARIO_1     los tres, para el armario 1
+#     build/build.sh cpu2                  sólo CPU2
+#  Al tocar common/ o ctrl_lib/ hay que recompilar los tres.
+#  Un .c nuevo en ctrl_lib/, c28x_common/, cpu1/, cpu2/ o cm/ entra solo; en los
+#  proyectos de CCS hay que añadirlo a mano (ccs/*.projectspec).
+#
 #  Rutas de las herramientas: se pueden cambiar con variables de entorno.
 #============================================================================
 set -euo pipefail

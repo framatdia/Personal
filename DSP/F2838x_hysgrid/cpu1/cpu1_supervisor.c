@@ -18,7 +18,13 @@
 /*--- Modo local (depuración desde CCS, sin maestro CAN) ----------------------
  * g_local_enable = 1 hace que se ignoren las órdenes del CM y se usen las de
  * g_local. Ejemplo en el Expressions de CCS:
- *    g_local.flags = 0x3  (START_FSM | START_AC1),  g_local.p_ref_pu[0] = 0.2
+ *    g_local.mode_req[0] = 3        CC_PQ en el conv.1 (con él parado)
+ *    g_local.p_ref_pu[0] = 0.2
+ *    g_local.flags = 0x01           habilitar -> READY
+ *    g_local.flags = 0x13           marcha (0x01 | 0x02) con consigna de P (0x10)
+ *    g_local.flags = 0x01           parar
+ *    g_local.flags = 0x40, 0x01     rearmar tras un fallo y volver a READY
+ * En modo local no hay vigilancia de comunicaciones.
  *--------------------------------------------------------------------------*/
 volatile uint16_t    g_local_enable = 0U;
 volatile ipc_cm_c1_t g_local;
@@ -32,13 +38,13 @@ volatile uint16_t g_drv_faults;
 
 extern volatile uint16_t g_tick_1ms;
 
-static uint32_t s_ms;
-static uint32_t s_cfg_seq_seen;
-static uint32_t s_cm_seq_seen;
-static uint32_t s_cm_last_rx_ms;
-static uint32_t s_c2_hb_last;
-static uint32_t s_c2_hb_ms;
-static uint16_t s_reset_ms[2];
+static uint32_t s_ms;               /* ms desde el arranque                    */
+static uint32_t s_cfg_seq_seen;     /* último g_cfg.seq repartido              */
+static uint32_t s_cm_seq_seen;      /* última consigna del CM vista ...        */
+static uint32_t s_cm_last_rx_ms;    /* ... y cuándo                            */
+static uint32_t s_c2_hb_last;       /* último latido de CPU2 visto ...         */
+static uint32_t s_c2_hb_ms;         /* ... y cuándo                            */
+static uint16_t s_reset_ms[2];      /* ms que quedan del pulso de reset        */
 
 void supervisor_init(void)
 {
@@ -54,6 +60,8 @@ void supervisor_init(void)
     s_cm_seq_seen       = g_ipc_cm_c1.seq;
 }
 
+/* Traduce las órdenes recibidas (bits CMF_xxx y consignas) a la orden de cada
+ * convertidor. Aquí se reparte también una consigna nueva.                  */
 static void build_orders(const volatile ipc_cm_c1_t *src)
 {
     uint16_t k, cmd;
@@ -97,7 +105,10 @@ static void build_orders(const volatile ipc_cm_c1_t *src)
     }
 }
 
-/* Cambio de controlador pedido por CAN: sólo con el convertidor parado */
+/* Cambio de controlador pedido por CAN, Ethernet o g_local: sólo con el convertidor
+ * parado. Recarga los parámetros propios del modo, así que pisa los que se hayan
+ * retocado a mano (Xv, Kq y límites). mode_req = 0 deja el modo como está. Mientras
+ * el maestro pida un modo, escribir otro en g_cfg.ctrl_mode no sirve de nada. */
 static void apply_mode_requests(const volatile ipc_cm_c1_t *src)
 {
     uint16_t k, st;
@@ -116,6 +127,7 @@ static void apply_mode_requests(const volatile ipc_cm_c1_t *src)
     }
 }
 
+/* Enable de las ramas (en READY y RUN) y pulso de reset de los drivers */
 static void drivers_update(void)
 {
     /* Si CPU2 no responde, su estado en MSGRAM no es fiable: drivers a 0 */
@@ -141,6 +153,7 @@ static void drivers_update(void)
     }
 }
 
+/* Estado y medidas para el CM, que los manda por CAN y por Ethernet */
 static void publish_to_cm(void)
 {
     volatile ipc_c1_cm_t *o = &g_ipc_c1_cm;
@@ -181,6 +194,7 @@ static void publish_to_cm(void)
     o->heartbeat++;
 }
 
+/* LED_1 vida de CPU1, LED_2 vida de CPU2, LED_3 algún conv. en marcha, LED_4 fallo */
 static void leds_update(void)
 {
     const uint16_t st2 = g_ipc_c2_c1.state;
@@ -190,6 +204,8 @@ static void leds_update(void)
     board_set_led(3U, (uint16_t)((g_fsm1.state == CS_FAULT) || (st2 == CS_FAULT)));
 }
 
+/* Tarea de 1 ms, en el bucle de fondo: la interrumpe la ISR de control. Aquí caben
+ * tareas lentas nuevas (lógica del armario, contactores, sensores).          */
 void supervisor_step_1ms(void)
 {
     const volatile ipc_cm_c1_t *src;

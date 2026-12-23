@@ -1,5 +1,14 @@
 /*============================================================================
  *  conv_fsm.c  -  Máquina de estados de un convertidor
+ *
+ *    OFF --(habilitado, sin fallo externo)--> READY --(marcha y permiso)--> RUN
+ *     ^                                         ^                            |
+ *     |                                         +------(marcha = 0)----------+
+ *     +--(reset, con marcha = 0)-- FAULT <------------(cualquier fallo)------+
+ *
+ *  Sólo en RUN está liberada la PWM. En READY no se dispara: si algo impide
+ *  arrancar, not_ready dice qué (código FAULT_xxx) y se espera.
+ *  Por eso la orden de marcha puede darse antes de que haya tensión.
  *===========================================================================*/
 #include "conv_fsm.h"
 #include "drv_pwm.h"
@@ -14,6 +23,7 @@ void conv_fsm_init(conv_fsm_t *f, uint16_t conv)
     f->n_trips   = 0UL;
 }
 
+/* Para la PWM y deja anotado el motivo. fault se conserva hasta el rearme */
 static void go_fault(conv_fsm_t *f, uint16_t code)
 {
     pwm_conv_trip(f->conv);
@@ -22,6 +32,11 @@ static void go_fault(conv_fsm_t *f, uint16_t code)
     f->n_trips++;
 }
 
+/* Un paso por ciclo de control. Fallos, por orden de prioridad:
+ *   pwm_conv_hw_trip  la PWM ya está parada por hardware (código 9)
+ *   ext_fault         lo decide el supervisor: seta, comunicaciones, CPU2
+ *   sw_fault          lo que devuelve ctrl_step
+ * Devuelve 1 si el convertidor está en marcha.                              */
 #ifdef __TMS320C28XX__
 __attribute__((ramfunc))
 #endif

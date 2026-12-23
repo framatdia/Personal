@@ -1,0 +1,26 @@
+% Estilo común de manual_uso.tex y guia_ensayos.tex
+\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage[spanish,es-tabla,es-noshorthands]{babel}
+\usepackage{lmodern,microtype,amsmath,graphicx,booktabs,array,longtable,caption,enumitem,xcolor,listings,tikz,titlesec}
+\usepackage[margin=2.2cm]{geometry}\usepackage[hidelinks]{hyperref}
+\usepackage[most]{tcolorbox}\usepackage{needspace}
+\usetikzlibrary{arrows.meta,positioning,fit}
+\graphicspath{{fig/}}\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{4pt}\setlength{\parindent}{0pt}\setlist{nosep,leftmargin=1.6em}
+\emergencystretch=2em
+\definecolor{azul}{HTML}{1F5C99}\definecolor{gris}{HTML}{F3F4F6}\definecolor{ambar}{HTML}{B45309}\definecolor{verde}{HTML}{2E6B3A}
+\titleformat*{\section}{\Large\bfseries\color{azul}}\titleformat*{\subsection}{\large\bfseries}
+\newcommand{\cod}[1]{\texttt{\small #1}}
+\newcommand{\apar}[1]{\par\medskip\textbf{#1.}\ }
+\newcommand{\men}[1]{\textsf{\small #1}}          % menú o botón
+\newcommand{\sig}{\,$\triangleright$\,}
+\newtcolorbox{ojo}{enhanced,breakable,colback=ambar!6,colframe=ambar,boxrule=0pt,leftrule=3pt,arc=0pt,left=6pt,right=6pt,top=3pt,bottom=3pt,before upper={\textbf{Atención.}\ }}
+\newtcolorbox{nota}{enhanced,breakable,colback=azul!5,colframe=azul,boxrule=0pt,leftrule=3pt,arc=0pt,left=6pt,right=6pt,top=3pt,bottom=3pt}
+\lstset{basicstyle=\ttfamily\footnotesize,backgroundcolor=\color{gris},frame=none,columns=fullflexible,keepspaces=true,
+  breaklines=true,showstringspaces=false,xleftmargin=4pt,xrightmargin=4pt,aboveskip=6pt,belowskip=6pt,
+  commentstyle=\color{verde},morecomment=[l]{//},morecomment=[s]{/*}{*/},
+  literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1 {Á}{{\'A}}1 {É}{{\'E}}1 {Ó}{{\'O}}1 {ü}{{\"u}}1 {º}{{\textordmasculine}}1 {→}{{$\rightarrow$}}1}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+% índice compacto
+\makeatletter\patchcmd{\l@section}{1.5em}{2em}{}{}\let\@@toc\tableofcontents\renewcommand{\tableofcontents}{{\setlength{\parskip}{0pt}\small\renewcommand{\baselinestretch}{0.9}\selectfont\@@toc}}\makeatother
+% las tablas sin título (longtable*) no gastan número
+\AddToHook{env/longtable*/after}{\addtocounter{table}{-1}}

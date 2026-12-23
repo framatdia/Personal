@@ -122,7 +122,9 @@ void meas_update(conv_ctx_t *x, const conv_meas_t *m)
  * Protección por software (antes state_mach). Devuelve el primer fallo
  * encontrado, en el mismo orden que el código antiguo. No enclava: lo hace
  * la FSM, que con el convertidor parado lo usa como "permiso de arranque"
- * y en marcha como disparo.
+ * y en marcha como disparo. Excepciones según el modo:
+ *   - 1 (lazo abierto) y 10 (VC_DQ): sin tensión mínima ni frecuencia.
+ *   - arranque en isla (bs_active): sin tensión mínima hasta acabar la rampa.
  *--------------------------------------------------------------------------*/
 CTRL_RAMFUNC
 uint16_t protect_check(conv_ctx_t *x, const conv_meas_t *m, uint16_t run)

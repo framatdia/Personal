@@ -4,11 +4,27 @@
  *  Sustituye a la cadena de #if CTRL == ... del antiguo main.c: el modo se
  *  elige en tiempo de ejecución (g_cfg.conv[k].ctrl_mode) y cada
  *  convertidor tiene su propio contexto (sin variables static).
+ *
+ *  ctrl_step() se ejecuta cada 50 us en la ISR de cada CPU, siempre, también en
+ *  parado: así la PLL está enganchada y las protecciones dan (o no) el permiso
+ *  de arranque antes de la orden de marcha. Con run = 0 los integradores se
+ *  mantienen en su valor inicial.
+ *
+ *  PARA AÑADIR UN CONTROLADOR (detalle y ejemplo en docs/manual_uso.pdf):
+ *    1. app_config.h   #define CTRL_XXX con un número libre; ganancias nuevas en
+ *                      ctrl_gains_t y su valor en app_config.c
+ *    2. ctrl_types.h   estados nuevos en conv_ctx_t
+ *    3. ctrl_*.c       la ley de control, con CTRL_RAMFUNC; prototipo en ctrl.h
+ *    4. este archivo   ctrl_mode_supported(), ctrl_reset_states() y un case en
+ *                      ctrl_step(); si forma la red, también is_vsg_mode() y
+ *                      black_start_step()
  *===========================================================================*/
 #include <string.h>
 #include "ctrl.h"
 #include "ctrl_math.h"
 
+/* 1 en los modos que forman la red: el ángulo lo genera el propio control y no la
+ * PLL. Cambia la Park (pll_step), la frecuencia que se vigila y la que se publica */
 static uint16_t is_vsg_mode(uint32_t m)
 {
     return (uint16_t)((m == CTRL_PI_VSG_CC) || (m == CTRL_PI_VSG_VC) ||
@@ -16,6 +32,8 @@ static uint16_t is_vsg_mode(uint32_t m)
                       (m == CTRL_S_VC)      || (m == CTRL_S_CC));
 }
 
+/* Lista de modos implementados. Uno que no esté aquí no se puede pedir por CAN ni
+ * por Ethernet y, si llega a g_cfg por otra vía, no arranca (fallo 13).       */
 uint16_t ctrl_mode_supported(uint32_t mode)
 {
     switch (mode)
@@ -31,6 +49,7 @@ uint16_t ctrl_mode_supported(uint32_t mode)
     }
 }
 
+/* Coeficientes del resonante discreto (ver res_step en ctrl_current.c) */
 static void res_coefs(float w, float ts, float *c2, float *tc)
 {
     float c = cosf(w * ts);
@@ -38,6 +57,8 @@ static void res_coefs(float w, float ts, float *c2, float *tc)
     *tc = ts * c;
 }
 
+/* Estados de los controladores a su valor inicial. Se llama al inicializar y al
+ * cambiar de modo; cada controlador repone además los suyos con run = 0.     */
 void ctrl_reset_states(conv_ctx_t *x)
 {
     const uint32_t mode = x->cfg.ctrl_mode;
@@ -46,6 +67,7 @@ void ctrl_reset_states(conv_ctx_t *x)
     x->vc_int_vd = 0.0f;  x->vc_int_vq = 0.0f;
     x->vc_int_cd = 0.0f;  x->vc_int_cq = 0.0f;
 
+    /* En swing el integrador es la propia omega; en PI-VSG, su incremento */
     x->vsg_int1 = ((mode == CTRL_S_OL) || (mode == CTRL_S_VC) || (mode == CTRL_S_CC))
                   ? x->omega_b : 0.0f;
     x->vsg_int3 = 0.0f;
@@ -64,6 +86,7 @@ void ctrl_reset_states(conv_ctx_t *x)
     x->q_ref_r = 0.0f;
 }
 
+/* Puesta a punto del contexto. Una vez, al arrancar cada CPU */
 void ctrl_init(conv_ctx_t *x, const conv_cfg_t *cfg, float ts)
 {
     memset(x, 0, sizeof(conv_ctx_t));
@@ -71,6 +94,7 @@ void ctrl_init(conv_ctx_t *x, const conv_cfg_t *cfg, float ts)
     x->ts      = ts;
     x->omega_b = M_2PI_F * F_BASE_HZ;
     x->i_base  = S_BASE_VA / (1.5f * V_BASE_PK);
+    /* muestras en un ciclo de la fundamental: 400 */
     x->rms_len = (uint16_t)(1.0f / (F_BASE_HZ * ts) + 0.5f);
 
     res_coefs(x->omega_b,        ts, &x->pr_c1, &x->pr_tc1);
@@ -90,6 +114,9 @@ void ctrl_init(conv_ctx_t *x, const conv_cfg_t *cfg, float ts)
     ctrl_reset_states(x);
 }
 
+/* Aplica una configuración nueva. En marcha acepta ganancias, límites y lazos
+ * externos, y rechaza (devuelve 1) el cambio de modo o de hilos; quien llama lo
+ * reintenta hasta que el convertidor pare.                                  */
 uint16_t ctrl_set_cfg(conv_ctx_t *x, const conv_cfg_t *cfg, uint16_t running)
 {
     uint16_t refused = 0U;
@@ -174,6 +201,15 @@ static void zero_seq_injection(conv_duty_t *d)
     d->a += z;  d->b += z;  d->c += z;
 }
 
+/*----------------------------------------------------------------------------
+ * Paso de control. Entra m (medidas en A y V) y r (consignas); sale out, el índice
+ * de modulación de cada rama entre -eta_max y eta_max. Devuelve el fallo que ve la
+ * protección por software; quien decide qué hacer con él es la FSM.
+ *
+ * Un controlador puede entregar su salida de dos formas:
+ *   - en dq:    eta_d, eta_q (= tensión * x->vdc_inv2) y use_dq = 1;
+ *   - por rama: escribe out directamente y pone use_dq = 0.
+ *--------------------------------------------------------------------------*/
 CTRL_RAMFUNC
 uint16_t ctrl_step(conv_ctx_t *x, const conv_meas_t *m,
                    const conv_refs_t *r, conv_duty_t *out)
@@ -223,43 +259,46 @@ uint16_t ctrl_step(conv_ctx_t *x, const conv_meas_t *m,
     /* 5. Controlador */
     switch (mode)
     {
-    case CTRL_OPEN_LOOP:
+    case CTRL_OPEN_LOOP:        /* 1: senoidal de amplitud eta_ol, sin medidas */
         open_loop_step(x, r->eta_ol, out);
         use_dq = 0U;
         break;
 
-    case CTRL_CC_DQ:
+    case CTRL_CC_DQ:            /* 2: corriente, consignas id e iq */
         cc_dq_step(x, r->id_ref, r->iq_ref, x->pll_omega_f, g->cc_l_ff,
                    g->cc_kp, g->cc_ki, run, &eta_d, &eta_q);
         break;
 
-    case CTRL_CC_PQ:
+    case CTRL_CC_PQ:            /* 3: corriente, consignas P y Q */
         pq_to_idq(p_tot * S_BASE_VA, q_tot * S_BASE_VA, x->vd, x->vq, &id_ref, &iq_ref);
         cc_dq_step(x, id_ref, iq_ref, x->pll_omega_f, g->cc_l_ff,
                    g->cc_kp, g->cc_ki, run, &eta_d, &eta_q);
         break;
 
-    case CTRL_CC_AB:
+    case CTRL_CC_AB:            /* 8: corriente en alfa-beta (y neutro), P y Q */
         cc_ab_step(x, m, p_tot * S_BASE_VA, q_tot * S_BASE_VA, run, out);
         use_dq = 0U;
         break;
 
-    case CTRL_VC_DQ:
+    case CTRL_VC_DQ:            /* 10: tensión, consignas vd y vq, a 50 Hz fijos */
         vc_dq_step(x, r->vd_ref, r->vq_ref, x->pll_omega_f, run, &eta_d, &eta_q);
         break;
 
-    case CTRL_STATCOM:
+    case CTRL_STATCOM:          /* 11: tensión de bus; id, reactiva, es consigna */
         iq_ref = statcom_iq_ref(x, r->vdc_ref, m->vdc, run);
         cc_dq_step(x, r->id_ref, iq_ref, x->pll_omega_f, g->cc_l_ff,
                    g->cc_kp, g->cc_ki, run, &eta_d, &eta_q);
         break;
 
-    case CTRL_PI_VSG_CC:
-    case CTRL_PI_VSG_VC:
-    case CTRL_PI_VSG_OL:
-    case CTRL_S_OL:
-    case CTRL_S_VC:
-    case CTRL_S_CC:
+    /* Formación de red, en dos pasos: el lazo de potencia (PI-VSG o swing) da el
+     * ángulo y la tensión interna, y después un lazo interno los convierte en
+     * índice de modulación: de corriente (*_CC), de tensión (*_VC) o ninguno (*_OL) */
+    case CTRL_PI_VSG_CC:        /* 4  */
+    case CTRL_PI_VSG_VC:        /* 15 */
+    case CTRL_PI_VSG_OL:        /* 16 */
+    case CTRL_S_OL:             /* 12 */
+    case CTRL_S_VC:             /* 13 */
+    case CTRL_S_CC:             /* 14 */
         if ((mode == CTRL_PI_VSG_CC) || (mode == CTRL_PI_VSG_VC) || (mode == CTRL_PI_VSG_OL))
         {
             pi_vsg_step(x, p_tot, q_tot, run, &vo);
@@ -291,12 +330,14 @@ uint16_t ctrl_step(conv_ctx_t *x, const conv_meas_t *m,
         break;
     }
 
+    /* De dq a las tres ramas, con el mismo ángulo de la Park de este ciclo */
     if (use_dq != 0U)
     {
         park_inv(eta_d, eta_q, x->sin_t, x->cos_t, &al, &be);
         clarke_inv(al, be, &out->a, &out->b, &out->c);
     }
 
+    /* Modulación y saturación. La rama de neutro sólo trabaja a 4 hilos */
     if ((x->cfg.modulation == 1U) && (x->cfg.wires == 3U))
     {
         zero_seq_injection(out);

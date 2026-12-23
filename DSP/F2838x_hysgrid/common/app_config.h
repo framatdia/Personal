@@ -105,9 +105,9 @@
 #define DBG_LOG_LEN         1000U
 
 /*--- A.6 Ethernet (CM) ------------------------------------------------------
- * UDP sobre lwIP, IP fija. El armario escucha órdenes en ETH_PORT_CMD y manda
- * su estado a ETH_REMOTE_IP:ETH_PORT_STATUS (y al último que le haya mandado
- * una orden). Direcciones como 0xAABBCCDD = AA.BB.CC.DD.                     */
+ * UDP sobre lwIP, IP fija. El armario escucha órdenes en ETH_PORT_CMD (de
+ * cualquier origen) y manda su estado sólo a ETH_REMOTE_IP:ETH_PORT_STATUS.
+ * Direcciones como 0xAABBCCDD = AA.BB.CC.DD.                                 */
 #define ETH_LOCAL_IP        (0xC0A80014UL + (uint32_t)DEVICE)  /* 192.168.0.20+DEVICE */
 #define ETH_NETMASK         0xFFFFFF00UL
 #define ETH_GATEWAY         0x00000000UL
@@ -128,7 +128,9 @@
 /*--- B.2 Controlador de cada convertidor ------------------------------------
  * Misma numeración que el antiguo CTRL (5, 6 y 7 eran del DC/DC y no se
  * portan: esta placa no tiene convertidor DC/DC).                           */
-#define CTRL_NONE           0U   /* PWM parada                                 */
+/* Números libres para controladores nuevos: 9 y de 17 en adelante (por CAN el modo
+ * viaja en un byte). Los pasos para añadir uno están en docs/manual_uso.pdf   */
+#define CTRL_NONE           0U   /* sin controlador: índice 0 en todas las ramas */
 #define CTRL_OPEN_LOOP      1U   /* senoidal en lazo abierto (eta_ol)          */
 #define CTRL_CC_DQ          2U   /* CTRL1: lazo de corriente dq, refs id/iq    */
 #define CTRL_CC_PQ          3U   /* CTRL1 con refs P/Q                         */
@@ -175,72 +177,84 @@
 
 /*--- B.4 Tipos de la configuración en tiempo de ejecución --------------------*/
 
-/* Filtro y ganancias de un convertidor. Todos los campos son float (32 bits)
- * y el tamaño es múltiplo de 32 bits: el bloque se copia tal cual por MSGRAM
- * de CPU1 a CPU2.                                                            */
+/* Filtro, ganancias, límites y rampas de un convertidor.
+ *
+ * Todos los campos son float (32 bits): el bloque se copia tal cual por MSGRAM
+ * de CPU1 a CPU2. Al añadir uno (siempre float) hay que darle valor en
+ * app_config.c y recompilar los TRES núcleos: cambia el tamaño de la estructura.
+ *
+ * Entre corchetes, los modos que usan cada grupo. "pu" es por unidad de las
+ * bases del punto B.3. Las ganancias integrales se multiplican por Ts dentro del
+ * control: están en unidades de tiempo continuo, no hay que discretizarlas.    */
 typedef struct
 {
-    /* Filtro LCL (lado convertidor) */
-    float l_conv;           /* H   inductancia de lado convertidor           */
-    float c_filt;           /* F   condensador del LCL                       */
+    /* Filtro LCL, lado convertidor [10, 13 y 15: desacoplos de CTRL2] */
+    float l_conv;           /* H        inductancia de lado convertidor       */
+    float c_filt;           /* F        condensador                           */
 
-    /* PLL SRF (modos que siguen a la red) */
-    float pll_kp;           /* rad/s / V                                     */
-    float pll_ki;
-    float pll_lpf;          /* coef. del filtro de omega (0..1)              */
+    /* PLL SRF: omega = pll_kp*vd + integral(pll_ki*vd) [los que siguen a la red;
+     * en los de formación de red sólo estima la frecuencia antes de la marcha] */
+    float pll_kp;           /* rad/s/V                                        */
+    float pll_ki;           /* rad/s^2/V                                      */
+    float pll_lpf;          /* 0..1     filtro de omega: w += k (w_pll - w)    */
 
-    /* CTRL1: lazo de corriente dq */
-    float cc_kp;            /* V/A                                           */
-    float cc_ki;
-    float cc_l_ff;          /* H   inductancia del desacoplo                 */
+    /* CTRL1: PI de corriente en dq [2, 3, 4, 11 y 14] */
+    float cc_kp;            /* V/A                                            */
+    float cc_ki;            /* V/(A s)                                        */
+    float cc_l_ff;          /* H        inductancia del desacoplo cruzado     */
 
-    /* Lazo de corriente alfa-beta (PR) */
-    float pr_kp;
-    float pr_ki;            /* fundamental                                    */
-    float pr_ki3;           /* 3er armónico (0 = desactivado)                */
+    /* PR de corriente en alfa-beta y en el neutro [8] */
+    float pr_kp;            /* V/A                                            */
+    float pr_ki;            /* V/(A s)  resonante de la fundamental           */
+    float pr_ki3;           /* V/(A s)  resonante del 3er armónico (0 = no)   */
 
-    /* CTRL2: tensión + corriente dq */
-    float vc_kv_p;
-    float vc_kv_i;
-    float vc_kc_p;
-    float vc_kc_i;
+    /* CTRL2: PI de tensión del condensador y, dentro, PI de corriente
+     * [10, 13 y 15] */
+    float vc_kv_p;          /* A/V      lazo de tensión                       */
+    float vc_kv_i;          /* A/(V s)                                        */
+    float vc_kc_p;          /* V/A      lazo de corriente                     */
+    float vc_kc_i;          /* V/(A s)                                        */
 
-    /* PI-VSG (CTRL3) y swing */
-    float vsg_kp_p;
-    float vsg_ki_p;
-    float vsg_kp_q;
-    float vsg_ki_q;
-    float vsg_rv;           /* pu  resistencia virtual                       */
-    float vsg_xv;           /* pu  reactancia virtual                        */
-    float vsg_e0;           /* V   tensión interna en vacío (pico)           */
-    float sw_j_inv;         /* swing: 1/J                                     */
-    float sw_d_p;           /* swing: amortiguamiento                         */
+    /* Formación de red [PI-VSG: 4, 15 y 16; swing: 12, 13 y 14].
+     * OJO: las unidades de Kq, Rv y Xv dependen de la familia (PI-VSG en pu;
+     * swing en V, var y ohmios). cfg_vsg_mode_defaults() pone las de cada modo. */
+    float vsg_kp_p;         /* pu w/pu P       proporcional de P (PI-VSG)     */
+    float vsg_ki_p;         /* pu w/(pu P s)   integral de P: inercia (PI-VSG)*/
+    float vsg_kp_q;         /* pu V/pu Q | V/var          proporcional de Q   */
+    float vsg_ki_q;         /* pu V/(pu Q s) | V/(var s)  integral de Q       */
+    float vsg_rv;           /* pu | ohm        resistencia virtual            */
+    float vsg_xv;           /* pu | ohm        reactancia virtual             */
+    float vsg_e0;           /* V (pico)        tensión interna en vacío       */
+    float sw_j_inv;         /* 1/(kg m^2)      inversa de la inercia (swing)  */
+    float sw_d_p;           /* N m s/rad       amortiguamiento (swing)        */
 
-    /* STATCOM */
-    float st_kp_dc;
-    float st_ki_dc;
+    /* STATCOM: PI de la tensión de bus, da la iq de referencia [11] */
+    float st_kp_dc;         /* A/V                                            */
+    float st_ki_dc;         /* A/(V s)                                        */
 
-    /* Lazos externos P-f (PFR) y Q-V (PVC) */
-    float pfr_db;           /* pu  banda muerta de frecuencia                */
-    float pfr_k;            /* pu P / pu f                                   */
-    float pvc_db;           /* pu  banda muerta de tensión                   */
-    float pvc_k;            /* pu Q / pu V                                   */
+    /* Lazos externos [los modos con consigna P/Q: 3, 4, 8 y 12 a 16].
+     * P-f actúa si pfr_en = 1 y Q-V si pvc_en = 1                             */
+    float pfr_db;           /* pu       banda muerta de frecuencia            */
+    float pfr_k;            /* pu P/pu f    inversa del estatismo              */
+    float pvc_db;           /* pu       banda muerta de tensión               */
+    float pvc_k;            /* pu Q/pu V                                      */
 
     /* Rampas de consignas */
-    float ramp_p_pu_s;      /* pu/s                                           */
-    float ramp_q_pu_s;
-    float ramp_v_pu_s;      /* pu/s de vsg_e0, arranque en isla               */
+    float ramp_p_pu_s;      /* pu/s     potencia activa                       */
+    float ramp_q_pu_s;      /* pu/s     potencia reactiva                     */
+    float ramp_v_pu_s;      /* pu/s     tensión interna, arranque en isla     */
 
-    /* Protección por software (2ª capa, la 1ª es la de hardware) */
-    float lim_vdc_min;      /* V                                              */
-    float lim_vdc_max;
-    float lim_vrms_min;     /* V rms por fase                                 */
-    float lim_vrms_max;
-    float lim_ipk_max;      /* A pico (fases y neutro)                        */
-    float lim_omega_min;    /* rad/s                                          */
-    float lim_omega_max;
+    /* Protección por software (2ª capa: la 1ª, por hardware, está en A.4).
+     * Fuera de estos márgenes el convertidor no arranca y, en marcha, dispara */
+    float lim_vdc_min;      /* V        fallo 7                               */
+    float lim_vdc_max;      /* V        fallo 8                               */
+    float lim_vrms_min;     /* V        fallo 2 (eficaz por fase; 0 = sin él) */
+    float lim_vrms_max;     /* V        fallo 3                               */
+    float lim_ipk_max;      /* A (pico) fallo 1, fases y neutro               */
+    float lim_omega_min;    /* rad/s    fallo 4                               */
+    float lim_omega_max;    /* rad/s    fallo 5                               */
 
-    float eta_max;          /* saturación del índice de modulación (0.99)     */
+    float eta_max;          /* 0..1     saturación del índice de modulación   */
 } ctrl_gains_t;
 
 /* Configuración de un convertidor */
@@ -261,7 +275,7 @@ typedef struct
 {
     uint32_t   device;          /* DEVICE con el que se compiló (informativo) */
     uint32_t   conv_mask;       /* bit0 conv.1, bit1 conv.2                    */
-    uint32_t   can_timeout_ms;  /* sin consignas CAN -> parada ordenada        */
+    uint32_t   can_timeout_ms;  /* sin órdenes (CAN o Ethernet) -> fallo 10    */
     uint32_t   seq;             /* se incrementa en cada cambio (ver cfg_commit)*/
     conv_cfg_t conv[2];
 } app_cfg_t;
@@ -269,6 +283,10 @@ typedef struct
 /* Variable global de configuración (definida en app_config.c).
  * Para cambiar algo en caliente desde CCS: modificar el campo y después
  * incrementar g_cfg.seq (o llamar a cfg_commit()).                          */
+/* Lo que se escribe aquí se pierde al reiniciar: los valores permanentes son los
+ * de app_config.c. El modo y los hilos sólo cambian con el convertidor parado.
+ * Al escribir ctrl_mode a mano NO se recargan los parámetros propios del modo;
+ * para eso, pedir el modo por CAN, Ethernet o g_local.mode_req.              */
 extern volatile app_cfg_t g_cfg;
 
 void cfg_load_defaults(void);

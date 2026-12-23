@@ -1,5 +1,10 @@
 /*============================================================================
  *  can_proto.c  -  Protocolo CAN (ver can_proto.h)
+ *
+ *  Cada trama usa un objeto de mensaje fijo del DCAN (OBJ_xxx). Para una trama
+ *  nueva: identificador en can_proto.h, objeto libre aquí, su alta en
+ *  can_proto_init() y leerla en can_proto_poll_rx() o escribirla en
+ *  can_proto_send_status(). Todo se ejecuta en el bucle de fondo del CM.
  *===========================================================================*/
 #include "cm.h"
 #include "ipc_shared.h"
@@ -23,11 +28,13 @@ volatile uint32_t g_can_tec, g_can_rec;     /* contadores de error del DCAN  */
 #define OBJ_M2      11U
 #define OBJ_DC      12U
 
+/* Entero de 16 bits con signo, little-endian, a partir del byte k */
 static int16_t rd_i16(const uint8_t *d, uint32_t k)
 {
     return (int16_t)((uint16_t)d[k] | ((uint16_t)d[k + 1U] << 8));
 }
 
+/* v * scale como entero de 16 bits con signo, saturado */
 static void wr_i16(uint8_t *d, uint32_t k, float v, float scale)
 {
     float x = v * scale;
@@ -39,6 +46,7 @@ static void wr_i16(uint8_t *d, uint32_t k, float v, float scale)
     d[k + 1U] = (uint8_t)(((uint32_t)n >> 8) & 0xFFU);
 }
 
+/* Velocidad y objetos de mensaje. Los pines y el reloj ya los ha dado CPU1 */
 void can_proto_init(void)
 {
     CAN_initModule(CANA_BASE);
@@ -67,6 +75,7 @@ void can_proto_init(void)
     CAN_startModule(CANA_BASE);
 }
 
+/* Pasa a CPU1 lo que haya llegado. Cada trama actualiza sólo sus campos */
 void can_proto_poll_rx(void)
 {
     volatile ipc_cm_c1_t *o = &g_ipc_cm_c1;
@@ -131,6 +140,7 @@ void can_proto_service(void)
     }
 }
 
+/* Las cuatro tramas de estado, cada CAN_TX_PERIOD_MS */
 void can_proto_send_status(void)
 {
     const volatile ipc_c1_cm_t *s = &g_ipc_c1_cm;

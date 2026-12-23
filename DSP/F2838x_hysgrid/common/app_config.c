@@ -4,6 +4,14 @@
  *  Ganancias tomadas del código antiguo (GFORMERS/dsp_hysgrid, type_structs.h
  *  y CTRLx.c). Se pasan de double a float y, donde el antiguo usaba
  *  constantes "mágicas", se escriben en función de las bases.
+ *
+ *  Dónde tocar cada cosa:
+ *   - un valor igual en todos los modos ........ gains_default()
+ *   - un valor propio de un modo ............... cfg_vsg_mode_defaults()
+ *   - límites de protección comunes ............ limits_default()
+ *   - filtro y corriente máxima de cada equipo . el #if (DEVICE == ...) de abajo
+ *   - modo, hilos, lazos y equipo .............. app_config.h
+ *  El significado y las unidades de cada campo están en app_config.h.
  *===========================================================================*/
 #include "app_config.h"
 
@@ -28,7 +36,7 @@ static void gains_default(ctrl_gains_t *g)
     g->l_conv        = L_CONV_DEFAULT;
     g->c_filt        = C_FILT_DEFAULT;
 
-    /* PLL: omega = 1.8*vd + 717.13*int(vd) ; filtro de omega 200 Hz */
+    /* PLL: omega = 1.8*vd + 717.13*int(vd) ; filtro de omega de 200 rad/s */
     g->pll_kp        = 1.8f;
     g->pll_ki        = 717.1314741f;
     g->pll_lpf       = 0.01f;
@@ -51,6 +59,7 @@ static void gains_default(ctrl_gains_t *g)
 
     /* PI-VSG / swing (valores comunes; los dependientes del modo en
      * cfg_vsg_mode_defaults)                                                */
+    /* Con ki_p = 0.1 y omega en pu, la inercia equivale a H = 1/(2 ki_p) = 5 s */
     g->vsg_kp_p      = 0.0159f;
     g->vsg_ki_p      = 0.1f;
     g->vsg_kp_q      = 0.1f;
@@ -91,7 +100,8 @@ static void limits_default(ctrl_gains_t *g)
     g->lim_omega_max = 450.0f;
 }
 
-/* Parámetros que en el código antiguo dependían de CTRL */
+/* Parámetros que en el código antiguo dependían de CTRL. En S_* las unidades de
+ * Kq son V/var y las de Rv y Xv, ohmios; en PI_VSG_* todo va en pu.          */
 void cfg_vsg_mode_defaults(ctrl_gains_t *g, uint32_t mode)
 {
     limits_default(g);
@@ -113,7 +123,7 @@ void cfg_vsg_mode_defaults(ctrl_gains_t *g, uint32_t mode)
     case CTRL_STATCOM:
         g->lim_vdc_min = 500.0f;
         break;
-    case CTRL_VC_DQ:
+    case CTRL_VC_DQ:        /* se probaba con un bus de 200 V */
         g->lim_vdc_min = 180.0f;  g->lim_vdc_max = 220.0f;
         g->lim_vrms_max = 120.0f; /* antes V_pk_max = 14400 = 120^2           */
         break;
@@ -124,6 +134,8 @@ void cfg_vsg_mode_defaults(ctrl_gains_t *g, uint32_t mode)
     }
 }
 
+/* Configuración de partida. La llama CPU1 al arrancar; CPU2 recibe la suya por
+ * MSGRAM (g_ipc_c1_c2), así que sólo hay que cambiarla aquí.                 */
 void cfg_load_defaults(void)
 {
     uint16_t k;
@@ -148,6 +160,8 @@ void cfg_load_defaults(void)
     c->seq = 1U;
 }
 
+/* Da por buenos los cambios hechos en g_cfg: la tarea de 1 ms de CPU1 ve el nuevo
+ * seq, aplica conv[0] a su control y manda conv[1] a CPU2.                   */
 void cfg_commit(void)
 {
     g_cfg.seq++;

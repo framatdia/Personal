@@ -1,6 +1,6 @@
 // dbg_server.js - Servidor de depuracion por TCP (127.0.0.1:PUERTO) para los ensayos.
 // Protocolo: una orden por linea, una respuesta por linea ("OK ..." o "ERR ...").
-//   open <core>            abre sesion y conecta sin GEL (no para ni borra nada)
+//   open <core>            abre sesion y conecta sin GEL: no reinicia ni borra, pero deja el nucleo parado (usar run)
 //   sym <core> <fichero>   carga simbolos
 //   run|halt|reset <core>  close <core>   ishalted <core>
 //   ev <core> <expr>       evalua (lee o escribe) una expresion C

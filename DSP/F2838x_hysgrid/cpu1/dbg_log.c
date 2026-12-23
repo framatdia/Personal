@@ -9,6 +9,12 @@
  *        g_log.trig     -> 0: ya;  1: conv.1 pasa a RUN;  2: conv.2 pasa a RUN;
  *                          3: algún convertidor pasa a FAULT
  *        g_log.done = 1 -> datos listos en g_log_data[muestra][canal]
+ *
+ *  Desde CCS: Tools > Graph > Single Time, dirección &g_log_data[0][k] para el
+ *  canal k, 1000 puntos, incremento de índice 8, 32-bit float y frecuencia de
+ *  muestreo 20000/g_log.dec. Cambiar un canal:
+ *        g_log.src[3] = &g_ctx1.mon.vrms[0]     (cualquier float de CPU1)
+ *  Del conv.2 sólo se ve lo que CPU2 publica: g_ipc_c2_c1.mon.xxx
  *===========================================================================*/
 #include "cpu1.h"
 
@@ -17,15 +23,15 @@ extern conv_duty_t g_duty1;
 
 typedef struct
 {
-    uint16_t arm;
-    uint16_t trig;
-    uint16_t dec;
-    uint16_t active;
-    uint16_t done;
-    uint16_t n;
-    uint16_t cnt;
+    uint16_t arm;           /* 1: esperar el disparo                        */
+    uint16_t trig;          /* suceso que dispara (arriba)                  */
+    uint16_t dec;           /* 1 muestra de cada dec ciclos de 50 us        */
+    uint16_t active;        /* 1: registrando                               */
+    uint16_t done;          /* 1: registro completo                         */
+    uint16_t n;             /* muestras guardadas                           */
+    uint16_t cnt;           /* ciclos desde la última muestra               */
     uint16_t rsvd;
-    const volatile float *src[DBG_LOG_CH];
+    const volatile float *src[DBG_LOG_CH];  /* variable de cada canal       */
 } dbg_log_t;
 
 volatile dbg_log_t g_log;

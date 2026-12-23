@@ -132,7 +132,12 @@ void cc_ab_step(conv_ctx_t *x, const conv_meas_t *m, float p_w, float q_var,
 }
 
 /*----------------------------------------------------------------------------
- * CTRL2: lazo de tensión del condensador + lazo de corriente (cascada dq)
+ * CTRL2: lazo de tensión del condensador y, dentro, lazo de corriente (dq).
+ *   i_d* = Kvp (vd* - vd) + int - w C vq + id      (corriente que pide el lazo de
+ *   i_q* = Kvp (vq* - vq) + int + w C vd + iq       tensión, con desacoplos)
+ *   it   = i + corriente del condensador           (lado convertidor, estimada)
+ *   v    = v_cond + Kcp (i* - it) + int + desacoplo de w L ;  eta = 2 v / Vdc
+ * Usa g.l_conv y g.c_filt, que tienen que ser los del filtro real.
  *--------------------------------------------------------------------------*/
 CTRL_RAMFUNC
 void vc_dq_step(conv_ctx_t *x, float vd_ref, float vq_ref, float omega,

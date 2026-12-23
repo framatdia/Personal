@@ -1,0 +1,545 @@
+\documentclass[10pt,a4paper]{article}
+\input{estilo}
+\title{\textbf{Manual de uso del firmware}\\[3pt]\large \cod{F2838x\_hysgrid}: control de los dos convertidores del armario\\ con el TMS320F2838x}
+\author{Diciembre de 2026}\date{}
+\begin{document}\maketitle\vspace{-2.5em}
+\tableofcontents
+\newpage
+
+\section{Por dónde empezar}
+El firmware controla dos convertidores DC/AC de hasta cuatro ramas que comparten el bus de continua. Funciona en dos equipos: la placa del armario (F28384D) y el banco de pruebas de Typhoon (controlCARD con F28388D). El mismo código sirve para los dos; una constante, \cod{DEVICE}, elige el equipo.
+
+\begin{center}\small\begin{tabular}{@{}L{0.50\linewidth}L{0.45\linewidth}@{}}\toprule
+Si quiero\ldots & Voy a\ldots\\\midrule
+cambiar de equipo & \cod{DEVICE}, en \cod{common/app\_config.h} (sección~\ref{s:comp})\\
+elegir controlador, convertidores, ganancias o límites & parte B de \cod{app\_config.h} y \cod{app\_config.c} (sección~\ref{s:rt})\\
+probar un valor sin recompilar & \cod{g\_cfg} desde CCS (sección~\ref{s:caliente})\\
+calibrar un armario & su fila en \cod{common/calib.c} (sección~\ref{s:calib})\\
+dar marcha sin maestro de comunicaciones & \cod{g\_local} (sección~\ref{s:local})\\
+saber por qué no arranca o ha disparado & códigos de fallo (sección~\ref{s:fallos})\\
+añadir un controlador & sección~\ref{s:nuevoctrl}\\
+añadir un armario u otra placa & sección~\ref{s:nuevodev}\\
+repetir un ensayo del banco & \cod{docs/guia\_ensayos.pdf}\\\bottomrule\end{tabular}\end{center}
+
+\apar{Primera marcha en el banco, en cinco pasos}
+\begin{enumerate}
+\item Compilar y grabar los tres núcleos: \cod{tests/build\_flash.sh} (sección~\ref{s:compilar}).
+\item Conectar CCS a CPU1 y arrancar el DSP desde flash (sección~\ref{s:arranque}).
+\item En \men{Expressions}: \cod{g\_local\_enable = 1}, \cod{g\_local.mode\_req[0] = 3} y \cod{g\_local.p\_ref\_pu[0] = 0.2}.
+\item \cod{g\_local.flags = 0x01}. El convertidor 1 pasa a READY (\cod{g\_fsm1.state = 1}).
+\item \cod{g\_local.flags = 0x13}. Pasa a RUN y entrega 4~kW a la red. Con \cod{0x01} se para.
+\end{enumerate}
+
+\begin{ojo}Los valores de fábrica de los tres armarios son los nominales de los sensores: hay que calibrar cada canal y comprobar la polaridad de la seta y de los fallos de driver antes de dar tensión. En la placa del armario el código compila, pero todavía no se ha ejecutado.\end{ojo}
+
+\section{Cómo está organizado}
+\subsection{Reparto entre núcleos}
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[font=\footnotesize,>=Latex,n/.style={draw=azul,fill=azul!6,rounded corners=2pt,align=center,minimum height=9mm},e/.style={draw=black!55,align=center,minimum height=8mm}]
+\node[n,minimum width=52mm,minimum height=22mm] (c1) {\textbf{CPU1} (C28x, 200 MHz)\\ADC y protecciones\\control del convertidor 1\\supervisor de 1 ms};
+\node[n,minimum width=42mm,minimum height=22mm,right=30mm of c1] (c2) {\textbf{CPU2} (C28x, 200 MHz)\\control del convertidor 2};
+\node[n,minimum width=52mm,below=11mm of c1] (cm) {\textbf{CM} (Cortex-M4, 125 MHz)\\CAN y Ethernet};
+\node[e,above=8mm of c1,minimum width=52mm] (h1) {ADC A--D, CMPSS\quad ePWM 1--4};
+\node[e,above=8mm of c2,minimum width=42mm] (h2) {ePWM 5--8};
+\node[e,right=30mm of cm,minimum width=42mm] (m) {Maestro (CAN 1 Mbit/s, UDP)};
+\draw[<->] (h1)--(c1); \draw[<->] (h2)--(c2); \draw[<->] (cm)--(m);
+\draw[->] ([yshift=3mm]c1.east)--node[above,align=center]{medidas,\\consignas, \cod{cfg}}([yshift=3mm]c2.west);
+\draw[<-] ([yshift=-4mm]c1.east)--node[below]{estado}([yshift=-4mm]c2.west);
+\draw[->] ([xshift=-9mm]cm.north)--node[left]{órdenes}([xshift=-9mm]c1.south);
+\draw[->] ([xshift=9mm]c1.south)--node[right]{estado y medidas}([xshift=9mm]cm.north);
+\end{tikzpicture}
+\caption{Núcleos y datos que intercambian. Cada flecha entre núcleos es una estructura de \cod{common/ipc\_shared.h} en memoria compartida.}\label{f:arq}\end{figure}
+
+\subsection{Qué pasa en cada ciclo de control}
+El control va a 20~kHz (cada 50~µs), con la PWM a 10~kHz:
+\begin{enumerate}
+\item ePWM1 dispara el ADC en el cero y en el pico de la portadora. El DMA lleva los resultados a RAM.
+\item La interrupción \cod{isr\_adca1\_ctrl} de CPU1 (\cod{cpu1/cpu1\_isr.c}) empieza unos 2.05~µs después. Pasa las cuentas a amperios y voltios (\cod{g\_phys}) y manda a CPU2 las medidas y consignas del convertidor 2.
+\item Cada núcleo ejecuta \cod{ctrl\_step()} con el contexto de su convertidor, y después \cod{conv\_fsm\_step()}, que decide si la PWM está liberada.
+\item Los índices de modulación se cargan en los comparadores de la PWM.
+\end{enumerate}
+Un ciclo son 10\,000 ciclos de reloj. En los ensayos CPU1 no pasó de 3867. La tarea lenta, \cod{supervisor\_step\_1ms()}, corre en el bucle principal de CPU1: reparte órdenes, vigila comunicaciones, seta y CPU2, y mueve los \emph{enables} y los LED.
+
+\subsection{Archivos}
+\begingroup\footnotesize
+\begin{longtable*}{@{}L{0.29\linewidth}L{0.67\linewidth}@{}}\toprule Archivo & Contenido\\\midrule\endhead\bottomrule\endfoot
+\multicolumn{2}{@{}l}{\textbf{\cod{common/}: lo que comparten los tres núcleos. Al tocarlo hay que recompilar los tres}}\\
+\cod{app\_config.h} & \textbf{Configuración general}. Parte A: opciones de compilación. Parte B: valores por defecto y tipos de \cod{g\_cfg}\\
+\cod{app\_config.c} & Valores de ganancias, límites y rampas; parámetros propios de cada modo\\
+\cod{calib.c/.h} & Canales del ADC, calibración de cada equipo y canal que usa cada medida\\
+\cod{board\_pins.h} & Pines de cada placa\\
+\cod{ipc\_shared.h} & Estructuras en memoria compartida y bits de órdenes \cod{CMF\_xxx}\\[3pt]
+\multicolumn{2}{@{}l}{\textbf{\cod{ctrl\_lib/}: control. C puro, sin registros; lo usan CPU1 y CPU2}}\\
+\cod{ctrl.c/.h} & \cod{ctrl\_step()}: elige el controlador y ejecuta el ciclo. Arranque en isla y modulación\\
+\cod{ctrl\_types.h} & Medidas, consignas, monitorización, contexto \cod{conv\_ctx\_t} y códigos \cod{FAULT\_xxx}\\
+\cod{ctrl\_current.c} & Lazos de corriente en $dq$ y $\alpha\beta$, lazo de tensión y STATCOM\\
+\cod{ctrl\_vsg.c} & Formación de red: PI-VSG y ecuación de \emph{swing}\\
+\cod{ctrl\_aux.c} & Lazo abierto y regulaciones P--f y Q--V\\
+\cod{ctrl\_sync.c} & PLL, valores eficaces, potencias y protección por software\\
+\cod{ctrl\_math.h} & Clarke, Park, saturación y rampas\\[3pt]
+\multicolumn{2}{@{}l}{\textbf{\cod{c28x\_common/}: lo que es igual en los dos C28x}}\\
+\cod{conv\_fsm.c/.h} & Máquina de estados de un convertidor\\
+\cod{drv\_pwm.c/.h} & PWM de cuatro ramas, tiempo muerto y disparo\\[3pt]
+\multicolumn{2}{@{}l}{\textbf{\cod{cpu1/}, \cod{cpu2/} y \cod{cm/}: programa de cada núcleo}}\\
+\cod{cpu1/main\_cpu1.c} & Secuencia de arranque y bucle principal\\
+\cod{cpu1/cpu1\_board.c} & Relojes, pines, reparto de periféricos, arranque de CPU2 y CM, LED y \emph{watchdog}\\
+\cod{cpu1/cpu1\_adc.c} & Tablas de canales del ADC (\cod{s\_fast}, \cod{s\_slow}) y DMA\\
+\cod{cpu1/cpu1\_isr.c} & Interrupción de control e interrupción de disparo\\
+\cod{cpu1/cpu1\_protect.c} & Comparadores, límites del ADC y X-BAR\\
+\cod{cpu1/cpu1\_supervisor.c} & Tarea de 1~ms\\
+\cod{cpu1/dbg\_log.c} & Registrador de transitorios\\
+\cod{cpu2/main\_cpu2.c} & Todo el programa de CPU2\\
+\cod{cm/main\_cm.c} & Bucle de comunicaciones\\
+\cod{cm/can\_proto.c/.h} & Protocolo CAN\\
+\cod{cm/eth\_comm.c/.h} & Protocolo Ethernet. \cod{lwipopts.h}: opciones de lwIP\\
+\cod{cm/startup\_cm.c} & Copia corregida del archivo de C2000Ware, que no compila\\[3pt]
+\multicolumn{2}{@{}l}{\textbf{Compilación, documentación y ensayos}}\\
+\cod{cmd/} & Mapa de memoria de cada núcleo (enlazado en flash)\\
+\cod{ti\_support/} & \cod{device.c/.h} de TI, cambiados para usar el oscilador interno\\
+\cod{build/build.sh} & Compilación por línea de comandos\\
+\cod{ccs/*.projectspec} & Proyectos de Code Composer Studio\\
+\cod{docs/} & Este manual, la guía de ensayos y \cod{ejemplos/}\\
+\cod{tests/} & Banco HIL: modelos, paneles, \emph{scripts}, resultados e informe\\
+\end{longtable*}\endgroup
+
+\section{Compilar, grabar y arrancar}\label{s:compilar}
+\subsection{Herramientas}
+CCS 12.8.1 en \cod{C:/ti/ccs1281}, C2000Ware 6.00.01.00 en \cod{C:/ti/c2000}, compiladores C2000 22.6.1.LTS y ARM 20.2.7.LTS. Si están en otra carpeta, \cod{build.sh} lee las variables de entorno \cod{CCS}, \cod{C2KW}, \cod{CGT\_C28} y \cod{CGT\_ARM}.
+
+\subsection{Por línea de comandos (Git Bash)}
+\begin{lstlisting}
+build/build.sh all                  # tres núcleos, equipo DEV_TYPHOON
+build/build.sh all DEV_ARMARIO_2    # tres núcleos, armario 2
+build/build.sh cpu1                 # sólo CPU1
+tests/build_flash.sh                # compila para el Typhoon y graba los tres
+tests/build_flash.sh cpu1 cpu2      # sólo esos núcleos
+\end{lstlisting}
+Los programas quedan en \cod{build/out/<núcleo>/<núcleo>.out}, con su \cod{.map}. Un archivo \cod{.c} nuevo en \cod{ctrl\_lib}, \cod{c28x\_common}, \cod{cpu1}, \cod{cpu2} o \cod{cm} entra solo.
+
+\subsection{Con CCS}
+\begin{enumerate}
+\item \men{File\sig Import\sig CCS Projects}, carpeta \cod{ccs/}, e importar \cod{hysgrid\_cpu1}, \cod{hysgrid\_cpu2} y \cod{hysgrid\_cm}. Los fuentes se enlazan, no se copian.
+\item Los proyectos usan el \cod{DEVICE} escrito en \cod{app\_config.h}. Para la placa del armario hay que cambiarlo ahí y poner F28384D como dispositivo en las propiedades del proyecto.
+\item Compilar los tres y cargar cada \cod{.out} en su núcleo.
+\end{enumerate}
+\begin{nota}Un archivo \cod{.c} nuevo hay que añadirlo a mano a \cod{ccs/hysgrid\_cpu1.projectspec} y a \cod{hysgrid\_cpu2.projectspec}, y volver a importar.\end{nota}
+
+\subsection{Arranque}\label{s:arranque}
+CPU1 arranca desde flash, configura el equipo y pone en marcha CPU2 y el CM. Si CPU2 no contesta, CPU1 sigue sola: \cod{g\_cpu2\_boot\_ok = 0} y el convertidor 2 queda en fallo 11.
+\begin{itemize}
+\item \textbf{Sin depurador}, los pines de arranque GPIO72 y GPIO84 tienen que estar a 1 (flash). En la controlCARD del banco el interruptor está ahora a 0/0, así que no arranca sola.
+\item \textbf{Con depurador} no importa el interruptor: el menú \men{Scripts\sig Hysgrid\sig Arrancar\_desde\_flash} lo fuerza desde flash. Ese menú aparece al cargar \cod{tests/ccs/hysgrid.gel}.
+\item Hay que conectar solo CPU1. Con el depurador en CPU2 después de grabarla, sus interrupciones dejan de atenderse hasta que se suelta.
+\end{itemize}
+
+\section{Configuración}
+\subsection{Opciones de compilación (parte A de \cod{app\_config.h})}\label{s:comp}
+Cambiarlas obliga a recompilar los tres núcleos.
+\begingroup\footnotesize
+\begin{longtable*}{@{}L{0.25\linewidth}L{0.17\linewidth}L{0.52\linewidth}@{}}\toprule Constante & Valor & Qué hace\\\midrule\endhead\bottomrule\endfoot
+\cod{DEVICE} & \cod{DEV\_TYPHOON} & Equipo: \cod{DEV\_TYPHOON} (0) o \cod{DEV\_ARMARIO\_1} a \cod{3}. Fija placa y pines, calibración, filtro, corriente máxima, nodo CAN e IP. \cod{build.sh} lo puede cambiar sin tocar el archivo\\
+\cod{F\_SW\_HZ} & 10000 & Frecuencia de conmutación. El control va al doble\\
+\cod{DEADTIME\_NS} & 1000 & Tiempo muerto\\
+\cod{SLOW\_TASK\_HZ} & 1000 & Tarea del supervisor. No cambiar: cuenta milisegundos\\
+\cod{EXT\_SYNC\_IN} & 0 & 1: ePWM1 se sincroniza con la entrada GPIO35 (otro armario)\\
+\cod{EXT\_SYNC\_OUT} & 1 & Saca el sincronismo por GPIO34\\
+\cod{HW\_TRIP\_I\_PHASE\_A} & 35 A & Disparo por hardware de las corrientes de fase y neutro\\
+\cod{HW\_TRIP\_I\_DC\_A} & 70 A & Lo mismo en las corrientes de continua (placa)\\
+\cod{HW\_TRIP\_VDC\_V} & 850 V & Lo mismo en el bus\\
+\cod{HW\_TRIP\_MARGIN\_CNT} & 50 & Recorta los umbrales a esta distancia del fondo de escala del ADC\\
+\cod{HW\_TRIP\_FILTER\_SAMP} & 3 & Muestras del filtro de los comparadores\\
+\cod{DBG\_LOG\_CH}, \cod{DBG\_LOG\_LEN} & 8, 1000 & Canales y muestras del registrador\\
+\cod{ETH\_LOCAL\_IP} & 192.168.0.20 + n & IP del armario; n = \cod{DEVICE}\\
+\cod{ETH\_REMOTE\_IP} & 192.168.0.10 & A quién se manda el estado\\
+\cod{ETH\_PORT\_CMD}, \cod{\_STATUS} & 5001, 5002 & Puertos UDP de órdenes y de estado\\
+\cod{ETH\_TX\_PERIOD\_MS} & 10 & Periodo de la trama de estado\\
+\cod{HAS\_ESC}, \cod{HAS\_CLB} & 0 & Periféricos que el F28384D no tiene. Dejar a 0\\
+\cod{SYSCLK\_HZ}, \cod{EPWMCLK\_HZ} & 200, 100 MHz & Informan al código; no cambian el reloj, que se configura en \cod{ti\_support/device.h}\\
+\end{longtable*}\endgroup
+
+\subsection{Configuración en tiempo de ejecución (\cod{g\_cfg})}\label{s:rt}
+Al arrancar, los valores por defecto se copian en \cod{g\_cfg}. \cod{conv[0]} es el convertidor 1 y \cod{conv[1]}, el 2.
+\begingroup\footnotesize
+\begin{longtable*}{@{}L{0.23\linewidth}L{0.25\linewidth}L{0.46\linewidth}@{}}\toprule Campo de \cod{g\_cfg} & Por defecto & Qué hace\\\midrule\endhead\bottomrule\endfoot
+\cod{conv\_mask} & \cod{CONV\_MASK\_DEFAULT} = 3 & 1: solo el convertidor 1; 2: solo el 2; 3: los dos\\
+\cod{can\_timeout\_ms} & 500 & Tiempo sin órdenes que lleva a fallo 10. 0: sin vigilancia\\
+\cod{seq} & 1 & Se incrementa para aplicar los cambios\\
+\cod{device} & \cod{DEVICE} & Informativo\\
+\cod{conv[k].ctrl\_mode} & \cod{CONV1\_CTRL\_DEFAULT}, \cod{CONV2\_CTRL\_DEFAULT} = 15 & Controlador (tabla~\ref{t:modos})\\
+\cod{conv[k].wires} & \cod{CONV\_WIRES\_DEFAULT} = 3 & 4: conmuta la rama de neutro. Solo el modo 8 la controla; en los demás queda al 50~\%\\
+\cod{conv[k].modulation} & \cod{MODULATION\_DEFAULT} = 0 & 1: inyección de secuencia cero (solo a 3 hilos)\\
+\cod{conv[k].pfr\_en} & \cod{PFR\_DEFAULT} = 0 & Regulación P--f\\
+\cod{conv[k].pvc\_en} & \cod{PVC\_DEFAULT} = 1 & Regulación Q--V\\
+\cod{conv[k].bstart\_en} & \cod{BLACK\_START\_DEFAULT} = 0 & Permite arrancar en isla con la barra muerta\\
+\cod{conv[k].fsm\_bypass} & \cod{FSM\_BYPASS\_DEFAULT} = 0 & 1: ignora las protecciones por software. \textbf{Solo en el HIL}\\
+\cod{conv[k].g.xxx} & \cod{gains\_default()} & Ganancias, límites y rampas (tabla~\ref{t:gan})\\
+\end{longtable*}\endgroup
+Las bases son \cod{S\_BASE\_VA} = 20~kVA, \cod{V\_BASE\_PK} = 326.6~V (230.9~V eficaces) y \cod{F\_BASE\_HZ} = 50~Hz.
+
+\begingroup\footnotesize
+\begin{longtable}{@{}L{0.15\linewidth}L{0.17\linewidth}L{0.14\linewidth}L{0.45\linewidth}@{}}
+\caption{Campos de \cod{conv[k].g}. Entre corchetes, los modos que los usan.}\label{t:gan}\\\toprule Campo & Valor & Unidad & Qué es\\\midrule\endfirsthead\toprule Campo & Valor & Unidad & Qué es\\\midrule\endhead\bottomrule\endfoot
+\cod{l\_conv} & 1.25 / 2.5 mH $^a$ & H & Inductancia de lado convertidor [10, 13, 15]\\
+\cod{c\_filt} & 4 / 1 µF $^a$ & F & Condensador del filtro [10, 13, 15]\\
+\cod{pll\_kp}, \cod{pll\_ki} & 1.8, 717.13 & rad/s/V, rad/s²/V & PLL\\
+\cod{pll\_lpf} & 0.01 & -- & Filtro de la frecuencia de la PLL (200 rad/s)\\[2pt]
+\cod{cc\_kp}, \cod{cc\_ki} & 6, 320 & V/A, V/(A\,s) & PI de corriente [2, 3, 4, 11, 14]\\
+\cod{cc\_l\_ff} & 2.5 mH & H & Inductancia del desacoplo\\
+\cod{pr\_kp}, \cod{pr\_ki} & 7.5, 640 & V/A, V/(A\,s) & Proporcional y resonante de la fundamental [8]\\
+\cod{pr\_ki3} & 0 & V/(A\,s) & Resonante del 3.\textsuperscript{er} armónico [8]\\
+\cod{vc\_kv\_p}, \cod{vc\_kv\_i} & 0.06, 0.1 & A/V, A/(V\,s) & Lazo de tensión [10, 13, 15]\\
+\cod{vc\_kc\_p}, \cod{vc\_kc\_i} & 16, 0.1 & V/A, V/(A\,s) & Su lazo interno de corriente\\[2pt]
+\cod{vsg\_kp\_p}, \cod{vsg\_ki\_p} & 0.0159, 0.1 & pu, pu/s & Lazo de P del PI-VSG [4, 15, 16]. $H=1/(2\,\text{\cod{vsg\_ki\_p}})=5$~s\\
+\cod{vsg\_kp\_q}, \cod{vsg\_ki\_q} & según modo $^b$ & pu o V/var & Lazo de Q [4, 12 a 16]\\
+\cod{vsg\_rv}, \cod{vsg\_xv} & según modo $^b$ & pu u $\Omega$ & Impedancia virtual [4, 13, 14, 15]\\
+\cod{vsg\_e0} & 325.27 & V pico & Tensión interna en vacío (230~V eficaces)\\
+\cod{sw\_j\_inv} & 2.03 & 1/(kg\,m²) & Inversa de la inercia [12, 13, 14]\\
+\cod{sw\_d\_p} & 12.15 & N\,m\,s/rad & Amortiguamiento [12, 13, 14]\\
+\cod{st\_kp\_dc}, \cod{st\_ki\_dc} & 0.15, 1.5 & A/V, A/(V\,s) & Regulador del bus [11]\\[2pt]
+\cod{pfr\_db}, \cod{pfr\_k} & 0.0006, 20 & pu & Banda muerta (0.03~Hz) y ganancia P--f (5~\%)\\
+\cod{pvc\_db}, \cod{pvc\_k} & 0.02, 3.795 & pu & Banda muerta (2~\%) y ganancia Q--V\\
+\cod{ramp\_p\_pu\_s}, \cod{ramp\_q\_pu\_s} & 1, 1 & pu/s & Rampas de las consignas de P y Q\\
+\cod{ramp\_v\_pu\_s} & 1 & pu/s & Rampa de tensión del arranque en isla\\
+\cod{eta\_max} & 0.99 & -- & Saturación del índice de modulación\\[2pt]
+\cod{lim\_vdc\_min}, \cod{\_max} & 680, 770 $^c$ & V & Fallos 7 y 8\\
+\cod{lim\_vrms\_min}, \cod{\_max} & 180, 255 $^c$ & V eficaces & Fallos 2 y 3. Con mínimo 0 no se vigila\\
+\cod{lim\_ipk\_max} & 34 & A pico & Fallo 1\\
+\cod{lim\_omega\_min}, \cod{\_max} & 200, 450 & rad/s & Fallos 4 y 5 (31.8 y 71.6~Hz)\\
+\end{longtable}
+$^a$ Typhoon / armario. \quad $^b$ Los pone \cod{cfg\_vsg\_mode\_defaults()}: \cod{xv} = 0.025~pu en el 15, 0.5~pu en 4 y 16, 0.2~$\Omega$ en el 13 y 4~$\Omega$ en 12 y 14; \cod{kp\_q}/\cod{ki\_q} = 0.1/10~pu en los PI-VSG y 0.001626/0.1626~V/var en los de \emph{swing}; \cod{rv} = 0. \quad $^c$ El modo 11 baja el mínimo de bus a 500~V. El modo 10 usa un bus de 180 a 220~V y un máximo de 120~V eficaces.
+\endgroup
+
+\subsection{Cambiar algo en caliente desde CCS}\label{s:caliente}
+\begin{enumerate}
+\item En \men{Expressions}, sobre CPU1, cambiar el campo: \cod{g\_cfg.conv[0].g.cc\_kp = 8}.
+\item Incrementar \cod{g\_cfg.seq}, o usar \men{Scripts\sig Hysgrid\sig Aplicar\_configuracion}. El supervisor lleva el cambio a los dos convertidores.
+\end{enumerate}
+\begin{itemize}
+\item Las ganancias, los límites y los permisos se aplican también en marcha. \textbf{El modo y los hilos solo cambian con el convertidor parado}; si está en marcha quedan pendientes (\cod{g\_cfg1\_refused}, \cod{g\_ipc\_c2\_c1.cfg\_refused}).
+\item Pedir otro modo por CAN, Ethernet o \cod{g\_local.mode\_req} recarga los parámetros marcados con $^b$ y $^c$, y pisa lo que se hubiera retocado. Escribir \cod{ctrl\_mode} a mano no los recarga. Por eso el orden es: primero el modo, después las ganancias.
+\item Al reiniciar se pierde todo. Los valores permanentes son los de \cod{app\_config.c}.
+\end{itemize}
+
+\section{Controladores disponibles}\label{s:ctrl}
+\subsection{Convenio de signos}
+La corriente es positiva hacia la red y se mide después del condensador; la tensión es la de fase a neutro en el punto de conexión. La tensión de red queda en el eje $-q$: $v_d=0$, $v_q=-V$. Con valores de pico,
+\[p=\tfrac32\,(v_d i_d+v_q i_q),\qquad q=\tfrac32\,(v_q i_d-v_d i_q),\]
+así que \textbf{$i_q<0$ entrega potencia activa e $i_d<0$ entrega reactiva}.
+
+\begin{table}[htbp]\centering\caption{Modos de control. Los números son los del código antiguo.}\label{t:modos}\footnotesize
+\begin{tabular}{@{}rlL{0.40\linewidth}lcc@{}}\toprule N.\textsuperscript{o} & Nombre & Qué hace & Consignas & Red & Isla\\\midrule
+0 & \cod{NONE} & Todas las ramas al 50~\% & -- & -- & --\\
+1 & \cod{OPEN\_LOOP} & Senoidal de 50~Hz sin realimentación & \cod{eta} & no & sí\\
+2 & \cod{CC\_DQ} & PI de corriente en $dq$ con PLL & $i_d$, $i_q$ & sí & no\\
+3 & \cod{CC\_PQ} & El 2 con consigna de potencia & P, Q & sí & no\\
+8 & \cod{CC\_AB} & Resonante en $\alpha\beta$; a 4 hilos lleva a cero la corriente de neutro & P, Q & sí & no\\
+11 & \cod{STATCOM} & Regula la tensión de bus & $V_{dc}$, $i_d$ & sí & no\\
+10 & \cod{VC\_DQ} & Tensión y corriente en $dq$, a 50~Hz fijos & $v_d$, $v_q$ & no & sí\\
+4 & \cod{PI\_VSG\_CC} & PI-VSG con corriente virtual & P, Q & sí & no\\
+15 & \cod{PI\_VSG\_VC} & PI-VSG con lazo de tensión & P, Q & sí & sí\\
+16 & \cod{PI\_VSG\_OL} & PI-VSG sin lazo interno & P, Q & sí & sí\\
+12 & \cod{S\_OL} & \emph{Swing} sin lazo interno & P, Q & sí & sí\\
+13 & \cod{S\_VC} & \emph{Swing} con lazo de tensión & P, Q & sí & sí\\
+14 & \cod{S\_CC} & \emph{Swing} con corriente virtual & P, Q & sí & no\\\bottomrule
+\end{tabular}\end{table}
+
+\subsection{Leyes de control}
+\apar{Corriente en $dq$ (\cod{cc\_dq\_step})} $v_d=v_{d,\text{pcc}}-\omega L i_q+\text{PI}(i_d^*-i_d)$ y $v_q=v_{q,\text{pcc}}+\omega L i_d+\text{PI}(i_q^*-i_q)$, con $L$ = \cod{cc\_l\_ff}. El índice es $\eta=2v/V_{dc}$. En el modo 3 las corrientes salen de P y Q; en el 11, $i_q^*=\text{PI}(V_{dc}^*-V_{dc})$.
+\apar{PI-VSG (\cod{pi\_vsg\_step}), en pu}
+\[\omega=1+K_{p}(P^*-P)+K_{i}\!\int(P^*-P)\,dt,\qquad E=1+K_{pq}(Q^*-Q)+K_{iq}\!\int(Q^*-Q)\,dt\]
+\apar{\emph{Swing} (\cod{swing\_step})} $\dfrac{d\omega}{dt}=\dfrac1J\left(\dfrac{P^*-P}{\omega_b}+D\,(\omega_b-\omega)\right)$, con el mismo lazo de reactiva en voltios.
+\apar{De la tensión interna a la PWM} En los modos \cod{\_VC}, $E$ menos la caída en la impedancia virtual es la consigna del lazo de tensión (\cod{vc\_dq\_step}). En los \cod{\_CC}, la impedancia virtual da la consigna de corriente. En los \cod{\_OL}, $E$ se aplica sin más.
+\apar{Regulaciones P--f y Q--V} Suman potencia a las consignas de P y Q: $\Delta P=$~\cod{pfr\_k}$\,(f_b-f)/f_b$ y $\Delta Q=$~\cod{pvc\_k}$\,(\Delta V\mp$~\cod{pvc\_db}$)$, fuera de sus bandas muertas.
+
+\subsection{Arranque en isla}\label{s:isla}
+Con \cod{bstart\_en = 1}, los modos 12, 13, 15 y 16 pueden dar marcha con menos del 10~\% de tensión en el punto de conexión: la tensión interna sube de 0 a 1~pu con \cod{ramp\_v\_pu\_s}. Los modos 15 y 16 necesitan además \cod{pfr\_en = 1}; si falta, no arrancan (motivo 13). Los modos 4 y 14 no son estables en isla con carga resistiva y siguen exigiendo red.
+\begin{ojo}No hay resincronización: si la red vuelve con la isla en marcha, no se debe cerrar el interruptor.\end{ojo}
+
+\subsection{Límites conocidos}
+\begin{itemize}
+\item Con 25~A/V el ADC llega a $\pm37.5$~A; 20~kVA a 230~V son 41~A de pico. Por eso el límite es de 34~A, unos 16~kVA.
+\item En el modo 11 la consigna de bus tiene que llegar antes que la marcha. Con \cod{vdc\_ref} = 0 dispara por sobrecorriente.
+\item Los modos de formación de red no limitan la corriente: un salto brusco de frecuencia puede dispararlos.
+\end{itemize}
+
+\section{Órdenes, estados y fallos}
+\subsection{Máquina de estados}
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[font=\footnotesize,>=Latex,s/.style={draw=azul,fill=azul!6,rounded corners=3pt,minimum width=20mm,minimum height=8mm,align=center}]
+\node[s] (o) {0 OFF}; \node[s,right=44mm of o] (r) {1 READY}; \node[s,right=35mm of r] (m) {2 RUN}; \node[s,below=12mm of r] (f) {3 FAULT};
+\draw[->] ([yshift=2mm]o.east)--node[above]{START\_FSM, sin fallo externo}([yshift=2mm]r.west);
+\draw[->] ([yshift=-2mm]r.west)--node[below]{sin START\_FSM}([yshift=-2mm]o.east);
+\draw[->] ([yshift=2mm]r.east)--node[above]{START\_ACx y permiso}([yshift=2mm]m.west);
+\draw[->] ([yshift=-2mm]m.west)--node[below]{sin START\_ACx}([yshift=-2mm]r.east);
+\draw[->] (m.south) |- node[pos=0.7,below]{cualquier fallo} (f.east);
+\draw[->] (f.west) -| node[pos=0.3,below]{RESET con la marcha quitada} (o.south);
+\end{tikzpicture}
+\caption{Estados de cada convertidor (\cod{conv\_fsm.c}). La PWM solo está liberada en RUN.}\end{figure}
+En READY no hay disparos: si algo impide arrancar se publica el motivo (\cod{not\_ready}) y se espera. Un fallo no se rearma solo.
+
+\begin{table}[htbp]\centering\caption{Bits de la palabra de órdenes (\cod{flags}): los mismos por CAN, por Ethernet y en \cod{g\_local}.}\label{t:flags}\footnotesize
+\begin{tabular}{@{}lll@{}}\toprule Bit & Nombre & Efecto\\\midrule
+0x01 & \cod{CMF\_START\_FSM} & Habilita el armario y sus drivers (READY)\\
+0x02 & \cod{CMF\_START\_AC1} & Marcha del convertidor 1\\
+0x04 & \cod{CMF\_START\_AC2} & Marcha del convertidor 2\\
+0x08 & \cod{CMF\_SYNC} & Reservado, sin efecto\\
+0x10 & \cod{CMF\_ENABLE\_P\_REF} & Si es 0, la consigna de P vale 0\\
+0x20 & \cod{CMF\_START\_PRIMARY} & Reservado, sin efecto (usar \cod{pfr\_en} y \cod{pvc\_en})\\
+0x40 & \cod{CMF\_RESET} & Rearme\\\bottomrule\end{tabular}
+
+\smallskip Combinaciones habituales: 0x01 READY; 0x13 marcha del 1 con P; 0x15 del 2; 0x17 de los dos; 0x40 y después 0x01, rearme.\end{table}
+
+\subsection{Códigos de fallo}\label{s:fallos}
+Los mismos números sirven para el fallo (\cod{fault}) y para el motivo de no arrancar (\cod{not\_ready}).
+\begingroup\footnotesize
+\begin{longtable*}{@{}rL{0.22\linewidth}L{0.66\linewidth}@{}}\toprule N.\textsuperscript{o} & Fallo & Qué mirar\\\midrule\endhead\bottomrule\endfoot
+1 & Sobrecorriente & \cod{lim\_ipk\_max}. Consignas, saltos de red, desplazamiento del sensor\\
+2 & Subtensión AC & No hay red, o falta \cod{bstart\_en} para arrancar en isla\\
+3 & Sobretensión AC & \cod{lim\_vrms\_max}\\
+4, 5 & Sub/sobrefrecuencia & PLL sin enganchar o isla sin equilibrio\\
+7, 8 & Sub/sobretensión de bus & \cod{lim\_vdc\_min}, \cod{lim\_vdc\_max}. En el modo 10 el bus es de 200~V\\
+9 & Disparo por hardware & \cod{g\_trip\_status} dice qué comparador fue y \cod{g\_trip\_drv\_faults}, qué driver. También sale con la seta en marcha, y si el depurador para CPU1 con el convertidor en marcha\\
+10 & Sin comunicaciones & Más de \cod{can\_timeout\_ms} sin órdenes\\
+11 & IPC & CPU2 parada o sin grabar, o CPU1 parada (visto desde CPU2)\\
+12 & Seta & Pulsada con el convertidor parado: el estado queda en OFF\\
+13 & Configuración & Modo no implementado, o 15 y 16 en isla sin \cod{pfr\_en}\\
+6 & Driver & Reservado: los fallos de driver se ven como 9\\
+\end{longtable*}\endgroup
+
+\section{Protecciones}
+Hay dos capas. La \textbf{primera es por hardware} y corta la PWM sin pasar por el programa: comparadores analógicos (hasta 9~µs en los ensayos) y límites digitales del ADC (hasta unos 52~µs, un periodo de muestreo). Los fallos de driver y la seta entran por la misma vía. La \textbf{segunda es por software}, cada 50~µs, en \cod{protect\_check()}.
+
+\begin{table}[htbp]\centering\caption{Origen de cada disparo por hardware y su bit en \cod{g\_trip\_status}.}\footnotesize
+\begin{tabular}{@{}llll@{}}\toprule Señal & Mecanismo & Afecta a & Placa\\\midrule
+\cod{IM\_1} / \cod{IM\_5}, \cod{IM\_7} & CMPSS4 / CMPSS1, CMPSS2 & conv. 1 / conv. 2 & las dos\\
+\cod{IM\_2}, \cod{IM\_3} / \cod{IM\_6}, \cod{IM\_8} & límites del ADC (PPB) & conv. 1 / conv. 2 & las dos\\
+\cod{IM\_4} & PPB & conv. 1 & armario\\
+Bus: \cod{VM\_DC\_1} & CMPSS5 & los dos & armario\\
+\cod{IM\_DC\_1}, \cod{IM\_DC\_3} & CMPSS7, CMPSS8 & los dos & armario\\
+\cod{IM\_DC\_2}, \cod{VM\_DC\_2} & PPB & los dos & armario\\
+Bus por el pin de \cod{IM\_DC\_1} & CMPSS7 & los dos & Typhoon\\
+Neutro del conv. 1 por \cod{IM\_DC\_2} & PPB & conv. 1 & Typhoon\\
+Fallos de driver 1--4 / 5--8 & Input X-BAR & conv. 1 / conv. 2 & las dos\\
+Seta & Input X-BAR 10 & los dos & las dos\\\bottomrule\end{tabular}\end{table}
+En \cod{g\_trip\_status}, los bits 0 a 5 siguen el orden de la tabla \cod{s\_cmp} de \cod{cpu1\_protect.c} y los bits a partir del 8, el de \cod{s\_ppb}. Los umbrales se calculan \textbf{solo al arrancar}, con la calibración del equipo.
+
+\section{Medidas y calibración}\label{s:calib}
+\[x=\big((\text{cuentas}\cdot 3/4096-\text{\cod{v\_off}})\cdot\text{\cod{sens}}+\text{\cod{off}}\big)\cdot\text{\cod{gain}}\]
+Cada canal tiene sus cuatro valores en \cod{g\_calib\_table[DEVICE]} (\cod{common/calib.c}). Los nominales son:
+\begin{center}\footnotesize\begin{tabular}{@{}llrr@{}}\toprule Canales & Índice en \cod{g\_phys} & \cod{sens} & \cod{v\_off}\\\midrule
+\cod{IM\_1} a \cod{IM\_8}, corrientes AC & 0 a 7 & 25 A/V & 1.5 V\\
+\cod{MV\_1} a \cod{MV\_8}, tensiones AC & 8 a 15 & 234 V/V & 1.5 V\\
+\cod{VM\_DC\_1} / \cod{VM\_DC\_2} & 16 / 17 & 288.59 / 72.15 V/V & 0\\
+\cod{IM\_DC\_1} a \cod{IM\_DC\_3} & 18 a 20 & 50 A/V & 1.5 V\\
+Sensor 1 a 3 (lentos, 1~kHz) & 21 a 23 & 1 & 0\\\bottomrule\end{tabular}\end{center}
+\apar{Calibrar un canal} Aplicar un valor conocido y cero, leer \cod{g\_phys[canal]} (media de varias lecturas) y ajustar: \cod{off} es el valor leído en cero cambiado de signo y \cod{gain}, el cociente entre valor real y valor leído ya corregido el cero. Se puede probar en \cod{g\_calib[canal]}, sin recompilar, y después escribirlo en la fila del equipo. En la fila del equipo se sustituye \cod{CALIB\_NOMINAL} por los 24 canales, en el orden de \cod{adc\_ch\_t}.
+\apar{Qué canal usa cada medida} Lo dice \cod{g\_conv\_ch\_map}, en el mismo archivo. En la placa se ha supuesto \cod{IM\_1..4} y \cod{MV\_1..4} para el convertidor 1 e \cod{IM\_5..8} y \cod{MV\_5..8} para el 2: hay que confirmarlo con el cableado.
+
+\section{Comunicaciones}
+\subsection{CAN}
+CAN-A, 1~Mbit/s, tramas estándar de 8 bytes, \emph{little-endian}. Base = 0x100 + 0x10\,·\,\cod{DEVICE} (Typhoon 0x100, armario 1 0x110, y así).
+\begingroup\footnotesize
+\begin{longtable*}{@{}llL{0.73\linewidth}@{}}\toprule ID & Trama & Contenido\\\midrule\endhead\bottomrule\endfoot
++0 & \cod{CMD} & u16 \cod{flags}, u8 modo 1, u8 modo 2 (0: no cambiar)\\
++1, +2 & \cod{REF1}, \cod{REF2} & i16 P y Q (0.001~pu), i16 $i_d$ e $i_q$ (0.01~A)\\
++3 & \cod{AUX} & i16 $V_{dc}^*$ (0.1~V), \cod{eta} (0.001), $v_d^*$ y $v_q^*$ (0.1~V)\\\midrule
++8 & \cod{ST} & u8 estados (conv.~1 en los 4 bits bajos, 2 en los altos), u8 fallo 1, fallo 2, entradas digitales, motivo 1, motivo 2, u16 latido\\
++9, +10 & \cod{M1}, \cod{M2} & i16 P y Q (0.001~pu), f (0.01~Hz), V eficaz (0.1~V)\\
++11 & \cod{DC} & i16 $V_{dc1}$, $V_{dc2}$ (0.1~V), $I_{dc1}$, $I_{dc2}$ (0.01~A)\\
+\end{longtable*}\endgroup
+El armario envía su estado cada 100~ms. El maestro tiene que repetir las órdenes en menos de 500~ms.
+
+\subsection{Ethernet}
+UDP con IP fija. Las tramas son las estructuras \cod{eth\_cmd\_t} (68 bytes, clave 0x48594744) y \cod{eth\_status\_t} (clave 0x48595354) de \cod{cm/eth\_comm.h}, con campos de 32 bits en unidades físicas o pu. \textbf{Manda el CAN}: mientras lleguen órdenes por CAN, las de Ethernet se cuentan pero no se aplican. Si el CAN calla 500~ms, Ethernet toma el relevo.
+
+\section{Depuración con CCS}
+\subsection{Dar marcha sin maestro}\label{s:local}
+Con \cod{g\_local\_enable = 1} se ignoran CAN y Ethernet y mandan los campos de \cod{g\_local}: \cod{flags}, \cod{mode\_req[2]}, \cod{p\_ref\_pu[2]}, \cod{q\_ref\_pu[2]}, \cod{id\_ref[2]}, \cod{iq\_ref[2]}, \cod{vd\_ref[2]}, \cod{vq\_ref[2]}, \cod{vdc\_ref} y \cod{eta\_ol}. En este modo no hay vigilancia de comunicaciones.
+\begin{ojo}Al conectar el depurador, o al parar CPU1, la PWM se queda con el último ciclo de trabajo y el convertidor en marcha acaba disparando. Conectar siempre \textbf{antes} de dar marcha, y no poner puntos de parada con el convertidor en marcha.\end{ojo}
+
+\subsection{Variables útiles (CPU1)}
+\begingroup\footnotesize
+\begin{longtable*}{@{}L{0.36\linewidth}L{0.59\linewidth}@{}}\toprule Variable & Qué dice\\\midrule\endhead\bottomrule\endfoot
+\cod{g\_fsm1.state}, \cod{.fault}, \cod{.not\_ready}, \cod{.n\_trips} & Estado del convertidor 1\\
+\cod{g\_ipc\_c2\_c1.state}, \cod{.fault}, \cod{.not\_ready} & Lo mismo del 2\\
+\cod{g\_ctx1.mon}, \cod{g\_ipc\_c2\_c1.mon} & P, Q, $\omega$, $v_{dq}$, $i_{dq}$, valores eficaces, aportación P--f y Q--V\\
+\cod{g\_ctx1.cfg} & Configuración que está usando el convertidor 1\\
+\cod{g\_phys[]}, \cod{g\_raw[]} & Medidas en A y V, y en cuentas\\
+\cod{g\_din}, \cod{g\_drv\_faults}, \cod{g\_estop} & Entradas digitales, fallos de driver y seta\\
+\cod{g\_trip\_status}, \cod{g\_trip\_drv\_faults}, \cod{g\_tz1\_count} & Qué disparó por hardware y cuántas veces\\
+\cod{g\_comm\_timeout}, \cod{g\_cpu2\_dead}, \cod{g\_cpu2\_boot\_ok} & Comunicaciones y CPU2\\
+\cod{g\_ipc\_cm\_c1.rx\_count}, \cod{.src}, \cod{.eth\_link} & Órdenes recibidas, por dónde (1 CAN, 2 Ethernet) y enlace\\
+\cod{g\_isr\_count}, \cod{g\_isr\_cycles}, \cod{g\_isr\_cycles\_max} & Ciclos de control y duración (máximo 10\,000)\\
+\cod{g\_ipc\_c2\_c1.isr\_cycles} & Duración en CPU2\\
+\cod{g\_adc\_ovf}, \cod{g\_dma\_late} & Tienen que ser 0\\
+\cod{g\_sync\_min[]}, \cod{g\_sync\_max[]} & Retardo entre PWM e interrupción (cuentas de 10~ns)\\
+\end{longtable*}\endgroup
+
+\subsection{Registrador de transitorios}\label{s:log}
+Guarda 8 variables por 1000 muestras, una cada \cod{g\_log.dec} ciclos de 50~µs.
+\begin{enumerate}
+\item \men{Scripts\sig Hysgrid\sig Registrador\_conv1} (o \men{\_conv2}) elige $i_d$, $i_q$, $v_d$, $v_q$, P, Q, $\omega$ y $V_{dc}$. Otra variable: \cod{g\_log.src[3] = \&g\_ctx1.mon.vrms[0]}.
+\item \cod{g\_log.dec}: 2 da 100~ms; 20, 1~s; 60, 3~s.
+\item \cod{g\_log.trig}: 0 ya, 1 al arrancar el convertidor 1, 2 el 2, 3 con cualquier fallo. Después, \cod{g\_log.arm = 1}.
+\item Con \cod{g\_log.done = 1}: \men{Tools\sig Graph\sig Single Time}, dirección \cod{\&g\_log\_data[0][k]}, 1000 puntos, \men{Index Increment} 8, \men{32 bit floating point} y frecuencia de muestreo 20000/\cod{dec}.
+\end{enumerate}
+
+\section{Añadir un controlador}\label{s:nuevoctrl}
+Un controlador es una función que se llama cada 50~µs y calcula el índice de modulación. Recibe todo en el contexto \cod{x}: tensiones y corrientes en $dq$ (\cod{x->vd}, \cod{x->iq}\ldots) y en $\alpha\beta$, ganancias (\cod{x->cfg.g}), periodo (\cod{x->ts}) y \cod{x->vdc\_inv2} $=2/V_{dc}$.
+
+\subsection{Pasos}
+\begin{enumerate}
+\item \textbf{Número}. En \cod{app\_config.h}, \cod{\#define CTRL\_XXX} con uno libre: el 9 o del 17 al 255.
+\item \textbf{Ganancias}. Campos \cod{float} nuevos en \cod{ctrl\_gains\_t} (\cod{app\_config.h}) y su valor en \cod{gains\_default()} (\cod{app\_config.c}). Si reutiliza \cod{vsg\_xv}, \cod{vsg\_kp\_q} o cambia límites, un \cod{case} en \cod{cfg\_vsg\_mode\_defaults()}.
+\item \textbf{Estados}. Integradores y filtros, en \cod{conv\_ctx\_t} (\cod{ctrl\_types.h}), y a cero en \cod{ctrl\_reset\_states()} (\cod{ctrl.c}). Nunca variables \cod{static}: hay un contexto por convertidor.
+\item \textbf{Función}. En un \cod{.c} de \cod{ctrl\_lib}, con \cod{CTRL\_RAMFUNC} delante para que se ejecute en RAM, y su prototipo en \cod{ctrl.h}. Con \cod{run == 0} los integradores tienen que quedarse en su valor inicial.
+\item \textbf{Enganche} en \cod{ctrl.c}: el número en \cod{ctrl\_mode\_supported()} y un \cod{case} en \cod{ctrl\_step()}. La salida puede ser en $dq$ (\cod{eta\_d}, \cod{eta\_q}) o por rama (escribir \cod{out} y poner \cod{use\_dq = 0}).
+\item \textbf{Si forma la red} (genera su propio ángulo): añadirlo a \cod{is\_vsg\_mode()}; actualizar \cod{vsg\_theta}, \cod{vsg\_sin}, \cod{vsg\_cos} y \cod{vsg\_omega} y llamar a \cod{vsg\_omega\_filter()}; y, para que arranque en isla, añadirlo a \cod{vform} en \cod{black\_start\_step()} y multiplicar la tensión interna por \cod{x->bs\_k}.
+\item \textbf{Protecciones}. Si trabaja fuera de los márgenes habituales, revisar las excepciones de \cod{protect\_check()} (\cod{ctrl\_sync.c}).
+\item \textbf{Compilar} los tres núcleos: cambia el tamaño de estructuras compartidas. Si hay un \cod{.c} nuevo, añadirlo a los \cod{.projectspec} de CPU1 y CPU2.
+\item \textbf{Banco}. Añadir el modo a \cod{NAMES} en \cod{tests/hil/t05\_ctrl.py} y a \cod{MODOS} en \cod{tests/hil/build\_panels.py}, y regenerar los paneles.
+\end{enumerate}
+
+\subsection{Ejemplo completo: control por estatismo (\emph{droop})}
+\cod{docs/ejemplos/controlador\_droop.patch} añade el modo 17, \cod{CTRL\_DROOP\_VC}. No está aplicado en el firmware. Para ponerlo y quitarlo, desde la raíz del repositorio:
+\begin{lstlisting}
+git apply --directory=DSP/F2838x_hysgrid DSP/F2838x_hysgrid/docs/ejemplos/controlador_droop.patch
+git apply -R --directory=DSP/F2838x_hysgrid DSP/F2838x_hysgrid/docs/ejemplos/controlador_droop.patch
+\end{lstlisting}
+La ley es $\omega=\omega_b\,(1+m_p(P^*-P_f))$ y $E=1+n_q(Q^*-Q_f)$, con P y Q filtradas. Reutiliza el lazo de tensión de los modos \cod{\_VC}. Los cambios, en el orden de los pasos:
+\begin{lstlisting}
+/* app_config.h */
+#define CTRL_DROOP_VC       17U
+    float dr_mp;            /* en ctrl_gains_t: pu w/pu P */
+    float dr_nq;            /* pu V/pu Q */
+    float dr_wf;            /* rad/s, filtro de la potencia */
+
+/* app_config.c, gains_default() */
+    g->dr_mp = 0.01f;   g->dr_nq = 0.05f;   g->dr_wf = 60.0f;
+/* app_config.c, cfg_vsg_mode_defaults(): misma Xv que el 15 */
+    case CTRL_PI_VSG_VC:
+    case CTRL_DROOP_VC:
+
+/* ctrl_types.h, conv_ctx_t */
+    float dr_pf, dr_qf;     /* pu, potencia filtrada */
+
+/* ctrl.c */
+    ... || (m == CTRL_DROOP_VC)                 // is_vsg_mode() y vform
+    case CTRL_DROOP_VC:                         // ctrl_mode_supported()
+    x->dr_pf = 0.0f;  x->dr_qf = 0.0f;          // ctrl_reset_states()
+    case CTRL_DROOP_VC:                         // ctrl_step()
+        droop_step(x, p_tot, q_tot, run, &vo);
+        vc_dq_step(x, vo.vd_ref, vo.vq_ref, vo.omega, run, &eta_d, &eta_q);
+        break;
+\end{lstlisting}
+El núcleo de \cod{ctrl\_lib/ctrl\_droop.c}:
+\begin{lstlisting}
+    x->dr_pf += k * ((vd * id + vq * iq) - x->dr_pf);
+    x->dr_qf += k * ((vq * id - vd * iq) - x->dr_qf);
+
+    omega = (run != 0U) ? (x->omega_b * (1.0f + g->dr_mp * (p_ref_pu - x->dr_pf)))
+                        : x->pll_omega;        /* parado: sigue a la red */
+    e_q = x->bs_k;                             /* rampa del arranque en isla */
+    if ((run != 0U) && (x->bs_active == 0U)) { e_q += g->dr_nq * (q_ref_pu - x->dr_qf); }
+
+    x->vsg_theta = wrap_2pi(x->vsg_theta);     /* ángulo para la Park del ciclo siguiente */
+    x->vsg_sin = sinf(x->vsg_theta);  x->vsg_cos = cosf(x->vsg_theta);
+    x->vsg_theta += omega * x->ts;
+    x->vsg_omega = omega;
+    vsg_omega_filter(x);                       /* frecuencia que vigila la protección */
+
+    o->vd_ref = (      -rv * id + xv * iq) * e0;
+    o->vq_ref = (-e_q + rv * iq - xv * id) * e0;
+\end{lstlisting}
+
+\begin{table}[htbp]\centering\caption{Modo 17 medido en el HIL. La reactiva no sigue la consigna: el estatismo Q--V no tiene integral.}\footnotesize
+\begin{tabular}{@{}llrr@{}}\toprule Ensayo & Convertidor & Esperado & Medido\\\midrule
+Red a 50 Hz, $P^*=0.3$ pu & 1 / 2 & 6000 W & 6268 / 6295 W\\
+Red a 49.9 Hz, $P^*=0.3$ pu & 1 / 2 & 10\,000 W & 10\,235 / 10\,088 W\\
+Isla con 15 $\Omega$ por fase & 1 & 49.73 Hz & 49.73 Hz, 228.0 V\\
+Duración máxima de la interrupción & CPU1 & $<10\,000$ ciclos & 3793 ciclos\\\bottomrule\end{tabular}\end{table}
+
+\subsection{Una consigna o una medida nueva}
+\begin{itemize}
+\item \textbf{Consigna}: campo en \cod{conv\_refs\_t} (\cod{ctrl\_types.h}) y en \cod{ipc\_cm\_c1\_t} (\cod{ipc\_shared.h}, 32 bits); copiarla en \cod{build\_orders()} (\cod{cpu1\_supervisor.c}); decodificarla en \cod{can\_proto.c} o \cod{eth\_comm.c}, y mandarla desde el maestro. Los ID base+4 a base+7 están libres. Con \cod{g\_local} funciona sin tocar las comunicaciones.
+\item \textbf{Dato hacia el maestro}: campo en \cod{conv\_mon\_t} si viene del control, en \cod{ipc\_c1\_cm\_t}, copiarlo en \cod{publish\_to\_cm()} y enviarlo desde \cod{can\_proto.c} o \cod{eth\_comm.c}.
+\item \textbf{Tarea lenta} (contactores, lógica del armario): en \cod{supervisor\_step\_1ms()}.
+\end{itemize}
+
+\subsection{Antes de darlo por bueno}
+\begin{enumerate}
+\item Compila sin avisos en los dos C28x, y \cod{g\_isr\_cycles\_max} queda lejos de 10\,000.
+\item Con el convertidor parado, READY y \cod{not\_ready = 0}. Al dar marcha sin consigna, la corriente es casi nula.
+\item Escalones pequeños de consigna en el HIL, con los dos convertidores. \cod{t05\_ctrl.py <conv> <modo>} lo hace solo.
+\item Parada y nueva marcha sin salto, y las protecciones siguen actuando.
+\end{enumerate}
+
+\clearpage
+\section{Añadir un equipo}\label{s:nuevodev}
+\subsection{Otro armario con la misma placa}
+Ejemplo con un armario 4 de filtro y corriente distintos. Los tres núcleos compilan con estos cambios; no se ha probado en un equipo real.
+\begin{lstlisting}
+/* common/app_config.h */
+#define DEV_ARMARIO_4       4
+#define DEV_COUNT           5
+
+/* common/calib.c: una fila más, al final de g_calib_table */
+    /* DEV_ARMARIO_4 */
+    CALIB_NOMINAL,
+
+/* common/app_config.c: sólo si el filtro o la corriente cambian, antes del #else */
+#elif (DEVICE == DEV_ARMARIO_4)
+#define L_CONV_DEFAULT      1.8e-3f
+#define C_FILT_DEFAULT      2.2e-6f
+#define LIM_IPK_DEFAULT     30.0f
+\end{lstlisting}
+Compilar con \cod{build/build.sh all DEV\_ARMARIO\_4}. El nodo CAN (0x140) y la IP (192.168.0.24) salen solos de \cod{DEVICE}. Las filas de \cod{g\_calib\_table} van en el orden de los \cod{DEV\_xxx}.
+
+Después, en el equipo:
+\begin{enumerate}
+\item Sin tensión: polaridad de seta y fallos de driver (\cod{g\_din}, \cod{g\_drv\_faults}), LED y CAN.
+\item Calibrar (sección~\ref{s:calib}), comprobar a qué convertidor va cada canal y el signo de las corrientes.
+\item Revisar que \cod{HW\_TRIP\_I\_PHASE\_A} queda por encima de \cod{lim\_ipk\_max} y dentro del rango del sensor.
+\item Primera marcha con tensión y corriente reducidas, un convertidor cada vez (\cod{conv\_mask}).
+\end{enumerate}
+
+\subsection{Otra placa}
+Además de lo anterior:
+\begin{enumerate}
+\item \cod{app\_config.h}: \cod{BOARD\_XXX} nuevo y qué \cod{DEVICE} lo usa.
+\item \cod{board\_pins.h}: un bloque \cod{\#elif (BOARD == BOARD\_XXX)} con todos los pines. Los que no existan, \cod{PIN\_NONE}. Las ramas están fijas en GPIO0 a 15 (ePWM1 a 8).
+\item \cod{calib.c}: el bloque de \cod{g\_conv\_ch\_map}. Una medida que no exista es \cod{CH\_NONE} y vale 0.
+\item \cod{cpu1/cpu1\_adc.c}: tablas \cod{s\_fast} y \cod{s\_slow}, si los canales están en otros pines.
+\item \cod{cpu1/cpu1\_protect.c}: tablas \cod{s\_cmp} y \cod{s\_ppb}. Cada comparador solo ve ciertos pines; el resto de señales va por PPB, con hasta cuatro por ADC.
+\item \cod{cpu1/cpu1\_board.c}: lo que dependa de la placa, como el PHY de Ethernet o el \emph{watchdog}.
+\item \cod{ti\_support/device.h}: el reloj, si usa cristal en lugar del oscilador interno.
+\end{enumerate}
+\begin{nota}\cod{grep -rn "BOARD\_" -{}-include=*.c -{}-include=*.h .} enseña todos los sitios que dependen de la placa. Conviene probar la nueva con \cod{CTRL\_OPEN\_LOOP} e índice 0 y sin tensión de bus, mirando las PWM en el osciloscopio. Este modo exige que \cod{lim\_vdc\_min} sea 0 para poder arrancar sin bus.\end{nota}
+
+\section{Memoria}
+Interesa si se añaden variables grandes o el enlazador da error. Las reparte \cod{cmd/<núcleo>\_flash.cmd}.
+\begin{center}\footnotesize\begin{tabular}{@{}lll@{}}\toprule Zona & Dirección (C28x) & Uso\\\midrule
+RAMLS0--3 & -- & Funciones en RAM (\cod{CTRL\_RAMFUNC})\\
+RAMLS4--7 & -- & Variables\\
+RAMGS0 & 0xD000 & Resultados del ADC y PWM que mueve el DMA\\
+RAMGS1--4 & 0xE000 & Registrador (\cod{g\_log\_data})\\
+MSGRAM CPU1 $\rightarrow$ CPU2 / CPU2 $\rightarrow$ CPU1 & 0x3A400 / 0x3B400 & \cod{g\_ipc\_c1\_c2} / \cod{g\_ipc\_c2\_c1}\\
+MSGRAM CPU1 $\rightarrow$ CM / CM $\rightarrow$ CPU1 & 0x39400 / 0x38400 & \cod{g\_ipc\_c1\_cm} / \cod{g\_ipc\_cm\_c1}\\\bottomrule\end{tabular}\end{center}
+Las estructuras entre CPU1 y el CM solo pueden llevar campos de 32 bits: el C28x direcciona de 16 en 16 bits y el CM, por bytes.
+
+\clearpage
+\section{Problemas frecuentes}
+\begingroup\footnotesize
+\begin{longtable*}{@{}L{0.36\linewidth}L{0.59\linewidth}@{}}\toprule Síntoma & Causa probable\\\midrule\endhead\bottomrule\endfoot
+Se queda en OFF con START\_FSM & Seta (\cod{g\_estop}), comunicaciones (\cod{g\_comm\_timeout}) o convertidor excluido en \cod{conv\_mask}\\
+Se queda en READY con la marcha dada & Mirar \cod{not\_ready} en la sección~\ref{s:fallos}\\
+Entra en marcha, pero P no sube & Falta el bit 0x10 (\cod{ENABLE\_P\_REF})\\
+Q no coincide con la consigna & La regulación Q--V está activa (\cod{pvc\_en}) y la tensión está fuera del $\pm2$~\%\\
+Un cambio en \cod{g\_cfg} no hace nada & Falta \cod{g\_cfg.seq++}, el modo se cambió en marcha, o el maestro está pidiendo otro modo\\
+Las ganancias vuelven solas a su valor & Se ha pedido otro modo después de cambiarlas\\
+No se rearma & Quitar la marcha (\cod{flags = 0x40}) antes de rearmar\\
+CPU2 no controla, con el depurador puesto & Desconectar CCS de CPU2 y reiniciar\\
+Un comportamiento raro tras cambiar \cod{common/} & Falta recompilar y grabar alguno de los tres núcleos\\
+Error de símbolo sin definir en CCS & Falta el \cod{.c} nuevo en el proyecto\\
+\end{longtable*}\endgroup
+\end{document}
