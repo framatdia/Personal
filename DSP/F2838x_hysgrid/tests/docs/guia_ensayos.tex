@@ -199,7 +199,7 @@ Comprueba que los tres núcleos arrancan siempre y que la interrupción de contr
 \item Ver cuánto sube \cod{g\_ipc\_cm\_c1.eth\_rx\_count} en 20~s, y \cod{g\_ipc\_cm\_c1.src}.
 \item Prioridad: marcar \men{can\_en} sin quitar \men{eth\_en}; después desmarcarlo.
 \end{enumerate}
-\res 2001 tramas en 20~s, \cod{src} = 2. Con el CAN activo, \cod{src} = 1 y \cod{eth\_rx\_ignored} sube unas 100 por segundo. Al quitarlo vuelve a 2. El grupo \men{Estado} del panel llega por CAN: sin CAN no se actualiza.
+\res 2001 tramas en 20~s, \cod{src} = 2. Con el CAN activo, \cod{src} = 1 y \cod{eth\_rx\_ignored} sube unas 100 por segundo. Al quitarlo vuelve a 2. \men{Estado} y \men{Medidas del DSP} llegan siempre por CAN y se siguen actualizando sin \men{can\_en}, que solo corta las órdenes del HIL al DSP. Lo que llega por Ethernet está en las señales \cod{eth\_*}.
 
 \apar{Entradas y salidas digitales}
 \begin{enumerate}

@@ -103,6 +103,13 @@ Un ciclo son 10\,000 ciclos de reloj. En los ensayos CPU1 no pasó de 3867. La t
 \end{longtable*}\endgroup
 
 \section{Compilar, grabar y arrancar}\label{s:compilar}
+Hay tres programas, uno por núcleo, y cada uno se graba en la flash del suyo: \cod{cpu1}, \cod{cpu2} y \cod{cm}. \textbf{La primera vez se graban los tres.} Después, solo los afectados por el cambio:
+\begin{center}\small\begin{tabular}{@{}ll@{}}\toprule Si se cambia algo en & Compilar y grabar\\\midrule
+\cod{cpu1/}, \cod{cpu2/} o \cod{cm/} & Solo ese núcleo\\
+\cod{ctrl\_lib/} o \cod{c28x\_common/} & \cod{cpu1} y \cod{cpu2}\\
+\cod{common/} (configuración, \cod{DEVICE}, ganancias) & Los tres\\\bottomrule\end{tabular}\end{center}
+En caso de duda, los tres: si \cod{common/} no es igual en todos, intercambian datos mal. Una vez grabados, solo hay que arrancar CPU1, que pone en marcha a los otros dos.
+
 \subsection{Herramientas}
 CCS 12.8.1 en \cod{C:/ti/ccs1281}, C2000Ware 6.00.01.00 en \cod{C:/ti/c2000}, compiladores C2000 22.6.1.LTS y ARM 20.2.7.LTS. Si están en otra carpeta, \cod{build.sh} lee las variables de entorno \cod{CCS}, \cod{C2KW}, \cod{CGT\_C28} y \cod{CGT\_ARM}.
 
@@ -114,14 +121,30 @@ build/build.sh cpu1                 # sólo CPU1
 tests/build_flash.sh                # compila para el Typhoon y graba los tres
 tests/build_flash.sh cpu1 cpu2      # sólo esos núcleos
 \end{lstlisting}
+\cod{build\_flash.sh} es la forma más cómoda de grabar y la que se ha usado en los ensayos. Antes hay que desconectar CCS. Desde PowerShell:
+\begin{lstlisting}
+& "C:\Program Files\Git\bin\bash.exe" tests/build_flash.sh
+\end{lstlisting}
 Los programas quedan en \cod{build/out/<núcleo>/<núcleo>.out}, con su \cod{.map}. Un archivo \cod{.c} nuevo en \cod{ctrl\_lib}, \cod{c28x\_common}, \cod{cpu1}, \cod{cpu2} o \cod{cm} entra solo.
 
 \subsection{Con CCS}
+\apar{Compilar}
 \begin{enumerate}
 \item \men{File\sig Import\sig CCS Projects}, carpeta \cod{ccs/}, e importar \cod{hysgrid\_cpu1}, \cod{hysgrid\_cpu2} y \cod{hysgrid\_cm}. Los fuentes se enlazan, no se copian.
 \item Los proyectos usan el \cod{DEVICE} escrito en \cod{app\_config.h}. Para la placa del armario hay que cambiarlo ahí y poner F28384D como dispositivo en las propiedades del proyecto.
-\item Compilar los tres y cargar cada \cod{.out} en su núcleo.
+\item Seleccionar los tres proyectos y \men{Build Project}.
 \end{enumerate}
+\apar{Grabar y arrancar}
+\begin{enumerate}
+\item Lanzar \cod{TMS320F28388D.ccxml} (\men{Launch Selected Configuration}). Está en \cod{targetConfigs}, dentro de los proyectos de CPU1 y CPU2.
+\item Conectar CPU1, después CPU2 y por último Cortex\_M4 (\men{Connect Target}).
+\item Seleccionar cada núcleo y cargar su \cod{.out} con \men{Run\sig Load\sig Load Program}: \cod{hysgrid\_cpu1} en CPU1, \cod{hysgrid\_cpu2} en CPU2 y \cod{hysgrid\_cm} en Cortex\_M4.
+\item \textbf{Desconectar CPU2 y Cortex\_M4.} Si CPU2 sigue conectada después de grabarla, su control no funciona.
+\item Seleccionar CPU1, reiniciarla (\men{Reset}), elegir \men{Scripts\sig EMU Boot Mode Select\sig EMU\_BOOT\_FLASH} y pulsar \men{Resume}.
+\item Comprobar \cod{g\_cpu2\_boot\_ok = 1} y que \cod{g\_isr\_count} avanza.
+\end{enumerate}
+El botón \men{Debug} sobre \cod{hysgrid\_cpu1} no basta: normalmente carga solo ese núcleo.
+\begin{nota}Los tres proyectos compilan en CCS, y esta secuencia de conexión y grabación es la que hace \cod{build\_flash.sh} con el depurador de CCS. Los nombres de los menús no se han comprobado en su ventana y pueden variar.\end{nota}
 \begin{nota}Un archivo \cod{.c} nuevo hay que añadirlo a mano a \cod{ccs/hysgrid\_cpu1.projectspec} y a \cod{hysgrid\_cpu2.projectspec}, y volver a importar.\end{nota}
 
 \subsection{Arranque}\label{s:arranque}
@@ -264,7 +287,7 @@ Con \cod{bstart\_en = 1}, los modos 12, 13, 15 y 16 pueden dar marcha con menos 
 
 \section{Órdenes, estados y fallos}
 \subsection{Máquina de estados}
-\begin{figure}[htbp]\centering
+\begin{figure}[H]\centering
 \begin{tikzpicture}[font=\footnotesize,>=Latex,s/.style={draw=azul,fill=azul!6,rounded corners=3pt,minimum width=20mm,minimum height=8mm,align=center}]
 \node[s] (o) {0 OFF}; \node[s,right=44mm of o] (r) {1 READY}; \node[s,right=35mm of r] (m) {2 RUN}; \node[s,below=12mm of r] (f) {3 FAULT};
 \draw[->] ([yshift=2mm]o.east)--node[above]{START\_FSM, sin fallo externo}([yshift=2mm]r.west);
